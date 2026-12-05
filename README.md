@@ -93,6 +93,12 @@ The versioned API provides machine-readable operations. OpenAPI and GraphQL
 explorers are available at `/server/docs/swagger` and
 `/server/docs/graphql`.
 
+Public discovery includes `/api/autodiscover`, `/robots.txt`, `/sitemap.xml`,
+`/feed.xml` (Atom 1.0), and `/rss.xml` (RSS 2.0). The feeds are valid and empty
+because this project has no public content resource. Supported `/.well-known/`
+resources are `security.txt`, `llms.txt`, and `pgp-key.asc` when a project key
+is active; unknown paths return 404 without exposing directory contents.
+
 See the [admin guide](https://webappsgo-mailadmin.readthedocs.io/en/latest/admin/),
 [API reference](https://webappsgo-mailadmin.readthedocs.io/en/latest/api/),
 [security guide](https://webappsgo-mailadmin.readthedocs.io/en/latest/security/),
@@ -117,7 +123,6 @@ publishing.
 | Target | Purpose |
 |--------|---------|
 | `make build` | Build debug binaries for supported platforms |
-| `make dev` / `make local` | Run the Docker-based debug build |
 | `make test` | Run lint, vulnerability, test, coverage, and binary checks |
 | `make release` | Build production binaries, source archive, and checksums |
 | `make docker` | Build the container image locally without pushing |
@@ -136,6 +141,12 @@ The `make docker` target builds with the project version and `latest` tags.
 
 The [development guide](https://webappsgo-mailadmin.readthedocs.io/en/latest/development/)
 covers Docker, SSR, no-JavaScript, accessibility, browser, and service tests.
+
+## Translations
+
+The interface includes six locales: English, Spanish, French, Arabic, German,
+and Italian. See the [translation guide](https://webappsgo-mailadmin.readthedocs.io/en/latest/translating/)
+for contribution and translator-credit details.
 
 ## License
 

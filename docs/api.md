@@ -178,8 +178,10 @@ mutations also require a valid CSRF token.
 | PATCH | `/api/{api_version}/server/{admin_path}/pages/help` | Admin Bearer token | Update the public help Markdown |
 | GET | `/api/{api_version}/server/{admin_path}/logs?log=access.log&limit=100&offset=0&search=` | Admin Bearer token | Read a bounded, newest-first page from one of the six supported operator logs; sensitive assignments are masked |
 | PATCH | `/api/{api_version}/server/{admin_path}/settings` | Admin Bearer token | Update validated general settings, including single or dual listener ports; reports when a restart is required |
-| GET | `/api/{api_version}/server/{admin_path}/ssl` | Admin Bearer token | Read panel TLS and ACME settings with DNS credentials masked |
-| PATCH | `/api/{api_version}/server/{admin_path}/ssl` | Admin Bearer token | Update panel ACME challenge/provider settings; credentials are encrypted at rest |
+| GET | `/api/{api_version}/server/{admin_path}/ssl` | Admin Bearer token | Read panel TLS and ACME settings; DNS credential values are excluded |
+| PATCH | `/api/{api_version}/server/{admin_path}/ssl` | Admin Bearer token | Update panel ACME settings without writing DNS credential values |
+| GET | `/api/{api_version}/server/{admin_path}/ssl/dns-credentials` | Admin Bearer token | Read the DNS provider and configured variable names/status, never values |
+| PATCH | `/api/{api_version}/server/{admin_path}/ssl/dns-credentials` | Admin Bearer token and current password | Write or clear DNS credentials; values are write-only and encrypted in `secrets.yml` |
 | POST | `/api/{api_version}/server/{admin_path}/ssl/renew` | Admin Bearer token | Request certificate renewal for the configured server FQDN |
 | GET | `/api/{api_version}/server/{admin_path}/scheduler` | Admin Bearer token | List scheduled task state without exposing task handlers or internal errors |
 | GET | `/api/{api_version}/server/{admin_path}/scheduler/{id}` | Admin Bearer token | Read one scheduled task |
@@ -319,11 +321,15 @@ Example:
 curl -H 'Accept: application/json' http://localhost:64580/api/{api_version}/server/healthz
 ```
 
-Custom-domain endpoints are available when the application database is configured; the legacy `server.features.custom_domains.enabled` value does not gate them. Certificates use encrypted database-backed storage. HTTP-01 uses an HTTP listener and TLS-ALPN-01 uses a TLS listener. Wildcards require DNS-01. A custom-domain SSL POST may include `{"dns_provider":"cloudflare","dns_credentials":{"CF_DNS_API_TOKEN":"..."}}`; credentials are encrypted before storage and are omitted from responses. Omit `dns_provider` to issue using the domain's currently saved challenge settings. Other routes in the AI.md API inventory remain incomplete.
+Custom-domain endpoints are available when the application database is configured; the legacy `server.features.custom_domains.enabled` value does not gate them. Certificates use encrypted database-backed storage. HTTP-01 uses an HTTP listener and TLS-ALPN-01 uses a TLS listener. Wildcards require DNS-01. POST `{"challenge":"auto"}` to issue with automatic HTTP/TLS challenge selection. For DNS-01, provide `{"challenge":"dns-01","provider":"cloudflare","credentials":{"CF_DNS_API_TOKEN":"..."}}`; provider credentials are encrypted before storage and omitted from responses. Explicit `http-01` or `tls-alpn-01` requests must match the server's configured challenge. The request accepts only the documented fields and is size-limited.
 
-The panel SSL PATCH accepts `enabled`, `email`, `challenge`, `staging`, `dns_provider`, and optional `dns_credentials` as a flat JSON object. Omitting `dns_credentials` preserves the currently saved credentials. Responses show only masked values. Changes require a server restart.
+The panel SSL GET returns writable settings plus read-only certificate source, expiry, last attempt time, and sanitized error code. PATCH accepts only writable settings, including `enabled`, `letsencrypt.enabled`, `letsencrypt.email`, `letsencrypt.challenge`, `letsencrypt.dns_provider`, and `letsencrypt.domains`; omitted fields stay unchanged. It does not accept DNS credential values. Unknown, read-only, and secret fields return `400`; invalid domains, providers, or challenges return `422`. The server validates the merged configuration before an atomic save. A listener `enabled` change returns `202` with `restart_required: true`; other successful changes return `200` with `restart_required: false`.
+
+Use `/ssl/dns-credentials` to inspect the configured provider and variable names/status or to write credentials. A write requires `current_password` and a `credentials` map. Omitted variable names remain unchanged, a `null` value removes one variable, and `clear: true` removes every credential. Values are limited to 4096 characters, and names must match `^[A-Z][A-Z0-9_]{0,63}$`; a missing provider or malformed name returns `422`. Saving validates the provider configuration without contacting DNS; warnings identify variable names only. Values are encrypted in `secrets.yml`, never returned or logged, and credential changes clear the validation timestamp.
 
 The public security status page is `/server/security/report/{tracking_id}` and uses a daily-use token in its URL; there is intentionally no API mirror. The security overview and machine-readable `/.well-known/security.txt` expose the rotating one-shot contact ID. Security report bodies and researcher contact details are encrypted in storage.
+
+Public discovery endpoints include `/api/autodiscover`, `/robots.txt`, `/sitemap.xml`, `/feed.xml` (Atom 1.0), and `/rss.xml` (RSS 2.0). The feeds return valid empty documents because this project has no public content resource. Supported `/.well-known/` resources are `security.txt`, `llms.txt`, and `pgp-key.asc` when the project key is active; unknown paths return 404.
 # Compliance standards API
 
 `GET /api/{api_version}/server/{admin_path}/compliance/standards` returns the

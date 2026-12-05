@@ -68,6 +68,13 @@ output require a TTY. A non-empty `NO_COLOR` disables both with no override;
 `TERM=dumb` blocks configured decoration, and only CLI `--color=on` can restore
 ANSI color on a TTY.
 
+The CLI also reads `output.color` and `output.emoji` from `cli.yml`. The
+`MAILADMIN_OUTPUT_COLOR` and `MAILADMIN_OUTPUT_EMOJI` process variables
+override those preferences. Its process-local server variable is
+`MAILADMIN_SERVER_PRIMARY`; `DOMAIN` and `PORT` are also accepted. Other CLI
+settings, including timeout, output format, and authentication token, come
+from flags or `cli.yml` and have no environment override.
+
 | Area file | Configuration sections |
 |---|---|
 | `server.d/branding.yml` | `server.branding`, `server.seo`, `web.ui` |
@@ -173,7 +180,7 @@ Rate limiting is always on and is configured under `server.rate_limit`. `read`, 
 | `auth.password_reset` | 3 | 3,600 seconds |
 | `auth.registration` | 5 | 3,600 seconds |
 
-TLS settings are under `server.ssl`; global Let's Encrypt settings use `server.ssl.letsencrypt.enabled`, `email`, `challenge`, `staging`, `dns_provider`, and a flat `dns_credentials` map. The legacy flat `lets_encrypt`, `email`, and `staging` settings remain readable. Panel-host ACME issuance requires a configured `server.fqdn`, contact email, and `server.security.encryption_key`; autocert cache, DNS account state, and certificate material are encrypted in `server.db`. HTTP-01 requires the configured listener or reverse proxy to accept HTTP on port 80; TLS-ALPN-01 requires HTTPS on port 443; DNS-01 supports wildcard certificates through any lego DNS provider. Plaintext DNS credentials in `server.yml` are atomically rewritten as `enc:v1:` values with mode `0600`; runtime configuration and API views keep them encrypted or masked. The Server Admin page and API are `/server/{admin_path}/ssl` and `/api/{api_version}/server/{admin_path}/ssl`; changes require a restart. The loader keeps the server encryption key and backup encryption password in `secrets.yml`, repairs that file to mode `0600`, and migrates those values out of `server.yml`. The backup password is stored with AES-256-GCM using the generated 32-byte server encryption key. Do not put credentials in source control.
+TLS settings are under `server.ssl`; global Let's Encrypt settings use `server.ssl.letsencrypt.enabled`, `email`, `challenge`, `staging`, `dns_provider`, and a flat `dns_credentials` map. The legacy flat `lets_encrypt`, `email`, and `staging` settings remain readable. Panel-host ACME issuance requires a configured `server.fqdn`, contact email, and `server.security.encryption_key`; autocert cache, DNS account state, and certificate material are encrypted in `server.db`. HTTP-01 requires the configured listener or reverse proxy to accept HTTP on port 80; TLS-ALPN-01 requires HTTPS on port 443; DNS-01 supports wildcard certificates through any lego DNS provider. Plaintext DNS credentials in `server.yml` are atomically rewritten as `enc:v1:` values with mode `0600`; DNS secrets are stored in `secrets.yml` and API responses expose variable names/status only, never credential values. The Server Admin page and APIs are `/server/{admin_path}/ssl`, `/api/{api_version}/server/{admin_path}/ssl`, and the password-confirmed write-only credential resource `/api/{api_version}/server/{admin_path}/ssl/dns-credentials`; listener changes require a restart. The loader keeps the server encryption key and backup encryption password in `secrets.yml`, repairs that file to mode `0600`, and migrates those values out of `server.yml`. The backup password is stored with AES-256-GCM using the generated 32-byte server encryption key. Do not put credentials in source control.
 
 Custom panel domains are configured under `server.features.custom_domains` and are available whenever the application database is configured. The legacy `enabled` value does not gate this activated feature. Defaults allow apex and subdomains, disallow wildcards, set limits of five domains per user and twenty per Org, require SSL, and set a 24-hour verification-token lifetime. Reserved suffixes and blocked patterns are rejected. `max_domains_per_user: 0` and `max_domains_per_org: 0` remove the corresponding limits. Pending ownership checks retry every 15 minutes, and unverified enrollments older than the verification TTL are cleaned up daily. Ownership TXT proof is checked again before certificate issuance or renewal; a missing or changed proof prevents renewal and returns the domain to a pending verification state. Verified non-wildcard domains can obtain certificates through HTTP-01 on an HTTP listener or TLS-ALPN-01 on a TLS listener; the selected challenge port must be reachable by Let's Encrypt. The custom-domain SSL form or API accepts a lego provider name and flat map of provider environment variables for DNS-01. Credentials and certificate material are encrypted with `server.security.encryption_key`. Wildcard domains require DNS-01 and a matching wildcard certificate. With `require_ssl: true`, the domain stays pending until a certificate is active; disabling the requirement allows verified domains to activate without enabling TLS.
 
@@ -215,6 +222,7 @@ These values are never saved to configuration and override file values.
 | `PORT` | Listener port; the `--port` flag takes precedence |
 | `LISTEN` | Listener address; the `--address` flag takes precedence |
 | `DOMAIN` | Hostname resolution override |
+| `HOSTNAME` | Fallback hostname after `os.Hostname()`; supplied by the OS or container runtime |
 | `MODE` | Runtime mode |
 | `DEBUG` | Enables the debug flag when truthy |
 | `PID_FILE` | PID file path |
@@ -232,11 +240,11 @@ change the saved setting in the files or admin panel.
 |---|---|
 | `APPLICATION_NAME` | `server.branding.title` |
 | `APPLICATION_TAGLINE` | `server.branding.tagline` |
-| `DB_TYPE`, `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` | Separate database settings when `DATABASE_URL` is unset; `DB_PASSWORD` is stored in `secrets.yml`. `DATABASE_DRIVER` is a deprecated alias for `DB_TYPE`. |
+| `DB_TYPE`, `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_TOKEN` | Separate database settings when `DATABASE_URL` is unset; credentials are stored in `secrets.yml`. `DB_TOKEN` is the libSQL auth token. `DATABASE_DRIVER` is a deprecated alias for `DB_TYPE`. |
 | `DATABASE_URL` | `server.database.url`; credentials are stored in `secrets.yml` |
 | `CACHE_URL` | `server.cache.url`; credentials are stored in `secrets.yml` |
 | `CACHE_TYPE`, `CACHE_HOST`, `CACHE_PORT`, `CACHE_DB`, `CACHE_USER`, `CACHE_PASSWORD` | Separate cache settings when `CACHE_URL` is unset; `CACHE_PASSWORD` is stored in `secrets.yml`. A host without a type defaults to Valkey. |
-| `I2P_ENABLED` | `server.i2p.enabled` |
+| `I2P_ENABLED` | `server.i2p.enabled` (first run only; use `--i2p` to override at later starts) |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_TLS` | SMTP connection settings |
 | `SMTP_PASSWORD` | SMTP password in `secrets.yml` |
 | `SMTP_FROM_NAME`, `SMTP_FROM_EMAIL` | Sender identity settings |

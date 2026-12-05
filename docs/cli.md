@@ -10,17 +10,20 @@ started without a command in an interactive terminal. The TUI adapts at 80,
 Start the TUI with `mail-cli`, or configure a server directly:
 
 ```sh
-mail-cli --server "$MAILADMIN_URL" status
+mail-cli --server "$MAILADMIN_SERVER_PRIMARY" status
 mail-cli login
 ```
 
 The login flow checks the bearer token against the server before saving it.
-Set `MAILADMIN_URL` to the panel URL before using the command above.
+`MAILADMIN_SERVER_PRIMARY` supplies a process-local server URL without saving
+it. `DOMAIN` and `PORT` are also supported as process-local server address
+inputs. Set `server.timeout` and `output.format` in `cli.yml` instead of using
+environment overrides.
 The config file is `~/.config/webappsgo/mail/cli.yml` on Unix and is created
 with mode `0600`; the client refuses config or token files that are readable
 by group or other users. Tokens can also come from `--token`, `--token-file`,
-`MAILADMIN_TOKEN`, or the config file, in that order. `logout` removes the
-saved credential.
+the config file, or the owner-only `token` file beside `cli.yml`, in that
+order. `logout` removes the saved credential.
 
 The TUI works with arrow keys or `j`/`k`, Enter, Escape, and Ctrl+C. Its login
 screen masks token input. From the menu, select a command and enter the
@@ -108,6 +111,16 @@ in `cli.yml`. It refreshes the list at most every 30 minutes and silently tries
 the cached nodes when the current primary cannot be reached. A successful
 failover is saved as the new primary.
 
+`--update=check` checks the server's autodiscovery response for a compatible
+CLI release. `--update=yes` downloads the selected platform binary over HTTPS,
+verifies its SHA-256 digest, replaces the executable, and restarts it with the
+original arguments. Omitting a value is equivalent to `--update=yes`. Set
+`update.auto: true` in `cli.yml` to install updates automatically when the CLI
+runs non-interactively. A release's minimum supported CLI version can require
+an update. Update checks use the resolved primary server and its discovery
+endpoint; automatic checks do not interrupt commands when discovery is
+unavailable.
+
 ## Display mode
 
 `display.mode` in `cli.yml` accepts `auto`, `tui`, or `gui`. The default static
@@ -124,5 +137,7 @@ uses `lang` in `cli.yml`, then `LC_ALL`, then `LANG`, and falls back to English
 for unsupported values. API requests include the selected locale in
 `Accept-Language`. Main, admin, and shell help; first-run setup; login prompts;
 core TUI/menu labels; and common setup, color, and display errors are translated
-in the six embedded locales. Remaining locally generated errors, status/admin
-output, and some result text still need full Part31 coverage.
+in the six embedded locales. Client failover and autodiscovery messages, update
+prompts, and update errors use the selected locale; broader locally generated
+filesystem diagnostics and some status/admin result text still need full
+PART 31 coverage.

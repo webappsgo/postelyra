@@ -8,7 +8,9 @@ mailadmin administers mail software installed on its host, including Postfix, Do
 - OpenAPI JSON: `/api/{api_version}/server/swagger`; `/api/swagger` is the direct current-version alias.
 - GraphQL explorer: `/server/docs/graphql`
 - Query-only GraphQL endpoint: `/api/{api_version}/server/graphql` (GET and POST); `/api/graphql` is its direct alias.
-- Public discovery and PWA files: `/robots.txt`, `/sitemap.xml`, `/manifest.json`, and `/sw.js`.
+- Public discovery and PWA files: `/robots.txt`, `/sitemap.xml`, `/feed.xml` (Atom 1.0), `/rss.xml` (RSS 2.0), `/manifest.json`, and `/sw.js`. The feeds are valid and empty because this project has no public content resource.
+- Supported well-known resources are `/.well-known/security.txt`, `/.well-known/llms.txt`, and `/.well-known/pgp-key.asc` when a project key is active. An operator file under `{data_dir}/web/.well-known/` can override the supported text entries. Unknown `/.well-known/*` paths return 404 and never list directory contents.
+- `/api/autodiscover` provides public API and CLI update discovery. Agent discovery fields are omitted because IDEA.md does not activate the Agent feature.
 
 GraphQL exposes `serverAbout` and `serverVersion`, plus generated typed query fields for eligible, versioned REST `GET` routes. Object and list results follow the OpenAPI response schemas; dynamic-key maps become ordered `{ key, value }` lists. Fields use the same route handlers, including their Bearer and tenant-ownership checks. The schema contains no JSON scalar and has no mutation root; write operations stay on REST.
 

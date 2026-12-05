@@ -58,5 +58,21 @@ embedded and registered. All binaries use the same catalogs through
 | rotate | Replace a secret or key while honoring its configured overlap period |
 | revoke | Invalidate a credential so it can no longer be used |
 
+## Translator credits
+
+Credits are listed here and in each locale's `meta.translators` field. There
+are currently six locale files; none contains a named translator credit yet.
+When a translator requests credit, add their chosen name or handle to the
+locale metadata and the matching entry below in the same change.
+
+| Locale | Language | Credited translators |
+|---|---|---|
+| `en` | English | None listed |
+| `es` | Spanish | None listed |
+| `fr` | French | None listed |
+| `ar` | Arabic | None listed |
+| `de` | German | None listed |
+| `it` | Italian | None listed |
+
 Translation corrections are welcome through the normal project contribution
 process. The English catalog remains authoritative for key names and meaning.

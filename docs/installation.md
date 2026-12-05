@@ -20,6 +20,18 @@ Download the archive matching one of these supported targets from [GitHub Releas
 | Linux | amd64, arm64 |
 | FreeBSD | amd64, arm64 |
 
+## Systemd Service
+
+On a native Linux host using systemd, install the service from the location of the downloaded `mail` binary. The installer creates the dedicated service account and directories, then writes and enables `mail.service`:
+
+```sh
+sudo /usr/local/bin/mail --service --install
+sudo systemctl start mail.service
+sudo systemctl status mail.service
+```
+
+The service runs as its dedicated account and drops privileges before serving requests. On hosts using OpenRC or another supported service manager, the same `mail --service` commands use the detected manager; see the CLI reference for service actions.
+
 Keep the configuration and database directories persistent and accessible only to the service account. A root-started system service creates a dedicated account in the safe UID/GID range, transfers the application directories to it, binds configured listeners, and then drops privileges before serving requests. A user-mode start stays under the invoking account. If the stable internal account name already belongs to an incompatible system identity, the installer uses the project-name account when that name is available and leaves the existing identity untouched.
 
 Native Linux installs, including Incus/LXC system containers running systemd or OpenRC, use the host paths under `/etc`, `/var/lib`, `/var/log`, and `/var/run`. OCI application containers such as Docker use the configured container paths and do not create a server PID file. OpenRC keeps its supervisor PID at `/var/run/webappsgo-mail.pid`, separate from the server PID at `/var/run/webappsgo/mail/mail.pid` on native installs.
@@ -31,4 +43,4 @@ executable; that step writes only the executable and its temporary sibling.
 
 ## First start
 
-The application starts with generated defaults. It displays the one-time setup token only when standard output is an interactive operator terminal. For a Docker Compose deployment, rotate and display the pending token from an interactive root terminal with `docker exec -it mailadmin-app /usr/local/bin/mailadmin --maintenance setup-token`. For a native install, use the installed binary with `--maintenance setup-token`. Use the setup URL shown by the server to create the initial Server Admin. The token is single-use and cannot be recovered after setup completes.
+The application starts with generated defaults. When it creates `server.token`, it prints the raw Admin token once, immediately after the startup banner, as `Admin token (shown once): …`. Store it securely; later starts do not print it again. This token is separate from the setup token. The setup token is displayed only on an interactive operator terminal. For a Docker Compose deployment, rotate and display the pending setup token from an interactive root terminal with `docker exec -it mailadmin-app /usr/local/bin/mailadmin --maintenance setup-token`. For a native install, use the installed binary with `--maintenance setup-token`. Use the setup URL shown after the banner to create the initial Server Admin. The setup token is single-use and cannot be recovered after setup completes.

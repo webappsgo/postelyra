@@ -2,6 +2,25 @@
 
 mailadmin is a server-rendered administration panel for configuring and monitoring an existing mail stack. It separates Server Admin credentials from mailbox accounts and scopes organization data to each tenant.
 
+## Quick Start
+
+From a checkout, start the Docker Compose service:
+
+```sh
+cd docker
+docker compose up -d
+```
+
+For the first sign-in, token handling, and network binding details, follow the [installation guide](installation.md).
+
+## Features
+
+- Manage mail services, domains, mailboxes, aliases, and forwarding.
+- Configure mail security, DKIM, TLS, filtering, and delivery controls.
+- Review mail queues, service health, delivery statistics, and logs.
+- Give organizations and their members access to their own mail resources.
+- Use the server-rendered administration panel, CLI, TUI, and documented APIs.
+
 ## Start here
 
 - [Install mailadmin](installation.md)
@@ -14,3 +33,15 @@ mailadmin is a server-rendered administration panel for configuring and monitori
 - [Contribute](development.md)
 
 Supported build targets are Linux and FreeBSD on amd64 and arm64. mailadmin is not a webmail client and does not replace Postfix, Dovecot, or other mail services.
+
+## Links
+
+- [Source repository](https://github.com/webappsgo/mailadmin)
+- API documentation route: `/server/docs/swagger` (available on a deployed server)
+- GraphQL explorer route: `/server/docs/graphql` (available on a deployed server)
+
+The documentation site is hosted separately from the running server, so these runtime routes are shown as paths rather than links.
+
+## License
+
+MIT. See the [license](https://github.com/webappsgo/mailadmin/blob/main/LICENSE.md).
