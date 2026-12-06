@@ -1,6 +1,6 @@
 # Postelyra
 
-Postelyra is a server-rendered administration panel for configuring and monitoring an existing mail stack. Server Admins manage host and service settings, while Organizations manage their own mail domains, mailboxes, aliases, and forwarding rules. Postelyra configures mail services on its host and does not provide webmail.
+Postelyra is a self-hosted mail platform for administering an existing mail stack. Server Admins manage infrastructure, while Organizations manage mail domains, mailboxes, aliases, transactional sending, and delivery webhooks. Mailbox owners can create privacy aliases. Postelyra does not provide webmail or bulk marketing campaigns.
 
 [![Build](https://img.shields.io/github/actions/workflow/status/webappsgo/postelyra/ci.yml?branch=main)](https://github.com/webappsgo/postelyra/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/webappsgo/postelyra)](https://github.com/webappsgo/postelyra/releases)
@@ -89,7 +89,9 @@ are emitted only to a TTY, and `NO_COLOR` disables automatic decoration.
 
 ## API and integrations
 
-The versioned API provides machine-readable operations. OpenAPI and GraphQL
+The versioned API provides machine-readable operations, including transactional
+message submission, scoped delivery status, privacy alias management, and
+organization delivery webhooks. OpenAPI and GraphQL
 explorers are available at `/server/docs/swagger` and
 `/server/docs/graphql`.
 

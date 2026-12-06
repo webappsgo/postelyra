@@ -41,19 +41,25 @@ Server binary names are `postelyra-{os}-{arch}`; CLI binary names are
 `postelyra-cli-{os}-{arch}`. CI publishes release artifacts; local release
 builds do not publish.
 
-## Optional Part Activation
+## Optional parts
 
-**Activated:** PART 34 (Multi-User), PART 35 (Organizations), PART 36 (Custom Domains).
-All three are NON-NEGOTIABLE per AI.md once activated — full compliance with each PART is required.
+- PART 34: REQUIRED
+- PART 35: REQUIRED
+- PART 36: REQUIRED
 
-| PART | Status | Scope for Postelyra |
-|------|--------|----------------------|
-| 34 — Multi-User | Activated | Regular User accounts (self-service mail users): change own password, set own vacation message, view own quota. Separate from Server Admin (PART 17). |
-| 35 — Organizations | Activated | Requires PART 34. Orgs are the tenancy unit — each Org owns one or more mail Domains (`VirtualDomain`) and has member Users who manage only their Org's domains. Server Admin retains full cross-tenant control. |
-| 36 — Custom Domains | Activated | Two applications, both in scope: (1) mail domains (`VirtualDomain`) are Org/User-owned per the PART 35 tenancy model; (2) the Postelyra panel UI itself may be served under an Org's own custom domain, with automatic Let's Encrypt (HTTP-01/TLS-ALPN-01/DNS-01) certificate issuance and TXT-record ownership verification, per PART 36's standard pattern. |
+## Transactional Mail Webhook Contract
 
-**Rationale:** Postelyra is a multi-tenant mail hosting platform — Organizations
-sign up, own their mail domains, and manage their own Users, rather than a single Server
-Admin manually provisioning every domain and mailbox. See IDEA.md → Business logic for the
-full Roles & permissions, Data model, Trust boundaries, and Threat model detail this
-activation drives.
+Delivery webhook requests use HTTPS and POST a JSON object containing
+`event_id`, `message_id`, `type`, `recipient`, optional `response`, and
+`occurred_at` (RFC 3339 UTC). Requests include `X-Postelyra-Event`,
+`X-Postelyra-Delivery`, and `X-Postelyra-Signature` headers. The signature is
+`sha256=` followed by the lowercase hexadecimal HMAC-SHA-256 of
+`event_id + "." + exact_request_body`, keyed by the one-time displayed webhook
+secret. Subscribers compare signatures in constant time and deduplicate by
+the stable delivery event ID.
+
+Any 2xx response completes delivery. Network errors, rejected destinations,
+redirects, and non-2xx responses retry with exponential backoff, at most ten
+attempts; the schedule is bounded to less than 24 hours. Redirects are not
+followed. Delivery metadata and the encrypted signing secret are retained;
+message bodies are not.
