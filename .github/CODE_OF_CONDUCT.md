@@ -1,6 +1,6 @@
 # Code of Conduct
 
-The mailadmin project welcomes participation that is respectful, constructive,
+The postelyra project welcomes participation that is respectful, constructive,
 and focused on the work. Harassment, discrimination, personal attacks, and
 publication of private information are not acceptable.
 

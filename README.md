@@ -1,39 +1,39 @@
-# mailadmin
+# Postelyra
 
-mailadmin is a server-rendered administration panel for configuring and monitoring an existing mail stack. Server Admins manage host and service settings, while Organizations manage their own mail domains, mailboxes, aliases, and forwarding rules. mailadmin configures mail services on its host and does not provide webmail.
+Postelyra is a server-rendered administration panel for configuring and monitoring an existing mail stack. Server Admins manage host and service settings, while Organizations manage their own mail domains, mailboxes, aliases, and forwarding rules. Postelyra configures mail services on its host and does not provide webmail.
 
-[![Build](https://img.shields.io/github/actions/workflow/status/webappsgo/mailadmin/ci.yml?branch=main)](https://github.com/webappsgo/mailadmin/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/webappsgo/mailadmin)](https://github.com/webappsgo/mailadmin/releases)
-[![Documentation](https://readthedocs.org/projects/webappsgo-mailadmin/badge/?version=latest)](https://webappsgo-mailadmin.readthedocs.io/en/latest/)
-[![License](https://img.shields.io/github/license/webappsgo/mailadmin)](LICENSE.md)
+[![Build](https://img.shields.io/github/actions/workflow/status/webappsgo/postelyra/ci.yml?branch=main)](https://github.com/webappsgo/postelyra/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/webappsgo/postelyra)](https://github.com/webappsgo/postelyra/releases)
+[![Documentation](https://readthedocs.org/projects/webappsgo-postelyra/badge/?version=latest)](https://webappsgo-postelyra.readthedocs.io/en/latest/)
+[![License](https://img.shields.io/github/license/webappsgo/postelyra)](LICENSE.md)
 
 ## Install
 
 Download the release for the host platform from
-[GitHub Releases](https://github.com/webappsgo/mailadmin/releases/latest).
+[GitHub Releases](https://github.com/webappsgo/postelyra/releases/latest).
 
 | Platform | Architecture | Binary |
 |----------|--------------|--------|
-| Linux | amd64 | `mail-linux-amd64` |
-| Linux | arm64 | `mail-linux-arm64` |
-| FreeBSD | amd64 | `mail-freebsd-amd64` |
-| FreeBSD | arm64 | `mail-freebsd-arm64` |
+| Linux | amd64 | `postelyra-linux-amd64` |
+| Linux | arm64 | `postelyra-linux-arm64` |
+| FreeBSD | amd64 | `postelyra-freebsd-amd64` |
+| FreeBSD | arm64 | `postelyra-freebsd-arm64` |
 
-For Linux, install the matching binary as `mail`:
+For Linux, install the matching binary as `postelyra`:
 
 ```sh
 ARCH=$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/')
-curl -q -LSsf "https://github.com/webappsgo/mailadmin/releases/latest/download/mail-linux-${ARCH}" \
-  -o /usr/local/bin/mail && chmod +x /usr/local/bin/mail
+curl -q -LSsf "https://github.com/webappsgo/postelyra/releases/latest/download/postelyra-linux-${ARCH}" \
+  -o /usr/local/bin/postelyra && chmod +x /usr/local/bin/postelyra
 ```
 
-For FreeBSD, replace `mail-linux` in the download URL with `mail-freebsd`.
-The [installation guide](https://webappsgo-mailadmin.readthedocs.io/en/latest/installation/)
+For FreeBSD, replace `postelyra-linux` in the download URL with `postelyra-freebsd`.
+The [installation guide](https://webappsgo-postelyra.readthedocs.io/en/latest/installation/)
 covers service setup, first-run configuration, and the one-time setup token.
 
 ## Docker
 
-The Compose configuration uses `ghcr.io/webappsgo/mail:latest`, binds the
+The Compose configuration uses `ghcr.io/webappsgo/postelyra:latest`, binds the
 panel to `172.17.0.1:64580`, and persists configuration and data under
 `docker/volumes/`.
 
@@ -46,20 +46,20 @@ before exposing it outside a trusted network. To rotate a pending first-run
 setup token, run the root-only command from an interactive container TTY:
 
 ```sh
-docker exec -it --user root mailadmin-app /usr/local/bin/mailadmin --maintenance setup-token
+docker exec -it --user root postelyra-app /usr/local/bin/postelyra --maintenance setup-token
 ```
 
 ## Client CLI
 
-The `mail-cli` client provides API commands, administrative operations, an
+The `postelyra-cli` client provides API commands, administrative operations, an
 interactive TUI, and built-in shell completion support.
 
 ```sh
-mail-cli --server https://YOUR_SERVER status
-mail-cli login
+postelyra-cli --server https://YOUR_SERVER status
+postelyra-cli login
 ```
 
-See the [CLI and TUI guide](https://webappsgo-mailadmin.readthedocs.io/en/latest/cli/)
+See the [CLI and TUI guide](https://webappsgo-postelyra.readthedocs.io/en/latest/cli/)
 for authentication, commands, shell integration, output formats, and cluster
 failover. Screen-reader users should use CLI commands; the full-screen TUI
 redraws the screen and is not the screen-reader path.
@@ -79,12 +79,12 @@ features and benefits are described on the about page.
 The server reads `server.yml`, ordered `server.d/*.yml` and `server.d/*.yaml`
 drop-ins, and `secrets.yml`. YAML values support `${VARIABLE}` environment
 expansion. See the
-[configuration reference](https://webappsgo-mailadmin.readthedocs.io/en/latest/configuration/)
+[configuration reference](https://webappsgo-postelyra.readthedocs.io/en/latest/configuration/)
 for defaults, merge order, file permissions, and secret handling.
 
 Server terminal presentation uses `server.output.color` and
-`server.output.emoji`; `MAILADMIN_OUTPUT_COLOR` and
-`MAILADMIN_OUTPUT_EMOJI` override those preferences. ANSI colors and emojis
+`server.output.emoji`; `POSTELYRA_OUTPUT_COLOR` and
+`POSTELYRA_OUTPUT_EMOJI` override those preferences. ANSI colors and emojis
 are emitted only to a TTY, and `NO_COLOR` disables automatic decoration.
 
 ## API and integrations
@@ -99,16 +99,16 @@ because this project has no public content resource. Supported `/.well-known/`
 resources are `security.txt`, `llms.txt`, and `pgp-key.asc` when a project key
 is active; unknown paths return 404 without exposing directory contents.
 
-See the [admin guide](https://webappsgo-mailadmin.readthedocs.io/en/latest/admin/),
-[API reference](https://webappsgo-mailadmin.readthedocs.io/en/latest/api/),
-[security guide](https://webappsgo-mailadmin.readthedocs.io/en/latest/security/),
-and [documentation site](https://webappsgo-mailadmin.readthedocs.io/en/latest/)
+See the [admin guide](https://webappsgo-postelyra.readthedocs.io/en/latest/admin/),
+[API reference](https://webappsgo-postelyra.readthedocs.io/en/latest/api/),
+[security guide](https://webappsgo-postelyra.readthedocs.io/en/latest/security/),
+and [documentation site](https://webappsgo-postelyra.readthedocs.io/en/latest/)
 for operator guidance.
 
 ### Disclaimer
 
 This software is provided "as is" without warranty. Evaluate it thoroughly
-before production use. Third-party service terms apply when mailadmin connects
+before production use. Third-party service terms apply when postelyra connects
 to external APIs or services.
 
 ## Development
@@ -134,18 +134,18 @@ publishing.
 Build the image for the current host architecture without pushing it:
 
 ```sh
-docker buildx build --load -t ghcr.io/webappsgo/mail:local -f docker/Dockerfile .
+docker buildx build --load -t ghcr.io/webappsgo/postelyra:local -f docker/Dockerfile .
 ```
 
 The `make docker` target builds with the project version and `latest` tags.
 
-The [development guide](https://webappsgo-mailadmin.readthedocs.io/en/latest/development/)
+The [development guide](https://webappsgo-postelyra.readthedocs.io/en/latest/development/)
 covers Docker, SSR, no-JavaScript, accessibility, browser, and service tests.
 
 ## Translations
 
 The interface includes six locales: English, Spanish, French, Arabic, German,
-and Italian. See the [translation guide](https://webappsgo-mailadmin.readthedocs.io/en/latest/translating/)
+and Italian. See the [translation guide](https://webappsgo-postelyra.readthedocs.io/en/latest/translating/)
 for contribution and translator-credit details.
 
 ## License

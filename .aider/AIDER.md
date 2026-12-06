@@ -1,4 +1,4 @@
-# mailadmin project rules
+# postelyra project rules
 
 Read `AI.md` and `SPEC.md` as the authoritative implementation requirements.
 `SPEC.md` overrides `AI.md` only where it explicitly differs. Follow

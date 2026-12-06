@@ -1,16 +1,14 @@
 ## Project description
 
-mailadmin is a Go-based web administration panel for managing complete mail server infrastructure. It provides a unified interface for controlling and configuring Postfix, Dovecot, SpamAssassin, ClamAV, and related services. Instead of manually editing configuration files across multiple services, administrators use a clean web UI to manage mail services, virtual users, domains, aliases, spam filtering, and TLS/DKIM security. Handles both system Unix users and database-backed virtual users. Supports multiple domains, real-time mail queue monitoring, delivery statistics, and log viewing. Binary name: `mail`. Admin panel path: `/server/administration`.
+Postelyra is a self-hosted mail platform for administering Postfix, Dovecot, spam filtering, virus scanning, and related mail services. Server operators manage the mail infrastructure, while organizations manage their own domains, mailboxes, outbound email, and aliases. Applications submit transactional messages through an API for delivery by the configured mail stack and receive delivery events through configured webhooks. Mailbox owners create privacy aliases, receive forwarded messages, and reply through those aliases using their existing mail clients. Alias and sending controls are available through the web interface and API. Postelyra is not a webmail client.
 
 ## Project variables
 
-project_name: mailadmin
+project_name: postelyra
 project_org: webappsgo
-internal_name: mail
+internal_name: postelyra
 internal_org: webappsgo
-module: github.com/webappsgo/mail
-binary: mail
-language: Go
+app_name: Postelyra
 port: 64580
 admin_path: administration
 license: MIT
@@ -21,42 +19,52 @@ license: MIT
 
 ### Homepage
 
-- Title: Mail infrastructure, managed clearly
-- Description: A web administration panel for managing mail services, domains, and mail users.
+- Title: Postelyra mail platform
+- Description: Manage mail infrastructure, send transactional email, and protect mailbox addresses with privacy aliases.
 - Actions: none
 - Sections, in order:
   - `explore` — Get started; description: Choose where you want to go.
     - `sign-in` — Sign in; Open the mail administration panel; `/server/auth/login`
-    - `about` — About mailadmin; Learn about the mail infrastructure panel; `/server/about`
+    - `about` — About Postelyra; Learn about the self-hosted mail platform; `/server/about`
     - `health` — Service health; View public service and feature status; `/server/healthz`
 
 The homepage does not list product features or benefits; those are described
 on the about page.
 
-mailadmin is a web administration panel that configures and controls an
-existing mail stack (Postfix, Dovecot, SpamAssassin/Rspamd, ClamAV, and
-related components) on the host it runs on. In scope: service
+Postelyra administers an existing mail stack (Postfix, Dovecot,
+SpamAssassin/Rspamd, ClamAV, and related components). In scope: service
 detection/control, virtual and system user management, domain/DKIM/DNS
 management, aliases/forwarding/vacation/sieve, spam and virus filtering
 configuration, TLS/DKIM/SPF/DMARC/SASL/Fail2ban configuration, mail queue
-management, and delivery/spam statistics and log viewing.
+management, and delivery/spam statistics and log viewing. Applications can
+submit transactional messages through an authenticated API, with Postfix
+handling delivery. Organizations can review message outcomes and subscribe
+to delivery events through webhooks. Mailbox owners can create privacy aliases
+on a Postelyra-operated relay domain, route incoming mail to their mailbox,
+reply to forwarded messages through the alias from their normal mail client,
+and manage each alias through the web interface and API.
 
-mailadmin is a multi-tenant mail hosting platform: Organizations are the
+Postelyra is a multi-tenant mail hosting platform: Organizations are the
 tenancy unit, each Org owns one or more mail Domains (`VirtualDomain`) and
 its own Users, who self-service within their Org's scope. Server Admin
 retains full cross-tenant control over the underlying mail stack and every
 tenant's data.
 
-Non-goals: mailadmin is not a webmail client (no message reading/composing
+Non-goals: Postelyra is not a webmail client (no message reading/composing
 UI) and not an MTA/IMAP/spam-filter reimplementation (it wraps and
 configures Postfix/Dovecot/SpamAssassin/ClamAV rather than replacing them).
-Clustering (PostgreSQL/MySQL backend) is for running the panel itself
+Postelyra does not promise to prevent spam or malware beyond the protections
+provided by mail filtering components that are installed and configured.
+Clustering (PostgreSQL/MySQL backend) is for running the platform itself
 across nodes managing the same mail stack, not a separate concern from
 multi-tenancy.
 
+Postelyra is free and open source under MIT. Product features are not divided
+into paid or premium tiers.
+
 ### Roles & permissions
 
-- **Server Admin** — manages the mailadmin panel itself (not a privileged OS
+- **Server Admin** — manages the Postelyra platform itself (not a privileged OS
   user). Full access to service control, domain/user/alias/transport
   management, spam/virus configuration, TLS/DKIM setup, queue management,
   stats, and logs.
@@ -72,7 +80,9 @@ multi-tenancy.
   (System or Virtual User) belongs to exactly one Org and may log into a
   self-service view scoped to their own account and their Org's domains:
   change their own password, set/edit their own vacation (auto-reply)
-  message, view their own quota usage, and — if an Org Owner/Member —
+  message, view their own quota usage, create and manage privacy aliases,
+  and reply through a privacy alias from their existing mail client. If an
+  Org Owner/Member, they can also
   manage mailboxes/aliases/forwards within their Org's own domain(s).
   Self-service users cannot see or modify another Org's domains, users,
   aliases, transports, service state, or system-wide settings.
@@ -94,6 +104,10 @@ The server-rendered global administration search is available at
 provides a direct link for searching server logs; search results never include
 configuration values or log contents.
 
+Server Admins manage the verified Postelyra-operated relay domains used for
+privacy aliases. Mailbox owners manage their own privacy aliases in
+self-service pages; these are distinct from organization-owned domain aliases.
+
 ### Data model & sensitivity
 
 - **Credentials** (highest sensitivity): panel admin password hashes
@@ -104,9 +118,23 @@ configuration values or log contents.
 - **PII**: email addresses, local-parts, vacation message bodies (may
   contain personal text), mail log entries (sender/recipient addresses,
   subjects are not stored but envelope data is).
-- **Mail content**: mailadmin does not store or display message bodies; it
-  only manages metadata (queue entries: from/recipients/size/status) needed
-  for delivery troubleshooting.
+- **Mail content**: Postelyra does not store or display mail bodies. Outbound
+  message bodies pass through the sending API to Postfix for delivery;
+  queue and delivery views contain envelope and status metadata only.
+- **Privacy aliases**: alias addresses, labels, active state, and their
+  destination mailbox mappings are sensitive personal data. An alias hides
+  the destination address from senders; known tracking query parameters and
+  remote tracking pixels are removed from forwarded content by default. Only its owner and authorized
+  organization administrators can view or change the mapping.
+- **Outbound email**: API credentials, sender identities, recipients, and
+  message bodies are sensitive. Message bodies are not retained after the
+  request is handed to the configured mail stack.
+- **Delivery events and webhooks**: message IDs, recipients, delivery states,
+  remote response details, webhook URLs, subscribed event types, and webhook
+  signing secrets are sensitive. Event records contain metadata, not message
+  bodies.
+- **Alias replies**: reply-routing identifiers link an alias reply to the
+  original sender and must not reveal the mailbox owner's real address.
 - **Configuration data**: Postfix/Dovecot/SpamAssassin/ClamAV config file
   contents, service status, DNS records — sensitive in that they reveal
   infrastructure topology but not directly exploitable secrets on their own.
@@ -129,7 +157,7 @@ configuration values or log contents.
 - **Local mail services (Postfix, Dovecot, SpamAssassin, Rspamd, ClamAV,
   OpenDKIM, Fail2ban, etc.)** — trusted, but only reachable/controllable via
   their config files, control sockets, and systemd/OpenRC/launchd service
-  management; mailadmin must validate any config it writes before reload/
+  management; Postelyra must validate any config it writes before reload/
   restart, since a bad write can take mail flow down.
 - **Local database** (SQLite for single-server, PostgreSQL/MySQL for
   cluster) — trusted backend for virtual users/domains/aliases/forwards/
@@ -142,11 +170,18 @@ configuration values or log contents.
   where TLS was previously configured.
 - **DNS** — untrusted/informational only; DNS Helper reads/displays required
   records (MX, SPF, DKIM, DMARC) for the admin to publish manually or via
-  their own DNS provider. mailadmin does not assume it has authority to
+  their own DNS provider. Postelyra does not assume it has authority to
   modify third-party DNS zones.
 - **Alert delivery (email/webhook notifications)** — outbound only; webhook
   endpoints are admin-supplied and treated as untrusted destinations (no
   secrets beyond the alert payload are sent).
+- **Organization delivery webhooks** — organization-managed endpoints are
+  untrusted destinations. A delivery event contains only the organization,
+  message, recipient, and delivery-state metadata needed by the subscriber;
+  it never includes message content or credentials.
+- **Postelyra relay domains and recipients** — inbound messages and reply
+  senders are untrusted. The managed mail stack must not act as an open relay,
+  and a privacy alias must not disclose its destination mailbox.
 - **Other tenant Organizations** (PARTS 34-36) — every other Org and its
   Users, Domains, aliases, forwards, and transports are untrusted from the
   perspective of a given Org's session; the panel's own authorization layer
@@ -154,9 +189,9 @@ configuration values or log contents.
   stack.
 - **Custom panel domain / ACME (PART 36)** — an Org-supplied custom domain
   is untrusted until TXT-record ownership verification succeeds; only after
-  verification does mailadmin request a Let's Encrypt certificate for it
+  verification does Postelyra request a Let's Encrypt certificate for it
   and route panel traffic under it. Failure mode on verification or ACME
-  failure is: keep serving the panel under mailadmin's own domain/host and
+  failure is: keep serving the panel under Postelyra's own domain/host and
   surface the failure to the Org, never silently accept an unverified
   domain.
 
@@ -218,15 +253,25 @@ configuration values or log contents.
     single-record create path, including that imported rows resolve only to
     the importing Org.
   - Spam/virus scanning bypass or resource exhaustion → greylisting, RBL/
-    DNSBL, and quota/size limits are configuration mailadmin can surface and
+    DNSBL, and quota/size limits are configuration Postelyra can surface and
     enforce, not features it must reimplement.
   - Mail queue tampering (unauthorized hold/delete/flush) → destructive
     queue actions require Server Admin auth and are logged.
+  - Transactional API abuse or forged sender identity → require a sending
+    credential scoped to the caller's Organization and a sender identity
+    verified for that Organization; Postelyra is never an unauthenticated
+    relay.
+  - Webhook URL abuse or delivery-event disclosure → webhook destinations
+    belong to the configured Organization, and events never contain message
+    bodies, credentials, or another tenant's data.
+  - Alias reply address probing or spoofing → reply routing is bound to the
+    alias and its original inbound message; delivery never exposes the
+    mailbox owner's address to the original sender.
 
 ### Security decisions & exceptions
 
-- **SAML Service Provider library:** mailadmin uses `github.com/supatype/saml` v0.7.0, Supatype's maintained fork of `crewjam/saml`, from [github.com/supatype/saml](https://github.com/supatype/saml). It carries namespace binding and replay protections that address GO-2026-6909, which affects all upstream `crewjam/saml` releases without a fixed version. The project keeps the mandatory `govulncheck` gate enabled.
-- mailadmin runs with the permissions needed to read/write Postfix/Dovecot/
+- **SAML Service Provider library:** Postelyra uses `github.com/supatype/saml` v0.7.0, Supatype's maintained fork of `crewjam/saml`, from [github.com/supatype/saml](https://github.com/supatype/saml). It carries namespace binding and replay protections that address GO-2026-6909, which affects all upstream `crewjam/saml` releases without a fixed version. The project keeps the mandatory `govulncheck` gate enabled.
+- Postelyra runs with the permissions needed to read/write Postfix/Dovecot/
   SpamAssassin/ClamAV config files and control their services via systemd/
   OpenRC/launchd — this is an intentional, documented exception to
   least-privilege at the OS level, required because the product's purpose
@@ -239,7 +284,7 @@ configuration values or log contents.
   credentials are requested or stored, avoiding a new class of
   externally-scoped secret.
 - **Multi-tenant single database/process, not per-tenant isolation**
-  (PARTS 34-36) — all Orgs share one database and one mailadmin process
+  (PARTS 34-36) — all Orgs share one database and one Postelyra process
   instead of per-tenant containers/databases; this is an intentional
   scaling/simplicity tradeoff, made acceptable only because `OrgID`
   scoping is enforced in the application/query layer on every tenant-owned
@@ -248,10 +293,34 @@ configuration values or log contents.
   non-negotiable as long as isolation stays application-enforced.
 - **Custom panel domains issue real certificates for Org-controlled names**
   (PART 36) — automatic ACME issuance for an Org's verified custom domain
-  is an intentional exception to "mailadmin doesn't act on external DNS":
+  is an intentional exception to "Postelyra doesn't act on external DNS":
   it still never modifies the Org's DNS, but it does obtain and hold a
-  certificate for a name mailadmin does not own, which is acceptable only
+  certificate for a name Postelyra does not own, which is acceptable only
   because issuance is gated on TXT ownership verification succeeding first.
+- **Message delivery events** — the API accepts transactional email for
+  delivery through Postfix, records message lifecycle events (accepted,
+  delivered, deferred, bounced, rejected, and complaint), suppresses future
+  delivery after permanent bounce or complaint, and can send subscribed event
+  notifications to organization-configured webhook endpoints. Organizations
+  can review a message's event history through the API and server-rendered
+  pages. An accepted request returns an opaque message identifier and means
+  Postfix accepted the message for delivery; it does not promise inbox
+  delivery. Requests may include an idempotency key so retries do not send a
+  duplicate. Message bodies are not retained, and event data is limited to
+  delivery metadata. Webhook events are signed, retried after temporary
+  failures, and carry a stable event identifier so subscribers can deduplicate
+  retries. Webhook destinations must be public HTTPS endpoints. The API does
+  not provide marketing campaigns, contact lists, or bulk mailing.
+- **Privacy alias replies** — when a user replies to a message forwarded
+  through a privacy alias, Postelyra relays the reply to the original sender
+  with the alias as the visible sender. The user's normal email client sends
+  the reply; Postelyra does not provide message reading or composing pages.
+  Reply routing is bound to the active alias and original sender and cannot be
+  used to address arbitrary recipients. Disabling or deleting an alias stops
+  new forwarding and reply routing. Reply addresses do not reveal the mailbox
+  owner's real address. Forwarded messages have known tracking parameters and
+  remote tracking pixels removed by default without fetching remote content;
+  attachments are preserved.
 
 ### Core Features
 
@@ -281,6 +350,24 @@ configuration values or log contents.
 - Forwarding Rules: Forward mail to multiple destinations
 - Vacation Messages: Auto-reply configuration
 - Sieve Filters: Advanced mail filtering rules (if Dovecot supports)
+- Privacy Aliases: Mailbox owners can generate unique addresses on a
+  Postelyra-operated relay domain, label them, forward incoming mail to their
+  mailbox, remove known tracker parameters and remote tracking pixels by
+  default, disable or re-enable them, and delete them. Senders see only the
+  alias address, not the destination mailbox. Owners manage privacy aliases
+  from self-service pages and the authenticated API. Owners can reply to
+  forwarded messages through the alias using their normal mail client.
+
+#### Transactional Email API
+- Message Submission: Applications can submit transactional email through an
+  authenticated API for delivery by the configured Postfix service.
+- Submission Result: Each accepted message receives an opaque message ID that
+  authorized callers can use to review its delivery status.
+- Delivery Events: Record accepted, delivered, deferred, bounced, rejected,
+  and complaint outcomes; suppress future delivery to permanently bouncing
+  or complaining recipients. Organizations can subscribe to signed event
+  webhooks and review each message's event history. Bulk and marketing
+  campaigns are outside this transactional API.
 
 #### Spam & Virus Protection
 - SpamAssassin: Configure spam detection rules and scores
@@ -372,6 +459,24 @@ type VirtualUser struct {
     UpdatedAt    time.Time
 }
 ```
+
+#### SystemMailAccount
+```go
+type SystemMailAccount struct {
+    Username    string
+    UID         int
+    GID         int
+    Home        string
+    Shell       string
+    MailEnabled bool
+    QuotaBytes  int64
+}
+```
+
+System-account records reflect operating-system accounts; Postelyra must not
+weaken host account security to make an account mail-enabled. Account creation
+and modification require the Server Admin authorization and OS privileges
+defined by AI.md.
 
 #### VirtualDomain
 ```go
@@ -465,6 +570,55 @@ type MailStats struct {
 }
 ```
 
+#### TransactionalMessage and DeliveryEvent
+```go
+type TransactionalMessage struct {
+    ID             string
+    OrganizationID int64
+    IdempotencyKey string
+    State          string
+    CreatedAt      time.Time
+}
+
+type DeliveryEvent struct {
+    ID          string
+    MessageID   string
+    Type        string
+    Recipient   string
+    OccurredAt  time.Time
+    Response    string
+}
+```
+
+Messages are tenant-owned metadata only; message bodies are handed to Postfix
+and are not retained by Postelyra. Delivery events are append-only. Webhook
+destinations, their event subscriptions, encrypted signing secrets, and
+delivery-attempt state belong to one Organization.
+
+#### PrivacyAlias and AliasReplyRoute
+```go
+type PrivacyAlias struct {
+    ID          int64
+    OwnerUserID int64
+    Address     string
+    Label       string
+    Enabled     bool
+    CreatedAt   time.Time
+}
+
+type AliasReplyRoute struct {
+    ID             string
+    AliasID         int64
+    OriginalSender  string
+    ReplyAddress    string
+    ExpiresAt       time.Time
+}
+```
+
+Reply routes are opaque, unguessable, bound to an active alias and the sender
+of a message received through that alias, and cannot select arbitrary
+recipients. They do not retain message bodies or disclose the mailbox address.
+
 ### Page routes
 
 Product pages use server-side HTML rendering. `auth` means an authenticated
@@ -485,6 +639,7 @@ organization. Server administration pages require a Server Admin session.
 | GET | `/server/{admin_path}/domains` | Server Admin | Review and manage organization-owned custom panel domains. |
 | GET | `/server/{admin_path}/domains/audit` | Server Admin | Review custom-domain ownership and lifecycle events. |
 | GET | `/server/{admin_path}/domains/{domain}` | Server Admin | Review one custom domain, verification, and certificate status. |
+| GET, POST | `/server/{admin_path}/mail/relay-domains` | Server Admin | Manage verified Postelyra-operated domains used for privacy aliases. |
 | GET | `/server/{admin_path}/mail/domains` | Server Admin | List and manage mail domains. |
 | GET | `/server/{admin_path}/mail/domains/{id}/dkim` | Server Admin | View and manage a domain's DKIM key and DNS record. |
 | GET | `/server/{admin_path}/mail/domains/aliases` | Server Admin | Manage domain aliases. |
@@ -526,6 +681,9 @@ organization. Server administration pages require a Server Admin session.
 | GET | `/users/security/passkeys` | auth | Manage passkeys. |
 | GET | `/users/security/sessions` | auth | Review active sessions. |
 | GET | `/users/tokens` | auth | Manage API tokens. |
+| GET | `/users/aliases` | auth | List and manage the caller's privacy aliases. |
+| GET, POST | `/users/aliases/new` | auth | Create a privacy alias or review the creation form. |
+| GET, POST | `/users/aliases/{id}` | auth | Review, relabel, disable, restore, or delete one caller-owned privacy alias. |
 | GET | `/users/vacation` | auth | Manage vacation responses. |
 | GET | `/users/quota` | auth | View mailbox quota. |
 | GET | `/users/domains` | auth | List custom panel domains. |
@@ -555,6 +713,11 @@ organization. Server administration pages require a Server Admin session.
 | GET | `/orgs/{slug}/domains/{domain}/delete` | organization owner | Confirm custom-domain removal. |
 | GET | `/orgs/{slug}/mail/domains` | organization member | Manage organization mail domains. |
 | GET | `/orgs/{slug}/mail/domains/{id}/dns` | organization member | View mail-domain DNS records. |
+| GET | `/orgs/{slug}/mail/messages` | organization member | Review transactional messages and their delivery state. |
+| GET | `/orgs/{slug}/mail/messages/{id}` | organization member | Review one message's delivery events without message content. |
+| GET | `/orgs/{slug}/mail/webhooks` | organization member | List delivery-event webhook destinations. |
+| GET, POST | `/orgs/{slug}/mail/webhooks/new` | organization owner | Review the webhook form or create a delivery-event destination. |
+| GET, POST | `/orgs/{slug}/mail/webhooks/{id}` | organization owner | Review or update an event webhook destination and its subscriptions. |
 | GET | `/orgs/{slug}/aliases` | organization member | Manage mail aliases. |
 | GET | `/orgs/{slug}/forwards` | organization member | Manage mail forwards. |
 | GET | `/orgs/{slug}/mailboxes` | organization member | Manage organization mailboxes. |
@@ -608,6 +771,13 @@ standard API error body defined by AI.md PART 14.
 | PATCH | `/api/{api_version}/mail/domains/{id}/dns` | user, org, or operator token | Update the domain's SPF value and DMARC policy, subdomain policy, percentage, and aggregate report address; returns the refreshed DNS record list. |
 | GET, POST | `/api/{api_version}/mail/aliases` | user, org, or operator token | List scoped aliases or create an alias with source, destinations, and owning domain; returns aliases without secret material. |
 | GET, PUT, DELETE | `/api/{api_version}/mail/aliases/{id}` | user, org, or operator token | Read, update, or delete a scoped alias; update accepts source and destination fields. |
+| GET, POST | `/api/{api_version}/users/aliases` | user token | List or create privacy aliases owned by the authenticated mailbox user; creation accepts a label and returns the generated alias address. |
+| GET, PATCH, DELETE | `/api/{api_version}/users/aliases/{id}` | user token | Read, relabel, disable, restore, or delete one caller-owned privacy alias. |
+| POST | `/api/{api_version}/mail/send` | user or organization token | Submit a transactional message for delivery by Postfix; accepts sender, recipient, subject, and text or HTML body, and returns an opaque message ID. |
+| GET | `/api/{api_version}/mail/messages/{id}` | user or organization token | Read the delivery status of a message submitted by the caller's token scope. |
+| GET | `/api/{api_version}/mail/messages/{id}/events` | user or organization token | Read accepted, delivered, deferred, bounced, and rejected events for a message in the caller's token scope. |
+| GET, POST | `/api/{api_version}/orgs/{slug}/mail/webhooks` | organization token | List or create webhook destinations and subscribed delivery-event types; creation returns a write-only signing secret. |
+| GET, PATCH, DELETE | `/api/{api_version}/orgs/{slug}/mail/webhooks/{id}` | organization token | Read, update, or delete an organization-owned webhook destination; secret rotation is write-only. |
 | GET, POST | `/api/{api_version}/mail/forwards` | user, org, or operator token | List forwarding rules in the selected organization or create a rule with `org_id`, `mailbox_id`, destination addresses, local-copy preference, and enabled state. |
 | PUT, DELETE | `/api/{api_version}/mail/forwards/{id}` | user, org, or operator token | Update or delete an organization-scoped forwarding rule; update accepts the mailbox, destination addresses, local-copy preference, and enabled state. |
 | GET | `/api/{api_version}/mail/queue` | operator token | List Postfix queue entries with `limit`, `offset`, and `q` filtering; returns envelope metadata, size, arrival time, status, and reason, never message contents. |
@@ -639,9 +809,13 @@ First-run wizard walks through:
 5. First domain setup
 6. TLS certificate setup (self-signed, existing cert, or Let's Encrypt)
 7. Mail component detection (auto-scan for installed services)
-8. Basic Postfix/Dovecot configuration generation
-9. DKIM setup for first domain
-10. Service start and health verification
+8. Choose a minimal, standard, advanced, or custom component profile; report
+   unavailable components with installation guidance and allow optional
+   components to be skipped.
+9. Basic Postfix/Dovecot configuration generation
+10. DKIM setup for first domain
+11. Configure and verify at least one relay domain when privacy aliases are enabled
+12. Service start and health verification
 
 Setup token is displayed on first run and consumed on wizard completion. Token is 32 hex chars (128-bit random, crypto/rand).
 
@@ -685,7 +859,14 @@ postfix, dovecot, dovecot-pigeonhole-plugin, spamassassin, amavisd-new, pyzor, r
 postfix, postfix-mysql, postfix-pgsql, dovecot-core, dovecot-imapd, dovecot-pop3d, dovecot-lmtpd, dovecot-managesieved, spamassassin, amavisd-new, pyzor, razor, rspamd, clamav, clamav-daemon, opendkim, opendkim-tools, fail2ban
 
 #### RHEL/CentOS/Rocky/Alma (dnf)
-postfix, dovecot, dovecot-mysql, dovecot-pgsql, dovecot-pigeonhole, spamassassin, amavisd-new, pyzor, razor, rspamd, clamav, clamav-server, opendkim, fail2ban
+postfix, dovecot, dovecot-mysql, dovecot-pgsql, dovecot-pigeonhole, spamassassin, amavisd-new, pyzor, razor, rspamd, clamav, clamav-server, clamav-update, opendkim, fail2ban
 
 #### FreeBSD (pkg)
 postfix, dovecot, dovecot-pigeonhole, spamassassin, amavisd-new, pyzor, razor, rspamd, clamav, opendkim, fail2ban
+
+Mail component availability and package/service-account names vary by
+distribution. Optional components are used only when installed and configured;
+their absence is reported but does not prevent Postelyra from starting. The
+setup wizard can show installation guidance and continue without an optional
+component. When the `vmail` account is created by setup, the default UID and
+GID are 5000 when that identity is available.

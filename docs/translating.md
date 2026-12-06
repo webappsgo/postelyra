@@ -1,6 +1,6 @@
-# Translating mailadmin
+# Translating postelyra
 
-mailadmin embeds six complete locale catalogs in its binaries: English (`en`),
+postelyra embeds six complete locale catalogs in its binaries: English (`en`),
 Spanish (`es`), French (`fr`), Arabic (`ar`), German (`de`), and Italian
 (`it`). English is the source catalog. Locale files live in
 `src/common/i18n/locales/` and use UTF-8 JSON.

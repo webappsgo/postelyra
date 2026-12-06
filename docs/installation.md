@@ -9,11 +9,11 @@ cd docker
 docker compose up -d
 ```
 
-The container health check invokes `mailadmin --status`. Place a TLS reverse proxy in front of the panel before exposing it outside a trusted network.
+The container health check invokes `postelyra --status`. Place a TLS reverse proxy in front of the panel before exposing it outside a trusted network.
 
 ## Binary releases
 
-Download the archive matching one of these supported targets from [GitHub Releases](https://github.com/webappsgo/mailadmin/releases):
+Download the archive matching one of these supported targets from [GitHub Releases](https://github.com/webappsgo/postelyra/releases):
 
 | Operating system | Architectures |
 |---|---|
@@ -25,7 +25,7 @@ Download the archive matching one of these supported targets from [GitHub Releas
 On a native Linux host using systemd, install the service from the location of the downloaded `mail` binary. The installer creates the dedicated service account and directories, then writes and enables `mail.service`:
 
 ```sh
-sudo /usr/local/bin/mail --service --install
+sudo /usr/local/bin/postelyra --service --install
 sudo systemctl start mail.service
 sudo systemctl status mail.service
 ```
@@ -34,7 +34,7 @@ The service runs as its dedicated account and drops privileges before serving re
 
 Keep the configuration and database directories persistent and accessible only to the service account. A root-started system service creates a dedicated account in the safe UID/GID range, transfers the application directories to it, binds configured listeners, and then drops privileges before serving requests. A user-mode start stays under the invoking account. If the stable internal account name already belongs to an incompatible system identity, the installer uses the project-name account when that name is available and leaves the existing identity untouched.
 
-Native Linux installs, including Incus/LXC system containers running systemd or OpenRC, use the host paths under `/etc`, `/var/lib`, `/var/log`, and `/var/run`. OCI application containers such as Docker use the configured container paths and do not create a server PID file. OpenRC keeps its supervisor PID at `/var/run/webappsgo-mail.pid`, separate from the server PID at `/var/run/webappsgo/mail/mail.pid` on native installs.
+Native Linux installs, including Incus/LXC system containers running systemd or OpenRC, use the host paths under `/etc`, `/var/lib`, `/var/log`, and `/var/run`. OCI application containers such as Docker use the configured container paths and do not create a server PID file. OpenRC keeps its supervisor PID at `/var/run/webappsgo-postelyra.pid`, separate from the server PID at `/var/run/webappsgo/postelyra/postelyra.pid` on native installs.
 
 For manual updates, `--update check` and `--update branch` run as the service
 account when started as root. `--update yes` and the binary-install step of
@@ -43,4 +43,4 @@ executable; that step writes only the executable and its temporary sibling.
 
 ## First start
 
-The application starts with generated defaults. When it creates `server.token`, it prints the raw Admin token once, immediately after the startup banner, as `Admin token (shown once): …`. Store it securely; later starts do not print it again. This token is separate from the setup token. The setup token is displayed only on an interactive operator terminal. For a Docker Compose deployment, rotate and display the pending setup token from an interactive root terminal with `docker exec -it mailadmin-app /usr/local/bin/mailadmin --maintenance setup-token`. For a native install, use the installed binary with `--maintenance setup-token`. Use the setup URL shown after the banner to create the initial Server Admin. The setup token is single-use and cannot be recovered after setup completes.
+The application starts with generated defaults. When it creates `server.token`, it prints the raw Admin token once, immediately after the startup banner, as `Admin token (shown once): …`. Store it securely; later starts do not print it again. This token is separate from the setup token. The setup token is displayed only on an interactive operator terminal. For a Docker Compose deployment, rotate and display the pending setup token from an interactive root terminal with `docker exec -it postelyra-app /usr/local/bin/postelyra --maintenance setup-token`. For a native install, use the installed binary with `--maintenance setup-token`. Use the setup URL shown after the banner to create the initial Server Admin. The setup token is single-use and cannot be recovered after setup completes.

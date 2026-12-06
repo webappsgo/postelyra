@@ -1,25 +1,25 @@
 # CLI and TUI
 
-`mail-cli` is the companion client for API operations. It supports JSON,
+`postelyra-cli` is the companion client for API operations. It supports JSON,
 tabular, and plain output for scripted commands, and a keyboard driven TUI when
 started without a command in an interactive terminal. The TUI adapts at 80,
 60, and 40 columns and asks for a wider terminal below 40 columns.
 
 ## Connect and authenticate
 
-Start the TUI with `mail-cli`, or configure a server directly:
+Start the TUI with `postelyra-cli`, or configure a server directly:
 
 ```sh
-mail-cli --server "$MAILADMIN_SERVER_PRIMARY" status
-mail-cli login
+postelyra-cli --server "$POSTELYRA_SERVER_PRIMARY" status
+postelyra-cli login
 ```
 
 The login flow checks the bearer token against the server before saving it.
-`MAILADMIN_SERVER_PRIMARY` supplies a process-local server URL without saving
+`POSTELYRA_SERVER_PRIMARY` supplies a process-local server URL without saving
 it. `DOMAIN` and `PORT` are also supported as process-local server address
 inputs. Set `server.timeout` and `output.format` in `cli.yml` instead of using
 environment overrides.
-The config file is `~/.config/webappsgo/mail/cli.yml` on Unix and is created
+The config file is `~/.config/webappsgo/postelyra/cli.yml` on Unix and is created
 with mode `0600`; the client refuses config or token files that are readable
 by group or other users. Tokens can also come from `--token`, `--token-file`,
 the config file, or the owner-only `token` file beside `cli.yml`, in that
@@ -37,14 +37,14 @@ to `server.primary` in `cli.yml`.
 ## Commands
 
 ```text
-mail-cli status
-mail-cli test
-mail-cli list RESOURCE
-mail-cli get RESOURCE ID
-mail-cli create RESOURCE FILE
-mail-cli update RESOURCE ID FILE
-mail-cli delete RESOURCE ID
-mail-cli logout
+postelyra-cli status
+postelyra-cli test
+postelyra-cli list RESOURCE
+postelyra-cli get RESOURCE ID
+postelyra-cli create RESOURCE FILE
+postelyra-cli update RESOURCE ID FILE
+postelyra-cli delete RESOURCE ID
+postelyra-cli logout
 ```
 
 Create and update read JSON request bodies from the named file. `--output`
@@ -53,7 +53,7 @@ columns and `plain` prints object fields as key/value lines. `--color` accepts
 `auto` or any truthy/falsey boolean value. Help and completions use the
 canonical values `auto`, `on`, and `off`.
 Table headers and TUI accents use the shared terminal palette when color is
-enabled. `output.color` in `cli.yml` and `MAILADMIN_OUTPUT_COLOR` accept
+enabled. `output.color` in `cli.yml` and `POSTELYRA_OUTPUT_COLOR` accept
 `auto` or any truthy/falsey boolean value, with the environment value taking
 precedence over config. ANSI colors require a TTY; a non-empty `NO_COLOR`
 disables color with no override. On a TTY with `TERM=dumb`, only `--color=on`
@@ -64,7 +64,7 @@ path. The server still enforces authorization and tenant ownership.
 `--version` prints exactly four plain-text lines without ANSI color:
 
 ```text
-mail-cli {project_version} ({short_commit})
+postelyra-cli {project_version} ({short_commit})
 Built: {build_date}
 Go: {go_version}
 OS/Arch: {goos}/{goarch}
@@ -74,14 +74,14 @@ The `--admin` command surface provides server operations that require
 administrative credentials:
 
 ```sh
-mail-cli --admin --help
-mail-cli --admin users list
-mail-cli --admin users invites list
-mail-cli --admin server status
-mail-cli --admin server config
-mail-cli --admin server logs
-mail-cli --admin backup list
-mail-cli --admin request GET server/administration/info
+postelyra-cli --admin --help
+postelyra-cli --admin users list
+postelyra-cli --admin users invites list
+postelyra-cli --admin server status
+postelyra-cli --admin server config
+postelyra-cli --admin server logs
+postelyra-cli --admin backup list
+postelyra-cli --admin request GET server/administration/info
 ```
 
 The configured `server.admin_path` defaults to `administration` and must match
@@ -94,13 +94,13 @@ other API operations.
 The binary prints completion scripts for Bash, Zsh, Fish, and PowerShell:
 
 ```sh
-mail-cli --shell completions bash
-mail-cli --shell completions zsh
-mail-cli --shell completions fish
-mail-cli --shell completions powershell
+postelyra-cli --shell completions bash
+postelyra-cli --shell completions zsh
+postelyra-cli --shell completions fish
+postelyra-cli --shell completions powershell
 ```
 
-Use `mail-cli --shell init SHELL` to print the shell command that loads
+Use `postelyra-cli --shell init SHELL` to print the shell command that loads
 completions. `init` also supports sh, dash, and ksh, where it prints a safe
 no-op because those shells do not support programmable completion. Requesting
 completion output for those shells is an error. Completion suggestions are

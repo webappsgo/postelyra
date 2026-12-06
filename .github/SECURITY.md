@@ -7,7 +7,7 @@ latest release before reporting an issue against an older version.
 
 ## Reporting a vulnerability
 
-Use [GitHub private vulnerability reporting](https://github.com/webappsgo/mailadmin/security/advisories/new)
+Use [GitHub private vulnerability reporting](https://github.com/webappsgo/postelyra/security/advisories/new)
 through the repository's **Security** tab and **Report a vulnerability**.
 Do not file vulnerabilities as public issues. Mirrors should direct reports
 to the GitHub origin first. The deployed application also documents its

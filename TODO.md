@@ -1,0 +1,1 @@
+[] add agent(linux/bsd same as server) support so it can be installed on another server and acts as a bqckup MX and only configures postfix as a backup mx server, backup > primary and update IDEA.md for this.

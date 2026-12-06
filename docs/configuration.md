@@ -62,16 +62,16 @@ database connection failure and is not replaced with another backend.
 
 Server console output preferences are `server.output.color` and
 `server.output.emoji`. Color accepts `auto` or any truthy/falsey boolean value;
-help uses the canonical values `auto`, `on`, and `off`. `MAILADMIN_OUTPUT_COLOR`
-and `MAILADMIN_OUTPUT_EMOJI` override their config values. Color and emoji
+help uses the canonical values `auto`, `on`, and `off`. `POSTELYRA_OUTPUT_COLOR`
+and `POSTELYRA_OUTPUT_EMOJI` override their config values. Color and emoji
 output require a TTY. A non-empty `NO_COLOR` disables both with no override;
 `TERM=dumb` blocks configured decoration, and only CLI `--color=on` can restore
 ANSI color on a TTY.
 
 The CLI also reads `output.color` and `output.emoji` from `cli.yml`. The
-`MAILADMIN_OUTPUT_COLOR` and `MAILADMIN_OUTPUT_EMOJI` process variables
+`POSTELYRA_OUTPUT_COLOR` and `POSTELYRA_OUTPUT_EMOJI` process variables
 override those preferences. Its process-local server variable is
-`MAILADMIN_SERVER_PRIMARY`; `DOMAIN` and `PORT` are also accepted. Other CLI
+`POSTELYRA_SERVER_PRIMARY`; `DOMAIN` and `PORT` are also accepted. Other CLI
 settings, including timeout, output format, and authentication token, come
 from flags or `cli.yml` and have no environment override.
 
@@ -111,7 +111,7 @@ Organization creation uses `server.orgs.creation.mode` in `server.d/accounts.yml
 
 | Key | Purpose | Default behavior |
 |---|---|---|
-| `server.app_name` | Display name | `mailadmin` |
+| `server.app_name` | Display name | `postelyra` |
 | `server.mode` | Runtime mode | `production` |
 | `server.timezone` | Server fallback time zone for date/time rendering | `America/New_York` |
 | `server.scheduler.timezone` | Cron schedule time zone | `America/New_York` |
@@ -162,7 +162,7 @@ Maintenance recovery settings use the `server.maintenance` object. `self_healing
 
 Security-report retention is configured with `server.security.reports.retention_days` in `server.d/security.yml`. It defaults to `365` days; values below one use the default. The daily `security_cleanup` scheduler task deletes only closed reports older than the configured retention period. Open reports and public acknowledgment entries are retained.
 
-The `web.security` settings in `server.d/web.yml` define `report_url` (default `https://github.com/webappsgo/mailadmin/security/advisories/new`), `expires` (a configured ISO date/RFC3339 timestamp or a rolling one-year expiry), and `keyservers` (bare hostnames only; default `keys.openpgp.org`). Invalid keyserver hosts are ignored. An empty keyserver list disables publication. The active OpenPGP key is served at `/.well-known/pgp-key.asc`; configured keyservers are retried by the `keyserver_retry` scheduler task. The Server Admin keypair page is `/server/{admin_path}/security/keypair`.
+The `web.security` settings in `server.d/web.yml` define `report_url` (default `https://github.com/webappsgo/postelyra/security/advisories/new`), `expires` (a configured ISO date/RFC3339 timestamp or a rolling one-year expiry), and `keyservers` (bare hostnames only; default `keys.openpgp.org`). Invalid keyserver hosts are ignored. An empty keyserver list disables publication. The active OpenPGP key is served at `/.well-known/pgp-key.asc`; configured keyservers are retried by the `keyserver_retry` scheduler task. The Server Admin keypair page is `/server/{admin_path}/security/keypair`.
 
 A single `server.port` starts one listener; port `443` or `server.ssl.enabled: true` makes that listener HTTPS. A quoted pair such as `server.port: "8090,8443"` starts HTTP on the first port and HTTPS on the second. The HTTPS listener requires a configured certificate file or a working ACME configuration. HTTP-01 challenges use the HTTP listener, while TLS-ALPN-01 challenges use the HTTPS listener. Invalid port values fall back to a random port in the 64000–64999 range.
 

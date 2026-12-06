@@ -1,4 +1,4 @@
-# mailadmin — Claude Code Loader
+# postelyra — Claude Code Loader
 
 Rule hierarchy: **SPEC.md > AI.md > global CLAUDE.md**. AI.md is read-only.
 

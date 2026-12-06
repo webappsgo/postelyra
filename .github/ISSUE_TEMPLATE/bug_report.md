@@ -1,6 +1,6 @@
 ---
 name: Bug report
-about: Report a reproducible problem with mailadmin
+about: Report a reproducible problem with postelyra
 title: ""
 labels: bug
 assignees: ""
