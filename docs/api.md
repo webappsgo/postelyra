@@ -247,6 +247,7 @@ Server Admin organization moderation is separate from organization membership ma
 | POST | `/api/{api_version}/mail/send` | User or organization Bearer token with `mail:send` scope | Submit one message with `from`, `to`, `subject`, and `text` or `html`; optional `Idempotency-Key` prevents duplicate submission |
 | GET | `/api/{api_version}/mail/messages/{id}` | Message-owning user or organization token | Read message state and envelope metadata; message content is not retained |
 | GET | `/api/{api_version}/mail/messages/{id}/events` | Message-owning user or organization token | Read the message's accepted, delivered, deferred, bounced, rejected, or complaint events |
+| POST | `/api/{api_version}/mail/messages/{id}/complaints` | Message-owning user or organization token with `mail:send` scope | Report a complaint for the message's recipient; the complaint is idempotent and suppresses future sends to that recipient within the Organization |
 | GET, POST | `/api/{api_version}/orgs/{slug}/mail/webhooks` | Organization Bearer token | List or create HTTPS event destinations with `url` and `event_types`; creation returns the signing secret once |
 | GET, PATCH, DELETE | `/api/{api_version}/orgs/{slug}/mail/webhooks/{id}` | Organization Bearer token | Read, update, delete, or rotate an organization-owned webhook signing secret; rotation returns the new secret once |
 | GET, POST | `/api/{api_version}/orgs/{slug}/aliases` | Organization member or operator Bearer token | List or create aliases for the organization in the path |

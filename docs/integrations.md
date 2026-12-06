@@ -1,6 +1,51 @@
 # Integrations
 
-Postelyra administers mail software installed on its host, including Postfix, Dovecot, spam filtering, virus scanning, and supporting services. The Server Admin panel can inspect and control detected services through the host's available service manager, subject to operating-system privileges. Applications can submit one transactional message at a time using a `mail:send` token. Message bodies are handed to Postfix and are not retained; status and event history contain delivery metadata. Organization webhook endpoints use HTTPS, receive HMAC-SHA-256 signatures, and retry temporary delivery failures. OIDC and SAML browser sign-in and LDAP browser/API sign-in are available for enabled providers, including mapped user and Server Admin access and first-login username confirmation. SAML supports SP-initiated browser sign-in, public SP metadata, opt-in unsolicited IdP sign-in, and signed SP-initiated and IdP-initiated single logout. Native clients can use the OIDC/SAML browser bridges; API-mode SAML logout ends the local token immediately and returns an IdP logout URL.
+Postelyra administers mail software installed on its host, including Postfix,
+Dovecot, spam filtering, virus scanning, and supporting services. The Server
+Admin panel can inspect and control detected services through the host's
+available service manager, subject to operating-system privileges.
+
+Applications can submit one transactional message at a time using a
+`mail:send` token and an Organization-verified sender domain. Message bodies
+are handed to Postfix and are not retained; status and event history contain
+delivery metadata. A scheduled worker reads Postfix queue lifecycle lines from
+`/var/log/mail.log` or `/var/log/maillog` and correlates them to submitted
+messages using their generated Message-ID. Events cover acceptance, delivery,
+deferral, bounce, rejection, and reported complaints. File offsets are kept
+while the process is running; after restart or log truncation, the worker scans
+at most the latest 1 MiB of each log. Stable event IDs make repeated lines safe
+to process. Organization webhook endpoints use HTTPS, receive HMAC-SHA-256
+signatures, and retry temporary delivery failures.
+
+OIDC and SAML browser sign-in and LDAP browser/API sign-in are available for
+enabled providers, including mapped user and Server Admin access and first-
+login username confirmation. SAML supports SP-initiated browser sign-in,
+public SP metadata, opt-in unsolicited IdP sign-in, and signed SP-initiated
+and IdP-initiated single logout. Native clients can use the OIDC/SAML browser
+bridges; API-mode SAML logout ends the local token immediately and returns an
+IdP logout URL.
+
+## Privacy alias Postfix transport
+
+To route an operator-owned relay domain into Postelyra, add a dedicated pipe
+transport to Postfix `master.cf`:
+
+```text
+postelyra unix - n n - - pipe
+  flags=Rq user=postelyra argv=/usr/local/bin/postelyra mailpipe receive ${recipient} ${sender} --config /etc/postelyra
+```
+
+Add only Postelyra-operated privacy relay domains to the existing
+`transport_maps` source, with each domain mapped to `postelyra:`. Run
+`postmap` when the source is a hash map, then reload Postfix. Preserve the
+deployment's existing transport maps and service account settings. Do not map
+tenant mailbox domains to this pipe. The receiver accepts enabled privacy
+alias addresses and unexpired alias reply addresses only; unknown recipients
+are rejected. Alias replies require the message `From` header and SMTP
+envelope sender to match the linked mailbox, and the stored route fixes the
+only permitted destination to the original sender. Forwarding preserves
+attachments, removes known tracking query parameters and remote tracking
+pixels without fetching remote resources, and sets a private reply address.
 
 ## API documentation and protocols
 

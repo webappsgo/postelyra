@@ -1,6 +1,6 @@
 # Postelyra
 
-Postelyra is a self-hosted mail platform for administering an existing mail stack. Server Admins manage infrastructure, while Organizations manage mail domains, mailboxes, aliases, transactional sending, and delivery webhooks. Mailbox owners can create privacy aliases. Postelyra does not provide webmail or bulk marketing campaigns.
+Postelyra is a self-hosted mail platform for administering an existing mail stack. Server Admins manage infrastructure, while Organizations manage mail domains, mailboxes, aliases, transactional sending, and delivery webhooks. Mailbox owners can create privacy aliases, receive forwarded messages, and reply from their regular mail client without exposing their mailbox address. Postelyra does not provide webmail or bulk marketing campaigns.
 
 [![Build](https://img.shields.io/github/actions/workflow/status/webappsgo/postelyra/ci.yml?branch=main)](https://github.com/webappsgo/postelyra/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/webappsgo/postelyra)](https://github.com/webappsgo/postelyra/releases)
@@ -90,8 +90,9 @@ are emitted only to a TTY, and `NO_COLOR` disables automatic decoration.
 ## API and integrations
 
 The versioned API provides machine-readable operations, including transactional
-message submission, scoped delivery status, privacy alias management, and
-organization delivery webhooks. OpenAPI and GraphQL
+message submission, scoped delivery status and event history, privacy alias
+management, and organization delivery webhooks. Events include acceptance,
+delivery, deferral, bounce, rejection, and complaints. OpenAPI and GraphQL
 explorers are available at `/server/docs/swagger` and
 `/server/docs/graphql`.
 
@@ -116,8 +117,9 @@ to external APIs or services.
 ## Development
 
 Go builds and checks run through Docker with `CGO_ENABLED=0`. `make build`
-produces binaries for Linux and FreeBSD on amd64 and arm64; `make test` runs
-lint, vulnerability, test, coverage, and binary checks. Run `./tests/e2e.sh`
+produces server binaries for Linux and FreeBSD on amd64 and arm64, plus CLI
+binaries for Linux, macOS, Windows, and FreeBSD on amd64 and arm64. `make test`
+runs lint, vulnerability, test, coverage, and binary checks. Run `./tests/e2e.sh`
 for the browser suite and `./tests/incus.sh` for systemd and OpenRC service
 lifecycles. `make release` creates production artifacts without tagging or
 publishing.
