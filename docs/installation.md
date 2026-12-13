@@ -33,7 +33,7 @@ sudo /usr/local/bin/postelyra --service --install
 sudo systemctl status postelyra.service
 ```
 
-The service runs as its dedicated account and drops privileges before serving requests. On hosts using OpenRC or another supported service manager, the same `postelyra --service` commands use the detected manager; see the CLI reference for service actions.
+The service runs as its dedicated account and drops privileges before serving requests. On hosts using OpenRC or another supported service manager, the same `postelyra --service` commands use the detected manager; see the CLI reference for service actions. The generated OpenRC service allows up to 90 seconds for graceful shutdown before it sends `SIGKILL`, covering the server's scheduler and child-process shutdown budgets.
 
 Keep the configuration and database directories persistent and accessible only to the service account. A root-started system service creates a dedicated account in the safe UID/GID range, transfers the application directories to it, binds configured listeners, and then drops privileges before serving requests. A user-mode start stays under the invoking account. If the stable internal account name already belongs to an incompatible system identity, the installer uses the project-name account when that name is available and leaves the existing identity untouched.
 
