@@ -30,6 +30,12 @@ Unparseable files contribute no values; during reload their last good copy
 stays active. An invalid database URL is a special case: it enters database
 connection maintenance and never selects a different backend.
 
+`secrets.yml` is preserved when it is unreadable, malformed, a symlink, or not
+a regular file. The loader uses its last good copy when one is available;
+otherwise it exposes no secrets and reports degraded health without generating
+credentials over the file. It repairs the file's private mode before reading
+when possible.
+
 ## Where changes are saved
 
 The admin panel, CLI, setup flow, and API write a setting to the file that
