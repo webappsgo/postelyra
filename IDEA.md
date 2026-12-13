@@ -257,6 +257,9 @@ operators and must not silently report a message as delivered.
 | `/server/{admin_path}/domains` | GET | Server Admin: Review and manage organization-owned custom panel domains. |
 | `/server/{admin_path}/domains/audit` | GET | Server Admin: Review custom-domain ownership and lifecycle events. |
 | `/server/{admin_path}/domains/{domain}` | GET | Server Admin: Review one custom domain, verification, and certificate status. |
+| `/server/{admin_path}/domains/{domain}/suspend` | POST | Server Admin: Suspend a custom domain. |
+| `/server/{admin_path}/domains/{domain}/unsuspend` | POST | Server Admin: Restore a suspended custom domain. |
+| `/server/{admin_path}/domains/{domain}/delete` | POST | Server Admin: Force-delete a custom domain after typed confirmation. |
 | `/server/{admin_path}/mail/relay-domains` | GET, POST | Server Admin: Manage verified Postelyra-operated domains used for privacy aliases. |
 | `/server/{admin_path}/mail/domains` | GET | Server Admin: List and manage mail domains. |
 | `/server/{admin_path}/mail/domains/{id}/dkim` | GET | Server Admin: View and manage a domain's DKIM key and DNS record. |
@@ -305,11 +308,13 @@ operators and must not silently report a message as delivered.
 | `/users/vacation` | GET | auth: Manage vacation responses. |
 | `/users/quota` | GET | auth: View mailbox quota. |
 | `/users/domains` | GET | auth: List custom panel domains. |
-| `/users/domains/add` | GET | auth: Add a custom panel domain. |
+| `/users/domains/add` | GET, POST | auth: View the add form or add a custom panel domain. |
 | `/users/domains/{domain}` | GET | auth: View and manage a custom panel domain. |
 | `/users/domains/{domain}/dns` | GET | auth: View domain-verification DNS records. |
-| `/users/domains/{domain}/ssl` | GET | auth: View certificate status. |
-| `/users/domains/{domain}/delete` | GET | auth: Confirm custom-domain removal. |
+| `/users/domains/{domain}/ssl` | GET, POST | auth: View certificate status or configure SSL. |
+| `/users/domains/{domain}/ssl/renew` | POST | auth: Force certificate renewal with CSRF protection. |
+| `/users/domains/{domain}/verify` | POST | auth: Trigger domain ownership verification with CSRF protection. |
+| `/users/domains/{domain}/delete` | GET, POST | auth: Confirm or complete typed custom-domain removal. |
 | `/orgs` | GET | auth: List the user's organizations. |
 | `/orgs/new` | GET | auth: Create an organization. |
 | `/orgs/invite/accept/{token}` | GET | auth: Review and accept an organization invitation. |
@@ -318,17 +323,21 @@ operators and must not silently report a message as delivered.
 | `/orgs/{slug}/members` | GET | organization member: Manage organization membership. |
 | `/orgs/{slug}/members/invite` | GET | organization owner: Invite an organization member. |
 | `/orgs/{slug}/tokens` | GET | organization owner: Manage organization API tokens. |
-| `/orgs/{slug}/email` | GET | organization owner: Manage organization email settings. |
+| `/orgs/{slug}/email` | GET, POST | organization owner or admin: Manage and verify the organization notification address. |
+| `/orgs/{slug}/email/verify/{token}` | GET, POST | Recipient: Review and confirm a one-time organization email verification token. |
+| `/orgs/{slug}/email/preferences` | POST | organization owner or admin: Save the organization's notification preferences. |
 | `/orgs/{slug}/security` | GET | organization member: Review organization security controls. |
 | `/orgs/{slug}/security/audit` | GET | organization auditor: Review organization audit events. |
 | `/orgs/{slug}/security/audit/export` | GET | organization auditor: Export organization audit events. |
 | `/orgs/{slug}/security/sessions` | GET | organization owner: Review organization sessions. |
-| `/orgs/{slug}/domains` | GET | organization member: Manage custom panel domains. |
-| `/orgs/{slug}/domains/add` | GET | organization member: Add a custom panel domain. |
-| `/orgs/{slug}/domains/{domain}` | GET | organization member: View and manage a custom panel domain. |
-| `/orgs/{slug}/domains/{domain}/dns` | GET | organization member: View domain-verification DNS records. |
-| `/orgs/{slug}/domains/{domain}/ssl` | GET | organization member: View certificate status. |
-| `/orgs/{slug}/domains/{domain}/delete` | GET | organization owner: Confirm custom-domain removal. |
+| `/orgs/{slug}/domains` | GET | organization owner or admin: Manage custom panel domains. |
+| `/orgs/{slug}/domains/add` | GET, POST | organization owner or admin: View the add form or add a custom panel domain. |
+| `/orgs/{slug}/domains/{domain}` | GET | organization owner or admin: View and manage a custom panel domain. |
+| `/orgs/{slug}/domains/{domain}/dns` | GET | organization owner or admin: View domain-verification DNS records. |
+| `/orgs/{slug}/domains/{domain}/ssl` | GET, POST | organization owner or admin: View certificate status or configure SSL. |
+| `/orgs/{slug}/domains/{domain}/ssl/renew` | POST | organization owner or admin: Force certificate renewal with CSRF protection. |
+| `/orgs/{slug}/domains/{domain}/verify` | POST | organization owner or admin: Trigger ownership verification with CSRF protection. |
+| `/orgs/{slug}/domains/{domain}/delete` | GET, POST | organization owner or admin: Confirm or complete typed custom-domain removal. |
 | `/orgs/{slug}/mail/domains` | GET | organization member: Manage organization mail domains. |
 | `/orgs/{slug}/mail/domains/{id}/dns` | GET | organization member: View mail-domain DNS records. |
 | `/orgs/{slug}/mail/messages` | GET | organization member: Review transactional messages and their delivery state. |
@@ -367,6 +376,8 @@ standard API error body defined by AI.md PART 14.
 | GET, PATCH, DELETE | `/api/{api_version}/users/aliases/{id}` | user token | Read, relabel, disable, restore, or delete one caller-owned privacy alias. |
 | POST | `/api/{api_version}/mail/send` | user or organization token with `mail:send` capability | Submit a transactional message using an Organization-verified sender domain; accepts one recipient, subject, and text or HTML body, and returns an opaque message ID. |
 | GET | `/api/{api_version}/mail/messages/{id}` | user or organization token | Read the delivery status of a message submitted by the caller's token scope. |
+| GET, PUT | `/api/{api_version}/orgs/{slug}/email` | organization owner or admin token | Read the organization email state or request a verified address change; `email: null` removes the address. |
+| GET, PUT | `/api/{api_version}/orgs/{slug}/email/preferences` | organization owner or admin token | Read or replace all seven organization notification preferences; security alerts are always enabled. |
 | GET | `/api/{api_version}/mail/messages/{id}/events` | user or organization token | Read accepted, delivered, deferred, bounced, rejected, and complaint events for a message in the caller's token scope. |
 | POST | `/api/{api_version}/mail/messages/{id}/complaints` | message-owning user or organization token with `mail:send` capability | Report a complaint for a caller-owned message; records a complaint event and suppresses later sends to that recipient within the Organization. |
 | GET, POST | `/api/{api_version}/orgs/{slug}/mail/webhooks` | organization token | List or create HTTPS webhook destinations and subscribed delivery-event types; creation returns a write-only signing secret. |

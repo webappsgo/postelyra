@@ -216,7 +216,8 @@ mutations also require a valid CSRF token.
 | DELETE | `/api/{api_version}/orgs/{slug}` | Organization owner Bearer token | Permanently delete after submitting `{ "confirm": "{slug}", "password": "…" }`; returns `204` |
 | GET, POST | `/api/{api_version}/orgs/{slug}/tokens` | Organization owner or admin Bearer token | List token metadata or create an always-expiring token with `name`, `scope`, optional `expires_in` (`7d`, `1m`, `6m`, `1y`, or `custom`), and RFC3339 UTC `expires_at` for `custom`; omitting `expires_in` uses `server.orgs.tokens.expiration_days`, bounded by `server.orgs.tokens.max_expiry_days`; plaintext is returned only on creation |
 | GET, DELETE | `/api/{api_version}/orgs/{slug}/tokens/{token_id}` | Organization owner or admin Bearer token | Read token metadata or revoke it; token material is never returned |
-| GET, PUT | `/api/{api_version}/orgs/{slug}/email` | Organization owner or admin Bearer token | Read the address and verification state; PUT accepts `{ "email": "…" }` and returns `202 pending_verification` for a new address |
+| GET, PUT | `/api/{api_version}/orgs/{slug}/email` | Organization owner or admin Bearer token | GET returns only `email`, `verified`, and `pending_email`; PUT accepts only `{ "email": "…" }` and returns `202 pending_verification`, or `{ "email": null }` to remove the address and return `200` |
+| GET, PUT | `/api/{api_version}/orgs/{slug}/email/preferences` | Organization owner or admin Bearer token | Read or replace all seven boolean preferences: `use_owner_email`, `notify_new_member`, `notify_member_leave`, `notify_role_change`, `notify_token_activity`, `notify_activity_summary`, and `notify_billing`. PUT requires every field and rejects unknown fields; security alerts remain enabled and are not stored as a preference. |
 | GET | `/api/{api_version}/orgs/{slug}/security/audit` | Organization owner or admin Bearer token; Server Admins may review by slug snapshot | List append-only audit events with `limit` (1–100), opaque `cursor`, `from`, `to`, `event_type`, `actor`, `target`, and `q` filters |
 | POST | `/api/{api_version}/orgs/{slug}/security/audit/export` | Organization owner or admin Bearer token | Synchronously create a durable export using `{ "format": "json|csv|pdf", "from": "YYYY-MM-DD or RFC3339", "to": "YYYY-MM-DD or RFC3339", "event_type": "…", "actor": "…", "target": "…", "q": "…" }`; date and other filter fields are optional; returns `201` with export ID, SHA-256, and download URL; maximum 10000 events and 8 MiB |
 | GET | `/api/{api_version}/orgs/{slug}/security/audit/export/{export_id}` | Organization owner or admin Bearer token | Download a previously created org-scoped export with integrity checked against its SHA-256; JSON, CSV, or PDF content type follows the requested format |
@@ -289,15 +290,15 @@ Server Admin organization moderation is separate from organization membership ma
 | POST | `/api/{api_version}/users/domains/{domain}/ssl` | User Bearer token with write scope | Request or renew the domain certificate |
 | POST | `/api/{api_version}/users/domains/{domain}/ssl/renew` | User Bearer token with write scope | Request certificate renewal |
 | POST | `/api/{api_version}/users/domains/{domain}/verify` | User Bearer token with write scope | Check the ownership TXT record |
-| GET | `/api/{api_version}/orgs/{slug}/domains` | Organization member Bearer token | List domains owned by the organization |
-| POST | `/api/{api_version}/orgs/{slug}/domains` | Organization member Bearer token with write scope | Enroll an organization custom panel domain |
-| GET | `/api/{api_version}/orgs/{slug}/domains/{domain}` | Organization member Bearer token | Read organization domain state |
-| DELETE | `/api/{api_version}/orgs/{slug}/domains/{domain}` | Organization member Bearer token with write scope | Remove the organization's domain enrollment |
-| GET | `/api/{api_version}/orgs/{slug}/domains/{domain}/dns` | Organization member Bearer token | Read TXT verification instructions |
-| GET | `/api/{api_version}/orgs/{slug}/domains/{domain}/ssl` | Organization member Bearer token | Read certificate status and expiry |
-| POST | `/api/{api_version}/orgs/{slug}/domains/{domain}/ssl` | Organization member Bearer token with write scope | Request or renew the domain certificate |
-| POST | `/api/{api_version}/orgs/{slug}/domains/{domain}/ssl/renew` | Organization member Bearer token with write scope | Request certificate renewal |
-| POST | `/api/{api_version}/orgs/{slug}/domains/{domain}/verify` | Organization member Bearer token with write scope | Check the ownership TXT record |
+| GET | `/api/{api_version}/orgs/{slug}/domains` | Organization owner or admin Bearer token | List domains owned by the organization |
+| POST | `/api/{api_version}/orgs/{slug}/domains` | Organization owner or admin Bearer token with write scope | Enroll an organization custom panel domain |
+| GET | `/api/{api_version}/orgs/{slug}/domains/{domain}` | Organization owner or admin Bearer token | Read organization domain state |
+| DELETE | `/api/{api_version}/orgs/{slug}/domains/{domain}` | Organization owner or admin Bearer token with write scope | Remove the organization's domain enrollment |
+| GET | `/api/{api_version}/orgs/{slug}/domains/{domain}/dns` | Organization owner or admin Bearer token | Read TXT verification instructions |
+| GET | `/api/{api_version}/orgs/{slug}/domains/{domain}/ssl` | Organization owner or admin Bearer token | Read certificate status and expiry |
+| POST | `/api/{api_version}/orgs/{slug}/domains/{domain}/ssl` | Organization owner or admin Bearer token with write scope | Request or renew the domain certificate |
+| POST | `/api/{api_version}/orgs/{slug}/domains/{domain}/ssl/renew` | Organization owner or admin Bearer token with write scope | Request certificate renewal |
+| POST | `/api/{api_version}/orgs/{slug}/domains/{domain}/verify` | Organization owner or admin Bearer token with write scope | Check the ownership TXT record |
 | GET | `/api/{api_version}/server/{admin_path}/domains?page={page}&per_page={count}` | Admin Bearer token | List custom panel domains, with pagination (maximum 100 per page) |
 | GET | `/api/{api_version}/server/{admin_path}/domains/{domain}` | Admin Bearer token | Read domain state |
 | DELETE | `/api/{api_version}/server/{admin_path}/domains/{domain}` | Admin Bearer token with write scope | Force-delete a domain enrollment |

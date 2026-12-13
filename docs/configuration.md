@@ -26,9 +26,12 @@ in other files.
 Missing, null, empty, or invalid values fall through to the next lower layer,
 unless the setting explicitly defines empty as meaningful. Invalid values
 produce one warning identifying the file, key, and line when available.
-Unparseable files contribute no values; during reload their last good copy
-stays active. An invalid database URL is a special case: it enters database
-connection maintenance and never selects a different backend.
+Unparseable files contribute no values; their last good copy stays active.
+If `server.yml` is unreadable after its mode is repaired, startup continues
+with its last good copy or built-in defaults and leaves the file untouched.
+Unreadable or malformed drop-ins are skipped or use their last good copy.
+An invalid database URL is a special case: it enters database connection
+maintenance and never selects a different backend.
 
 `secrets.yml` is preserved when it is unreadable, malformed, a symlink, or not
 a regular file. The loader uses its last good copy when one is available;
