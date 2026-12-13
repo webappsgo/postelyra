@@ -135,6 +135,18 @@ Organization creation uses `server.orgs.creation.mode` in `server.d/accounts.yml
 | `server.daemonize` | Detach on manual startup | Disabled |
 | `server.database.driver` | Database backend | `sqlite` |
 
+### Browser data clearing
+
+| Key | Purpose | Default behavior |
+|---|---|---|
+| `web.headers.clear_site_data_on_logout` | Send `Clear-Site-Data: "cache", "storage"` on successful logout | `true` |
+| `web.headers.clear_site_data_on_account_delete` | Send the same header when an administrator account is deleted | `true` |
+| `web.headers.clear_site_data_on_consent_withdrawal` | Send the same header when optional consent is withdrawn | `true` |
+
+Password changes and session revocations also send the header. The `cookies`
+directive is never used, so the consent choice and remaining session cookies
+are preserved.
+
 Scheduler task overrides live under `server.scheduler.tasks.<task_id>`. Each
 task accepts `enabled`, `schedule`, `retry_on_fail`, `retry_delay`, and
 `timeout`; task timeouts default to `1h`. Cron schedules use the scheduler
