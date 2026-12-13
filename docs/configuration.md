@@ -48,6 +48,15 @@ logged. On a read-only configuration directory, the legacy directory remains
 in place and is read as `server.d/` with a warning. Legacy key renames are
 performed in place with byte-for-byte `.bak` copies beside changed files.
 
+The current overlay keys are top-level `tor.*` and `i2p.*`. Older
+`server.tor.*` and `server.i2p.*` sections migrate in place on startup; the
+canonical key wins when both are present, while legacy-only values are kept.
+The original source file is preserved in its adjacent `.bak` file. Tor's
+`expose` setting publishes the generated onion address through health and
+autodiscovery responses. I2P's `enabled` and `expose` settings control eepsite
+startup and publication of its b32 address. Both services remain optional and
+can report unavailable when their provider daemon is absent.
+
 Branding settings are stored in `server.d/branding.yml`; image files are in
 `{data_dir}/assets/`.
 
@@ -271,7 +280,7 @@ change the saved setting in the files or admin panel.
 | `DATABASE_URL` | `server.database.url`; credentials are stored in `secrets.yml` |
 | `CACHE_URL` | `server.cache.url`; credentials are stored in `secrets.yml` |
 | `CACHE_TYPE`, `CACHE_HOST`, `CACHE_PORT`, `CACHE_DB`, `CACHE_USER`, `CACHE_PASSWORD` | Separate cache settings when `CACHE_URL` is unset; `CACHE_PASSWORD` is stored in `secrets.yml`. A host without a type defaults to Valkey. |
-| `I2P_ENABLED` | `server.i2p.enabled` (first run only; use `--i2p` to override at later starts) |
+| `I2P_ENABLED` | `i2p.enabled` (first run only; use `--i2p` to override at later starts) |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_TLS` | SMTP connection settings |
 | `SMTP_PASSWORD` | SMTP password in `secrets.yml` |
 | `SMTP_FROM_NAME`, `SMTP_FROM_EMAIL` | Sender identity settings |
