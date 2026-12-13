@@ -178,11 +178,13 @@ mutations also require a valid CSRF token.
 | PATCH | `/api/{api_version}/server/{admin_path}/pages/help` | Admin Bearer token | Update the public help Markdown |
 | GET | `/api/{api_version}/server/{admin_path}/logs?log=access.log&limit=100&offset=0&search=` | Admin Bearer token | Read a bounded, newest-first page from one of the six supported operator logs; sensitive assignments are masked |
 | PATCH | `/api/{api_version}/server/{admin_path}/settings` | Admin Bearer token | Update validated general settings, including single or dual listener ports; reports when a restart is required |
+| GET | `/api/{api_version}/server/{admin_path}/url/settings` | Admin Bearer token | Read URL detection settings, learned domains, and the inferred wildcard |
+| PATCH | `/api/{api_version}/server/{admin_path}/url/settings` | Admin Bearer token | Partially update URL detection settings or `server.public_origin`; readonly fields are rejected and invalid values return `422` |
 | GET | `/api/{api_version}/server/{admin_path}/ssl` | Admin Bearer token | Read panel TLS and ACME settings; DNS credential values are excluded |
 | PATCH | `/api/{api_version}/server/{admin_path}/ssl` | Admin Bearer token | Update panel ACME settings without writing DNS credential values |
 | GET | `/api/{api_version}/server/{admin_path}/ssl/dns-credentials` | Admin Bearer token | Read the DNS provider and configured variable names/status, never values |
 | PATCH | `/api/{api_version}/server/{admin_path}/ssl/dns-credentials` | Admin Bearer token and current password | Write or clear DNS credentials; values are write-only and encrypted in `secrets.yml` |
-| POST | `/api/{api_version}/server/{admin_path}/ssl/renew` | Admin Bearer token | Request certificate renewal for the configured server FQDN |
+| POST | `/api/{api_version}/server/{admin_path}/ssl/renew` | Admin Bearer token | Request certificate renewal for the primary configured certificate domain |
 | GET | `/api/{api_version}/server/{admin_path}/scheduler` | Admin Bearer token | List scheduled task state without exposing task handlers or internal errors |
 | GET | `/api/{api_version}/server/{admin_path}/scheduler/{id}` | Admin Bearer token | Read one scheduled task |
 | PATCH | `/api/{api_version}/server/{admin_path}/scheduler/{id}` | Admin Bearer token | Update a task's cron/interval schedule and enabled state |

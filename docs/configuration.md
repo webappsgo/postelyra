@@ -79,7 +79,8 @@ from flags or `cli.yml` and have no environment override.
 |---|---|
 | `server.d/branding.yml` | `server.branding`, `server.seo`, `web.ui` |
 | `server.d/notifications.yml` | `server.notifications`, including outbound SMTP settings |
-| `server.d/web.yml` | `web.*` except `web.ui`, plus CORS, CSRF, URL detection, compression, health and i18n settings |
+| `server.d/web.yml` | `web.*` except `web.ui`, plus CORS, CSRF, compression, health and i18n settings |
+| `server.d/url.yml` | `server.public_origin` and `server.url_detection.*` |
 | `server.d/pages.yml` | `server.pages` |
 | `server.d/security.yml` | Security, rate limits, GeoIP, limits, token policy, and data settings |
 | `server.d/accounts.yml` | Authentication, users, organizations, sessions, admin settings and admin path |
@@ -101,7 +102,7 @@ SAML single logout is controlled by each provider's `slo_enabled` setting and
 SP-initiated and IdP-initiated logout messages must be signed. Generated SP
 signing certificates are encrypted at rest and rotate before expiry.
 
-Organization invitations use `server.orgs.invite_expiration` in `server.d/accounts.yml`. The default is `7d`; configured values are `1d`, `7d`, `14d`, and `30d`. Invitation email delivery requires working SMTP and a configured `server.fqdn`.
+Organization invitations use `server.orgs.invite_expiration` in `server.d/accounts.yml`. The default is `7d`; configured values are `1d`, `7d`, `14d`, and `30d`. Invitation email delivery requires working SMTP and a generated-link origin from `server.public_origin` or `DOMAIN`.
 
 Organization API tokens always expire. `server.orgs.tokens.expiration_days` defaults to `90`; `server.orgs.tokens.max_expiry_days` defaults to `365` and accepts `1`–`3650`. The configured default cannot exceed the maximum. Custom and preset token lifetimes beyond the maximum are rejected with `422`.
 
@@ -120,7 +121,13 @@ Organization creation uses `server.orgs.creation.mode` in `server.d/accounts.yml
 Scheduler task overrides live under `server.scheduler.tasks.<task_id>`. Each task accepts `enabled`, `schedule`, `retry_on_fail`, `retry_delay`, and `timeout`; task timeouts default to `1h`. Cron schedules use the scheduler timezone and embedded tzdata. The scheduler remains active even when individual tasks are disabled. `@every` schedules use elapsed time and are independent of timezone and daylight-saving changes.
 | `server.port` | One port, or quoted `HTTP,HTTPS` ports such as `"80,443"` | Random available port when omitted/invalid |
 | `server.address` | Listen address | `[::]` |
-| `server.fqdn` | Public host name | Empty until configured |
+| `server.fqdn` | Detected host name kept for operator reference; it does not determine public URLs | Empty until configured |
+| `server.public_origin` | Fixed origin for activation links; an empty value uses `DOMAIN` and the resolved scheme | Empty |
+| `server.url_detection.learning` | Learn hosts from trusted-proxy requests | `true` |
+| `server.url_detection.min_samples` | Trusted-proxy samples required before a learned host counts | `3` |
+| `server.url_detection.sample_window` | Time window for host samples | `5m` |
+| `server.url_detection.log_changes` | Log when a host reaches the learning threshold | `true` |
+| `server.url_detection.live_reload` | Refresh the URL resolver as learned hosts change | `true` |
 | `server.admin_path` | Server Admin URL segment | `administration` |
 | `server.api_version` | Version segment for canonical API routes | `v1` |
 | `server.healthz.root.enabled` | Mount the `/healthz` compatibility alias | `false` |
@@ -152,7 +159,7 @@ Password policy settings live under `server.security.password` in `server.d/secu
 
 Branding and search metadata are configured under `server.branding` and `server.seo`; theme and accent are under `web.ui`. The Server Admin editor is `/server/{admin_path}/branding`. Images accept HTTPS URLs, data URIs up to 256 KiB decoded, or filenames in `{data_dir}/assets/`. Admin uploads support PNG, JPEG, WebP, ICO and safe SVG up to 256 KiB per file. Remote images use validated HTTPS fetches, public-address checks, redirect revalidation, a 256 KiB cap and a 30-second timeout; cached copies refresh every 24 hours. Older `{config_dir}/assets/` files migrate to `{data_dir}/assets/` at startup.
 
-Outbound email is configured at `/server/{admin_path}/email`. SMTP host, port, username, TLS mode, and sender identity are stored in `server.d/notifications.yml`; the SMTP password is stored separately in `secrets.yml`. TLS modes are `auto`, `starttls`, `tls`, or `none`. A server FQDN is required. Startup performs an SMTP greeting and EHLO readiness check, and email notifications are disabled when the FQDN is missing or that check fails. The password is never included in API responses. WebUI toast settings are in `server.notifications.webui`: position accepts `top-right`, `top-left`, `bottom-right`, or `bottom-left`; `duration` defaults to 3 seconds for success/info toasts, and `warning_duration` defaults to 5 seconds. Set either duration to `0` for manual dismissal; error toasts are always manual.
+Outbound email is configured at `/server/{admin_path}/email`. SMTP host, port, username, TLS mode, and sender identity are stored in `server.d/notifications.yml`; the SMTP password is stored separately in `secrets.yml`. TLS modes are `auto`, `starttls`, `tls`, or `none`. Startup performs an SMTP greeting and EHLO readiness check; email is available when an SMTP endpoint passes the handshake, independent of `server.fqdn`. The password is never included in API responses. WebUI toast settings are in `server.notifications.webui`: position accepts `top-right`, `top-left`, `bottom-right`, or `bottom-left`; `duration` defaults to 3 seconds for success/info toasts, and `warning_duration` defaults to 5 seconds. Set either duration to `0` for manual dismissal; error toasts are always manual.
 
 Per-event email settings use `server.notifications.email.events.<event>` for `startup`, `shutdown`, `backup_complete`, `backup_failed`, `ssl_expiring`, `ssl_renewed`, `ssl_renewal_failed`, `login_alert`, `security_alert`, `scheduler_error`, `password_changed`, `token_regenerated`, `update_available`, `update_installed`, `update_failed`, and `update_staged`. Defaults follow AI.md; for example, `scheduler_error` and `backup_failed` default to `true`, while `startup`, `shutdown`, and `backup_complete` default to `false`. An omitted setting uses the event's built-in default. Each Server Admin can override applicable email defaults per event under their account's notifications page. Event preference support does not imply a sender exists yet; current dispatchers cover backup success/failure, SSL renewal failure, generic scheduled-task failure, startup, and shutdown.
 
@@ -180,7 +187,7 @@ Rate limiting is always on and is configured under `server.rate_limit`. `read`, 
 | `auth.password_reset` | 3 | 3,600 seconds |
 | `auth.registration` | 5 | 3,600 seconds |
 
-TLS settings are under `server.ssl`; global Let's Encrypt settings use `server.ssl.letsencrypt.enabled`, `email`, `challenge`, `staging`, `dns_provider`, and a flat `dns_credentials` map. The legacy flat `lets_encrypt`, `email`, and `staging` settings remain readable. Panel-host ACME issuance requires a configured `server.fqdn`, contact email, and `server.security.encryption_key`; autocert cache, DNS account state, and certificate material are encrypted in `server.db`. HTTP-01 requires the configured listener or reverse proxy to accept HTTP on port 80; TLS-ALPN-01 requires HTTPS on port 443; DNS-01 supports wildcard certificates through any lego DNS provider. Plaintext DNS credentials in `server.yml` are atomically rewritten as `enc:v1:` values with mode `0600`; DNS secrets are stored in `secrets.yml` and API responses expose variable names/status only, never credential values. The Server Admin page and APIs are `/server/{admin_path}/ssl`, `/api/{api_version}/server/{admin_path}/ssl`, and the password-confirmed write-only credential resource `/api/{api_version}/server/{admin_path}/ssl/dns-credentials`; listener changes require a restart. The loader keeps the server encryption key and backup encryption password in `secrets.yml`, repairs that file to mode `0600`, and migrates those values out of `server.yml`. The backup password is stored with AES-256-GCM using the generated 32-byte server encryption key. Do not put credentials in source control.
+TLS settings are under `server.ssl`; global Let's Encrypt settings use `server.ssl.letsencrypt.enabled`, `email`, `challenge`, `staging`, `domains`, `dns_provider`, and a flat `dns_credentials` map. The legacy flat `lets_encrypt`, `email`, and `staging` settings remain readable. Panel-host ACME issuance requires at least one certificate domain (the `domains` list, defaulting to the resolved FQDN plus every `DOMAIN` value), a contact email, and `server.security.encryption_key`; `server.fqdn` is retained for operator reference and does not select public URLs or certificate domains. Autocert cache, DNS account state, and certificate material are encrypted in `server.db`. HTTP-01 requires the configured listener or reverse proxy to accept HTTP on port 80; TLS-ALPN-01 requires HTTPS on port 443; DNS-01 supports wildcard certificates through any lego DNS provider. Plaintext DNS credentials in `server.yml` are atomically rewritten as `enc:v1:` values with mode `0600`; DNS secrets are stored in `secrets.yml` and API responses expose variable names/status only, never credential values. The Server Admin page and APIs are `/server/{admin_path}/ssl`, `/api/{api_version}/server/{admin_path}/ssl`, and the password-confirmed write-only credential resource `/api/{api_version}/server/{admin_path}/ssl/dns-credentials`; listener changes require a restart. The loader keeps the server encryption key and backup encryption password in `secrets.yml`, repairs that file to mode `0600`, and migrates those values out of `server.yml`. The backup password is stored with AES-256-GCM using the generated 32-byte server encryption key. Do not put credentials in source control.
 
 Custom panel domains are configured under `server.features.custom_domains` and are available whenever the application database is configured. The legacy `enabled` value does not gate this activated feature. Defaults allow apex and subdomains, disallow wildcards, set limits of five domains per user and twenty per Org, require SSL, and set a 24-hour verification-token lifetime. Reserved suffixes and blocked patterns are rejected. `max_domains_per_user: 0` and `max_domains_per_org: 0` remove the corresponding limits. Pending ownership checks retry every 15 minutes, and unverified enrollments older than the verification TTL are cleaned up daily. Ownership TXT proof is checked again before certificate issuance or renewal; a missing or changed proof prevents renewal and returns the domain to a pending verification state. Verified non-wildcard domains can obtain certificates through HTTP-01 on an HTTP listener or TLS-ALPN-01 on a TLS listener; the selected challenge port must be reachable by Let's Encrypt. The custom-domain SSL form or API accepts a lego provider name and flat map of provider environment variables for DNS-01. Credentials and certificate material are encrypted with `server.security.encryption_key`. Wildcard domains require DNS-01 and a matching wildcard certificate. With `require_ssl: true`, the domain stays pending until a certificate is active; disabling the requirement allows verified domains to activate without enabling TLS.
 
@@ -273,3 +280,17 @@ below one minute and invalid values fall back to one hour. Set the value to
 `0` to disable automatic pruning. Manual node removal remains self-only;
 pruning records the node's secret versions and an audit event before deleting
 its membership row.
+
+## Cluster secrets
+
+In Cluster Mode, `secrets.yml` values are shared through the encrypted
+`srv_secrets` table; the encryption key itself is distributed only through
+the authenticated join and key-rotation flows. Each node checks the shared
+secret version every five seconds and atomically mirrors updates to its own
+`secrets.yml`, preserving comments and using mode `0600`. A hand edit is
+detected by the local file watcher and propagated to the shared store. Admin,
+CLI, and API changes must write through to the shared store so every node
+converges. Concurrent edits are resolved by per-key versions, with the higher
+version winning and the losing change logged without its value. Secret values
+are never logged. The `server.d/cluster.yml` shared-settings mirror does not
+contain secrets.
