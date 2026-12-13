@@ -13,20 +13,23 @@ The container health check invokes `postelyra --status`. Place a TLS reverse pro
 
 ## Binary releases
 
-Download the archive matching one of these supported targets from [GitHub Releases](https://github.com/webappsgo/postelyra/releases):
+Download the server binary matching one of these supported targets from [GitHub Releases](https://github.com/webappsgo/postelyra/releases):
 
 | Operating system | Architectures |
 |---|---|
 | Linux | amd64, arm64 |
 | FreeBSD | amd64, arm64 |
 
+The companion CLI is also published for Linux, macOS, Windows, and FreeBSD on
+amd64 and arm64. Its release asset names use the form
+`postelyra-cli-{os}-{arch}`; Windows assets end in `.exe`.
+
 ## Systemd Service
 
-On a native Linux host using systemd, install the service from the location of the downloaded `postelyra` binary. The installer creates the dedicated service account and directories, then writes and enables `postelyra.service`:
+On a native Linux host using systemd, install the service from the location of the downloaded `postelyra` binary. The installer creates the dedicated service account and directories, then writes, enables, and starts `postelyra.service`:
 
 ```sh
 sudo /usr/local/bin/postelyra --service --install
-sudo systemctl start postelyra.service
 sudo systemctl status postelyra.service
 ```
 

@@ -32,7 +32,7 @@ transport to Postfix `master.cf`:
 
 ```text
 postelyra unix - n n - - pipe
-  flags=Rq user=postelyra argv=/usr/local/bin/postelyra mailpipe receive ${recipient} ${sender} --config /etc/postelyra
+  flags=Rq user=postelyra argv=/usr/local/bin/postelyra mailpipe receive ${recipient} ${sender} --config /etc/webappsgo/postelyra
 ```
 
 Add only Postelyra-operated privacy relay domains to the existing

@@ -117,8 +117,6 @@ Organization creation uses `server.orgs.creation.mode` in `server.d/accounts.yml
 | `server.timezone` | Server fallback time zone for date/time rendering | `America/New_York` |
 | `server.scheduler.timezone` | Cron schedule time zone | `America/New_York` |
 | `server.scheduler.catch_up_window` | Maximum age of a missed task that runs after startup | `1h` |
-
-Scheduler task overrides live under `server.scheduler.tasks.<task_id>`. Each task accepts `enabled`, `schedule`, `retry_on_fail`, `retry_delay`, and `timeout`; task timeouts default to `1h`. Cron schedules use the scheduler timezone and embedded tzdata. The scheduler remains active even when individual tasks are disabled. `@every` schedules use elapsed time and are independent of timezone and daylight-saving changes.
 | `server.port` | One port, or quoted `HTTP,HTTPS` ports such as `"80,443"` | Random available port when omitted/invalid |
 | `server.address` | Listen address | `[::]` |
 | `server.fqdn` | Detected host name kept for operator reference; it does not determine public URLs | Empty until configured |
@@ -131,9 +129,18 @@ Scheduler task overrides live under `server.scheduler.tasks.<task_id>`. Each tas
 | `server.admin_path` | Server Admin URL segment | `administration` |
 | `server.api_version` | Version segment for canonical API routes | `v1` |
 | `server.healthz.root.enabled` | Mount the `/healthz` compatibility alias | `false` |
+| `server.output.color` | Server terminal color preference | `auto` |
+| `server.output.emoji` | Server terminal emoji preference | Automatic when unset |
 | `server.pidfile` | PID file behavior | Enabled |
 | `server.daemonize` | Detach on manual startup | Disabled |
 | `server.database.driver` | Database backend | `sqlite` |
+
+Scheduler task overrides live under `server.scheduler.tasks.<task_id>`. Each
+task accepts `enabled`, `schedule`, `retry_on_fail`, `retry_delay`, and
+`timeout`; task timeouts default to `1h`. Cron schedules use the scheduler
+timezone and embedded tzdata. The scheduler remains active even when individual
+tasks are disabled. `@every` schedules use elapsed time and are independent of
+timezone and daylight-saving changes.
 
 The current server configuration model is defined in `src/config/config.go`. Database settings include driver, host, port, database name, username, password, URL/token, and connection-pool limits. A rejected or unreachable database URL does not fall back to SQLite or stop startup: the server enters database-connection maintenance mode and serves its health endpoint and read-only maintenance page. Correcting the URL requires a service restart; the running process never swaps its active database. Session settings separately define admin and user cookie names, maximum age, idle timeout, extension behavior, secure-cookie mode, HTTP-only, and SameSite policy.
 
@@ -236,6 +243,7 @@ These values are never saved to configuration and override file values.
 | `TZ` | Server timezone |
 | `CONFIG_DIR`, `DATA_DIR`, `LOG_DIR` | Application directories; matching CLI flags take precedence |
 | `DATABASE_DIR`, `BACKUP_DIR`, `CACHE_DIR` | Database, backup, and cache directories |
+| `POSTELYRA_OUTPUT_COLOR`, `POSTELYRA_OUTPUT_EMOJI` | Server terminal color and emoji preferences |
 | `NO_COLOR`, `TERM` | Terminal presentation behavior |
 
 ### Init-only variables
@@ -283,14 +291,18 @@ its membership row.
 
 ## Cluster secrets
 
-In Cluster Mode, `secrets.yml` values are shared through the encrypted
-`srv_secrets` table; the encryption key itself is distributed only through
-the authenticated join and key-rotation flows. Each node checks the shared
-secret version every five seconds and atomically mirrors updates to its own
-`secrets.yml`, preserving comments and using mode `0600`. A hand edit is
-detected by the local file watcher and propagated to the shared store. Admin,
-CLI, and API changes must write through to the shared store so every node
-converges. Concurrent edits are resolved by per-key versions, with the higher
-version winning and the losing change logged without its value. Secret values
-are never logged. The `server.d/cluster.yml` shared-settings mirror does not
-contain secrets.
+In Cluster Mode, secret values are encrypted in the `srv_secrets` table; the
+encryption key itself stays local and is distributed only through the
+authenticated join and key-rotation flows. When the table is empty, the first
+initializing node seeds it from its `secrets.yml`; existing table rows are
+authoritative. Each node polls the shared version every five seconds and
+atomically mirrors database values to its own `secrets.yml`, preserving the
+local encryption key and comments and using mode `0600`. A local file edit is
+detected by the configuration watcher and can be written to the shared store
+if the cluster version has not changed since that node's last sync. If the
+version has changed, the node reloads the shared snapshot and discards its
+local edit. Concurrent edits are not resolved per key, so a later write can
+replace an earlier one. Secret changes made through Admin, CLI, or API paths
+are not currently guaranteed to synchronize through this mechanism. Secret
+values are never logged. The `server.d/cluster.yml` shared-settings mirror
+does not contain secrets.

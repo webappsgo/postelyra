@@ -9,7 +9,7 @@ Postelyra is a self-hosted mail platform for administering an existing mail stac
 
 ## Install
 
-Download the release for the host platform from
+Download the server release for the host platform from
 [GitHub Releases](https://github.com/webappsgo/postelyra/releases/latest).
 
 | Platform | Architecture | Binary |
@@ -53,6 +53,9 @@ docker exec -it --user root postelyra-app /usr/local/bin/postelyra --maintenance
 
 The `postelyra-cli` client provides API commands, administrative operations, an
 interactive TUI, and built-in shell completion support.
+CLI release binaries are also available for Linux, macOS, Windows, and FreeBSD
+on amd64 and arm64. See the
+[CLI guide](https://webappsgo-postelyra.readthedocs.io/en/latest/cli/).
 
 ```sh
 postelyra-cli --server https://YOUR_SERVER status

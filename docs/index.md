@@ -32,7 +32,10 @@ For the first sign-in, token handling, and network binding details, follow the [
 - [Integrations](integrations.md)
 - [Contribute](development.md)
 
-Supported build targets are Linux and FreeBSD on amd64 and arm64. postelyra is not a webmail client and does not replace Postfix, Dovecot, or other mail services.
+The server builds for Linux and FreeBSD on amd64 and arm64. The companion
+CLI builds for Linux, macOS, Windows, and FreeBSD on amd64 and arm64. postelyra
+is not a webmail client and does not replace Postfix, Dovecot, or other mail
+services.
 
 ## Links
 

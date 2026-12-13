@@ -7,6 +7,10 @@ started without a command in an interactive terminal. The TUI adapts at 80,
 
 ## Connect and authenticate
 
+Release assets are named `postelyra-cli-{os}-{arch}` for Linux, macOS, Windows,
+and FreeBSD on amd64 and arm64. Windows assets use the `.exe` suffix. Download
+the asset for the target machine from [GitHub Releases](https://github.com/webappsgo/postelyra/releases).
+
 Start the TUI with `postelyra-cli`, or configure a server directly:
 
 ```sh
@@ -58,6 +62,9 @@ enabled. `output.color` in `cli.yml` and `POSTELYRA_OUTPUT_COLOR` accept
 precedence over config. ANSI colors require a TTY; a non-empty `NO_COLOR`
 disables color with no override. On a TTY with `TERM=dumb`, only `--color=on`
 can enable ANSI color.
+Emoji output follows `output.emoji` in `cli.yml` or
+`POSTELYRA_OUTPUT_EMOJI`; both require a TTY, a non-dumb terminal, and an unset
+`NO_COLOR`.
 Use `--user @NAME` for a user path and `--user +NAME` for an organization
 path. The server still enforces authorization and tenant ownership.
 
