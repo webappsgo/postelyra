@@ -88,10 +88,14 @@ mutations also require a valid CSRF token.
 | PATCH | `/api/{api_version}/users/security/passkeys/{passkey_id}` | User Bearer token with write scope | Rename one passkey owned by the current user |
 | DELETE | `/api/{api_version}/users/security/passkeys/{passkey_id}` | User Bearer token with write scope | Revoke one passkey owned by the current user |
 | GET | `/api/{api_version}/users/settings/email` | User Bearer token | Read account and notification email values and verification state |
-| PATCH | `/api/{api_version}/users/settings/email` | User Bearer token with write scope | Update the notification email, or request an account email change with `operation`, `email`, `current_password`, and an enrolled MFA proof when required |
+| PATCH | `/api/{api_version}/users/settings/email` | User Bearer token with write scope | Change the notification email with `operation: "notification"`, `notification_email`, and `current_password`, or request an account email change with `operation: "account"`, `email`, `current_password`, and an enrolled MFA proof when required. The prior address remains active until its verification token is consumed. |
 | POST | `/api/{api_version}/users/settings/email/passkey/challenge` | User Bearer token with write scope | Begin passkey reauthentication for an account email change |
 | POST | `/api/{api_version}/server/auth/register` | Public, when multi-user open registration is enabled | Create a regular user account and send email verification when SMTP delivery is available |
 | POST | `/api/{api_version}/server/auth/verify` | Public verification token | Verify and activate a regular user account; token is single-use |
+| GET | `/api/{api_version}/server/auth/activate/{token}` | Public activation token | Validate a direct-user activation token without consuming it; invalid, expired, and used tokens return `404 INVALID_ACTIVATION` |
+| POST | `/api/{api_version}/server/auth/activate/{token}` | Public activation token | Set the user password and consume the token atomically; answers `{ "activated": true }` |
+| GET | `/api/{api_version}/server/{admin_path}/users` | Server Admin Bearer token | List regular-user accounts with masked email addresses and derived statuses |
+| POST | `/api/{api_version}/server/{admin_path}/users` | Server Admin Bearer token | Create a pending-activation account from `username`, `email`, and optional `role`; returns a masked email and one-time activation URL only when transport is unavailable or delivery fails, plus delivery status |
 | GET | `/api/{api_version}/server/version` | Public | Version, commit, build date, Go version, platform |
 | POST | `/api/{api_version}/server/auth/password/forgot` | Public | Generic response; sends a one-time reset link when an account matches |
 | POST | `/api/{api_version}/server/auth/username/forgot` | Public | Generic response; sends a username reminder to a verified account email when it matches |

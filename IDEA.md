@@ -269,7 +269,10 @@ operators and must not silently report a message as delivered.
 | `/server/{admin_path}/mail/logs` | GET | Server Admin: Review mail delivery logs. |
 | `/server/{admin_path}/mail/stats` | GET | Server Admin: Review mail statistics. |
 | `/server/{admin_path}/mail/services` | GET | Server Admin: Inspect and manage mail services. |
-| `/server/{admin_path}/users` | GET | Server Admin: Review regular-user accounts. |
+| `/server/{admin_path}/users` | GET, POST | Server Admin: List regular-user accounts and create pending accounts with one-time activation links. |
+| `/server/{admin_path}/mail/users` | GET, POST | Server Admin: Manage mailboxes across organizations. |
+| `/server/auth/activate/{token}` | GET, POST | Public: Review an activation link or set the password and activate the account. |
+| `/server/auth/verify/{token}` | GET, POST | Public: Review and confirm a one-time email-verification token. |
 | `/server/{admin_path}/orgs` | GET | Server Admin: Review organizations. |
 | `/server/{admin_path}/security/auth` | GET, POST | Server Admin: Configure the shared password policy and reach named OIDC, LDAP, and SAML provider management pages. |
 | `/server/{admin_path}/security/auth/oidc` | GET, POST | Server Admin: Configure named OIDC providers and provider-family enablement. |
@@ -289,6 +292,10 @@ operators and must not silently report a message as delivered.
 | `/users/settings/privacy` | GET | auth: Manage profile visibility and privacy preferences. |
 | `/users/settings/appearance` | GET | auth: Manage theme, display, date, and time preferences. |
 | `/users/settings/email` | GET | auth: Manage account email and verification. |
+| `/users/settings/email/account` | POST | auth: Change account email with current-password and required MFA proof. |
+| `/users/settings/email/notification` | POST | auth: Set or change notification email with current-password verification. |
+| `/users/settings/email/notification/remove` | POST | auth: Remove the notification email. |
+| `/users/settings/email/use-account` | POST | auth: Use the account email for notifications. |
 | `/users/settings/notifications` | GET | auth: Manage notification preferences. |
 | `/users/consents` | GET | auth: Review consent history and current privacy preferences. |
 | `/users/data/export` | GET | auth: Request or review a personal data export. |
@@ -360,6 +367,8 @@ standard API error body defined by AI.md PART 14.
 
 | Method | Path | Auth | Purpose; request and response summary |
 |---|---|---|---|
+| GET, POST | `/api/{api_version}/server/{admin_path}/users` | Server Admin token | List regular-user accounts or create a pending-activation account with username, email, and optional built-in role; create returns the masked address and a one-time activation URL only when email transport is unavailable or delivery fails. |
+| GET, POST | `/api/{api_version}/server/auth/activate/{token}` | Public one-time activation token | Validate without consuming, or set the password and atomically activate the account. |
 | GET, POST | `/api/{api_version}/mail/users` | user, org, or operator token | List mailboxes with filters and pagination, or create a mailbox with organization, domain, address, password, name, quota, and enabled state; returns mailbox data without credentials. |
 | GET, PUT, DELETE | `/api/{api_version}/mail/users/{id}` | user, org, or operator token | Read, update, or delete one mailbox in the caller's permitted tenant scope; update accepts mailbox fields and returns the credential-free mailbox. |
 | POST | `/api/{api_version}/mail/users/import` | operator token | Import mailbox rows from CSV; returns per-row results and counts. |
