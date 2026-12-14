@@ -61,6 +61,10 @@ GraphQL exposes `serverAbout` and `serverVersion`, plus generated typed query fi
 
 OIDC and SAML provider metadata is configured by Server Admins. Enabled SAML providers publish SP metadata at `/server/auth/saml/{provider}/metadata`. OIDC and SAML API clients can use the browser bridges. SAML browser logout uses `/server/auth/saml/{provider}/slo` and returns through `/server/auth/saml/{provider}/slo/callback`; the API route `/api/{api_version}/server/auth/saml/{provider}/slo` returns a redirect URL for the system browser. Signed IdP logout requests terminate matching sessions at the callback.
 
+Postelyra does not publish Apple Universal Link or Android Digital Asset Link
+association files, and it has no WebFinger or other federation endpoints.
+Native clients use the OIDC/SAML browser bridges described above.
+
 Transactional mail events are POSTed as JSON. `X-Postelyra-Event` contains the event type, `X-Postelyra-Delivery` contains its stable event ID, and `X-Postelyra-Signature` contains `sha256=` plus the lowercase hexadecimal HMAC-SHA-256 of `event_id + "." + exact_request_body`. Any 2xx response completes a delivery. Postelyra does not follow redirects; transient network errors and non-2xx responses are retried with bounded backoff.
 
 Mail-domain DNS guidance and external DNS updates require operator review. postelyra must not assume authority to modify a third-party DNS zone.
