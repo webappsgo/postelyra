@@ -45,9 +45,12 @@ Organization mail domains are separate from custom panel domains. A mail
 domain remains pending until an Organization Owner or Admin issues a TXT
 challenge and verifies control by publishing its token at `_verify.{domain}`
 within 24 hours. The token is stored only as a SHA-256 hash. Mail-domain proof
-does not depend on custom panel-domain verification or routing records. Only
-verified mail domains may receive unauthenticated SMTP delivery, authorize
-trusted relay IPs, or be assigned to a managed mail node.
+does not depend on custom panel-domain verification or routing records.
+Changing a mail-domain name invalidates its proof and requires a new TXT
+challenge. Organization Owners and Admins manage trusted relay IPs; an IP is
+authorized only while its domain remains verified and its current A/AAAA
+answers still contain that exact IP. Only verified mail domains may receive
+unauthenticated SMTP delivery or be assigned to a managed mail node.
 
 Mail submitted through the server's Tor or I2P addresses always requires an
 authenticated Postelyra account; the same account credentials work on the
@@ -697,7 +700,7 @@ standard API error body defined by AI.md PART 14.
 | POST | `/api/{api_version}/mail/users/import` | operator token | Import mailbox rows from CSV; returns per-row results and counts. |
 | GET | `/api/{api_version}/mail/users/export` | operator token | Export credential-free mailbox data as CSV. |
 | GET, POST | `/api/{api_version}/mail/domains` | user, org, or operator token | List domains in scope with `limit`, `offset`, `sort` (`id` or `domain`), and `order` (`asc` or `desc`) pagination, or create a domain with organization, domain name, and description; list responses include pagination metadata. User tokens select an organization with `org_id`; organization tokens are fixed to their organization. |
-| GET, PUT, DELETE | `/api/{api_version}/mail/domains/{id}` | user, org, or operator token | Read, update, or delete a scoped mail domain; requests include `org_id` for user/operator tokens and update accepts domain name and description. Deletion returns a conflict while mailboxes, aliases, DKIM, SPF, DMARC, or transport records still refer to the domain. |
+| GET, PUT, DELETE | `/api/{api_version}/mail/domains/{id}` | user, org, or operator token | Read, update, or delete a scoped mail domain; requests include `org_id` for user/operator tokens and update accepts domain name and description. Changing its name resets TXT verification and requires a new challenge. Deletion returns a conflict while mailboxes, aliases, DKIM, SPF, DMARC, or transport records still refer to the domain. |
 | GET, POST | `/api/{api_version}/orgs/{slug}/mail/relay-ips` | organization owner or admin token | List trusted relay IPs or add one with a verified Organization mail domain; the domain's A/AAAA records must resolve to the exact IP. |
 | GET, DELETE | `/api/{api_version}/orgs/{slug}/mail/relay-ips/{id}` | organization owner or admin token | Read or revoke one Organization-scoped trusted relay IP. |
 | POST | `/api/{api_version}/mail/domains/{id}/dkim/keys` | operator token | Generate and persist a 2048-bit DKIM key for the domain selected by `org_id`; returns the selector, public key, and DNS name, never the private key. |
