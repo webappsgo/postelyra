@@ -6,15 +6,14 @@ Admin panel can inspect and control detected services through the host's
 available service manager, subject to operating-system privileges.
 
 Applications can submit one transactional message at a time using a
-`mail:send` token and an Organization-verified sender domain. Message bodies
-are handed to Postfix and are not retained; status and event history contain
-delivery metadata. A scheduled worker reads Postfix queue lifecycle lines from
-`/var/log/mail.log` or `/var/log/maillog` and correlates them to submitted
-messages using their generated Message-ID. Events cover acceptance, delivery,
-deferral, bounce, rejection, and reported complaints. File offsets are kept
-while the process is running; after restart or log truncation, the worker scans
-at most the latest 1 MiB of each log. Stable event IDs make repeated lines safe
-to process. Organization webhook endpoints use HTTPS and receive JSON
+`mail:send` token and an Organization-verified sender domain. The API stores
+the complete message encrypted in the native database queue and commits its
+acceptance event in the same transaction before returning success. The queue
+currently has no native delivery worker, so accepted messages are durable but
+are not yet sent to recipient mail servers. The legacy Postfix log reader
+remains for compatible service operations; it does not deliver or update
+messages in the native queue. Native retry, delivery, bounce, and DSN handling
+remain unfinished. Organization webhook endpoints use HTTPS and receive JSON
 delivery metadata only. The body contains `event_id`, `message_id`, `type`,
 `recipient`, optional `response`, and `occurred_at` in RFC 3339 UTC.
 `X-Postelyra-Event` contains the event type, `X-Postelyra-Delivery` the stable
@@ -105,6 +104,19 @@ verified mail domain's A/AAAA records must include the exact observed source
 IP. When that cannot be verified, an individually scoped SMTP credential over
 TLS is required. This SMTP authorization is separate from the Agent's
 control-plane token and the Satellite inbound source allowlist.
+
+## Procmail migration preview
+
+Server Admins can preview recipe conversions at
+`/server/{admin_path}/mail/migrations/procmail` or through the corresponding
+versioned API preview endpoint. The current converter accepts only recipes
+with no flags or lock files, literal anchored header matches, and one literal
+redirect destination. The entire input is withheld from Sieve output if any
+rule or global setting is unsupported. Pipes, shell commands, file delivery,
+includes, variables, and other unsupported behavior are reported for manual
+review. Preview never executes, persists, or activates imported content; the
+broader migration, dry-run, resumability, cutover, and rollback workflow is
+unfinished.
 
 ## Privacy alias Postfix transport
 

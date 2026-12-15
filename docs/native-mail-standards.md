@@ -28,13 +28,13 @@ errata before finalizing the profile.
 
 | Scope | RFC/standards coverage to resolve | Current review status and decisions still needed |
 |---|---|---|
-| SMTP receiving, relay, queue, DSN | [RFC 5321](https://www.rfc-editor.org/rfc/rfc5321), [RFC 7504](https://www.rfc-editor.org/rfc/rfc7504), [RFC 7505](https://www.rfc-editor.org/rfc/rfc7505), [RFC 3461](https://www.rfc-editor.org/rfc/rfc3461), [RFC 3463](https://www.rfc-editor.org/rfc/rfc3463), [RFC 3464](https://www.rfc-editor.org/rfc/rfc3464), [RFC 5248](https://www.rfc-editor.org/rfc/rfc5248), [RFC 7372](https://www.rfc-editor.org/rfc/rfc7372), [RFC 2920](https://www.rfc-editor.org/rfc/rfc2920), [RFC 6152](https://www.rfc-editor.org/rfc/rfc6152), [RFC 6531](https://www.rfc-editor.org/rfc/rfc6531) | RFCs 5321, 7504, 7505, 3461, 3463, 3464, 5248, 7372, 2920, 6152, and 6531 are **full-text reviewed**. RFC 7372 updates RFC 7208 and registers authentication-specific enhanced status codes X.7.20–X.7.26; it does not require operators to disclose those local-policy decisions. IANA's current enhanced status registry was checked; RFC Editor Erratum 8207 for RFC 5248 remains **reported**, claiming X.5.3's associated basic status should be 452 rather than 451. RFC 6531 obsoletes RFC 5336; its current errata page has verified technical Erratum 7580 (clarifies that RFC 5321 address rules are extended, not replaced) and held technical Erratum 4996 (clarifies the non-ASCII range for `atext`). The SMTPUTF8 and 8BITMIME extension profiles, SMTPUTF8 interaction with DSN, and applicability of status-code errata remain open. Decide extension advertisement, DSN semantics, queue/retry behavior, required command/line limits, and receiver vs sender roles. |
+| SMTP receiving, relay, queue, DSN | [RFC 5321](https://www.rfc-editor.org/rfc/rfc5321), [RFC 7504](https://www.rfc-editor.org/rfc/rfc7504), [RFC 7505](https://www.rfc-editor.org/rfc/rfc7505), [RFC 3461](https://www.rfc-editor.org/rfc/rfc3461), [RFC 3463](https://www.rfc-editor.org/rfc/rfc3463), [RFC 3464](https://www.rfc-editor.org/rfc/rfc3464), [RFC 5248](https://www.rfc-editor.org/rfc/rfc5248), [RFC 7372](https://www.rfc-editor.org/rfc/rfc7372), [RFC 2920](https://www.rfc-editor.org/rfc/rfc2920), [RFC 6152](https://www.rfc-editor.org/rfc/rfc6152), [RFC 6531](https://www.rfc-editor.org/rfc/rfc6531), [RFC 6533](https://www.rfc-editor.org/rfc/rfc6533), [RFC 6530](https://www.rfc-editor.org/rfc/rfc6530) | RFCs 5321, 7504, 7505, 3461, 3463, 3464, 5248, 7372, 2920, 6152, 6531, 6533, and 6530 are **full-text reviewed**. RFC 7372 updates RFC 7208 and registers authentication-specific enhanced status codes X.7.20–X.7.26; it does not require operators to disclose those local-policy decisions. IANA's current enhanced status registry was checked; RFC Editor Erratum 8207 for RFC 5248 remains **reported**, claiming X.5.3's associated basic status should be 452 rather than 451. RFC 6531 obsoletes RFC 5336; its current errata page has verified technical Erratum 7580 (clarifies that RFC 5321 address rules are extended, not replaced) and held technical Erratum 4996 (clarifies the non-ASCII range for `atext`). RFC 6533 obsoletes RFC 5337, updates RFCs 3461, 3464, 3798, and 6522, and has no matching RFC Editor errata. It requires SMTPUTF8+DSN servers to accept UTF-8 ORCPT and defines internationalized DSN/MDN media types. RFC 6530 obsoletes RFCs 4952, 5504, and 5825 and has no matching errata. It rejects in-transit address downgrading, requires capable relays to negotiate SMTPUTF8 or reject/return, and requires coordinated EAI support across transport, headers, and notifications. The product SMTP profile is recorded in IDEA.md: restricted unauthenticated inbound MX on port 25, no AUTH before TLS, authenticated submission with STARTTLS on 587 or implicit TLS on 465, and outbound MX delivery using opportunistic STARTTLS except where authenticated DANE/MTA-STS policy requires TLS. SMTP AUTH is never accepted on a cleartext connection; Tor/I2P mail requires account authentication. Remaining DSN/extension behavior, full TLS policy, RFC dependency and errata applicability, queue/retry conformance, and implementation evidence remain open. |
 | SMTP submission, AUTH, TLS | [RFC 6409](https://www.rfc-editor.org/rfc/rfc6409), [RFC 8314](https://www.rfc-editor.org/rfc/rfc8314), [RFC 4954](https://www.rfc-editor.org/rfc/rfc4954), [RFC 3207](https://www.rfc-editor.org/rfc/rfc3207), [RFC 4422](https://www.rfc-editor.org/rfc/rfc4422), [RFC 4616](https://www.rfc-editor.org/rfc/rfc4616), [RFC 5034](https://www.rfc-editor.org/rfc/rfc5034), [RFC 8997](https://www.rfc-editor.org/rfc/rfc8997), [RFC 8996](https://www.rfc-editor.org/rfc/rfc8996) | RFCs 6409, 8314, 4954, 3207, 4422, 4616, 5034, 8997, and 8996 are **full-text reviewed**. RFC 8997 updates RFC 8314: email submission and access use TLS 1.2 or later, and TLS 1.0/1.1 are deprecated. RFC 8996 prohibits negotiating TLS 1.0/1.1; TLS servers accept any `03xx` ClientHello record-layer version but do not negotiate either deprecated version. Define exact port 25/465/587 profiles, STARTTLS behavior, implicit TLS, AUTH mechanisms, cleartext credential policy, and current TLS-version requirements. |
-| POP3/POP3S | [RFC 1939](https://www.rfc-editor.org/rfc/rfc1939), [RFC 2449](https://www.rfc-editor.org/rfc/rfc2449), [RFC 1957](https://www.rfc-editor.org/rfc/rfc1957), [RFC 5034](https://www.rfc-editor.org/rfc/rfc5034), [RFC 6186](https://www.rfc-editor.org/rfc/rfc6186), [RFC 2782](https://www.rfc-editor.org/rfc/rfc2782), [RFC 2595](https://www.rfc-editor.org/rfc/rfc2595), [RFC 8314](https://www.rfc-editor.org/rfc/rfc8314) | RFCs 1939 and 2449 are **full-text reviewed** (including verified errata); RFCs 5034, 1957, 6186, 2782, and 2595 are **full-text reviewed**. RFC 1939 is STD 53 and is updated by RFCs 1957, 2449, 6186, and 8314; RFC 2449 updates RFC 1939. RFC 1957 is Informational and records observed client dependencies on UIDL, TOP, and a space after the status indicator; it does not make them protocol requirements. RFC 6186 updates RFCs 1939 and 3501 and defines SRV-based client discovery. RFC 2782 defines SRV priority and weight processing, obsoletes RFC 2052, and is updated by RFCs 6335 and 8553. Its errata include verified editorial erratum 6600, technical erratum 8120 held for document update, and rejected erratum 2984. RFC 2595 is updated by RFCs 4616, 7817, and 8314; its two errata (1076 technical, 3398 editorial) are held for document update. RFC 8314's full text is reviewed, but the selected listener profile and updated TLS policy still need to be finalized. Decide supported capabilities, deletion/UIDL semantics, AUTH/TLS transitions, discovery records, and listener policy. |
-| IMAP/IMAPS | [RFC 9051](https://www.rfc-editor.org/rfc/rfc9051), [RFC 6186](https://www.rfc-editor.org/rfc/rfc6186), [RFC 2782](https://www.rfc-editor.org/rfc/rfc2782), [RFC 2595](https://www.rfc-editor.org/rfc/rfc2595), [RFC 8314](https://www.rfc-editor.org/rfc/rfc8314), [RFC 4314](https://www.rfc-editor.org/rfc/rfc4314), [RFC 4315](https://www.rfc-editor.org/rfc/rfc4315), [RFC 5256](https://www.rfc-editor.org/rfc/rfc5256), [RFC 7162](https://www.rfc-editor.org/rfc/rfc7162), [RFC 2087](https://www.rfc-editor.org/rfc/rfc2087), [RFC 2342](https://www.rfc-editor.org/rfc/rfc2342), [RFC 6855](https://www.rfc-editor.org/rfc/rfc6855), [RFC 8474](https://www.rfc-editor.org/rfc/rfc8474) | RFC 9051, RFC 6186, RFC 2782, and RFC 2595 are **full-text reviewed**; RFC 9051 obsoletes RFC 3501, and RFC 6186 updates RFCs 1939 and 3501. RFC 6186 defines SRV-based discovery. RFC 2782 defines SRV priority and weight processing, obsoletes RFC 2052, and is updated by RFCs 6335 and 8553; its errata include verified editorial erratum 6600, technical erratum 8120 held for document update, and rejected erratum 2984. RFC 2595 is updated by RFCs 4616, 7817, and 8314; its two errata (1076 technical, 3398 editorial) are held for document update. RFC 8314's full text is reviewed, but the selected listener profile and updated TLS policy still need to be finalized. All listed IMAP extensions are pending (RFC 7162 relationship/current applicability must be checked against RFC 9051). Decide extension profile, ACL/delegation mapping, quotas, sort/thread, resynchronization, UTF-8, object IDs, discovery, and TLS policy. |
+| POP3/POP3S | [RFC 1939](https://www.rfc-editor.org/rfc/rfc1939), [RFC 2449](https://www.rfc-editor.org/rfc/rfc2449), [RFC 1957](https://www.rfc-editor.org/rfc/rfc1957), [RFC 5034](https://www.rfc-editor.org/rfc/rfc5034), [RFC 6186](https://www.rfc-editor.org/rfc/rfc6186), [RFC 2782](https://www.rfc-editor.org/rfc/rfc2782), [RFC 2595](https://www.rfc-editor.org/rfc/rfc2595), [RFC 8314](https://www.rfc-editor.org/rfc/rfc8314), [RFC 6856](https://www.rfc-editor.org/rfc/rfc6856), [RFC 8265](https://www.rfc-editor.org/rfc/rfc8265), [RFC 6857](https://www.rfc-editor.org/rfc/rfc6857), [RFC 6858](https://www.rfc-editor.org/rfc/rfc6858) | RFCs 1939, 2449, 6856, 5034, 1957, 6186, 2782, and 2595 are **full-text reviewed**. RFC 6856 obsoletes RFC 5721 and has no matching RFC Editor errata. It defines the POP3 `UTF8` mode, optional UTF-8 credentials via the `USER` argument to the `UTF8` capability, and `LANG`; when UTF-8 mode is not enabled, a server must not send non-ASCII message text as-is and must reject retrieval or supply a standards-defined surrogate. It prohibits `STLS` after successful `UTF8`. RFC 6857 and RFC 6858 define different legacy-client surrogate approaches; their review and errata are recorded below. RFC 6856 permits SASLprep or a Standards Track successor for credentials; RFC 8265 was reviewed as the current PRECIS successor framework, but its rules must not silently replace protocol-specific behavior without an explicit interoperability policy. RFC 1939 is STD 53 and is updated by RFCs 1957, 2449, 6186, and 8314; RFC 2449 updates RFC 1939. RFC 1957 is Informational and records observed client dependencies on UIDL, TOP, and a space after the status indicator; it does not make them protocol requirements. RFC 6186 updates RFCs 1939 and 3501 and defines SRV-based client discovery. RFC 2782 defines SRV priority and weight processing, obsoletes RFC 2052, and is updated by RFCs 6335 and 8553. Its errata include verified editorial erratum 6600, technical erratum 8120 held for document update, and rejected erratum 2984. RFC 2595 is updated by RFCs 4616, 7817, and 8314; its two errata (1076 technical, 3398 editorial) are held for document update. RFC 8314's full text is reviewed, but the selected listener profile and updated TLS policy still need to be finalized. Decide supported capabilities, UTF-8 mode and credential profile, deletion/UIDL semantics, AUTH/TLS transitions, discovery records, and listener policy. |
+| IMAP/IMAPS | [RFC 9051](https://www.rfc-editor.org/rfc/rfc9051), [RFC 6186](https://www.rfc-editor.org/rfc/rfc6186), [RFC 2782](https://www.rfc-editor.org/rfc/rfc2782), [RFC 2595](https://www.rfc-editor.org/rfc/rfc2595), [RFC 8314](https://www.rfc-editor.org/rfc/rfc8314), [RFC 4314](https://www.rfc-editor.org/rfc/rfc4314), [RFC 4315](https://www.rfc-editor.org/rfc/rfc4315), [RFC 5256](https://www.rfc-editor.org/rfc/rfc5256), [RFC 7162](https://www.rfc-editor.org/rfc/rfc7162), [RFC 2087](https://www.rfc-editor.org/rfc/rfc2087), [RFC 2342](https://www.rfc-editor.org/rfc/rfc2342), [RFC 6855](https://www.rfc-editor.org/rfc/rfc6855), [RFC 9755](https://www.rfc-editor.org/rfc/rfc9755), [RFC 8474](https://www.rfc-editor.org/rfc/rfc8474), [RFC 6857](https://www.rfc-editor.org/rfc/rfc6857), [RFC 6858](https://www.rfc-editor.org/rfc/rfc6858) | RFC 9051, RFC 9755, RFC 6186, RFC 2782, and RFC 2595 are **full-text reviewed**. RFC 9051 obsoletes RFC 3501 and includes the UTF-8 behavior described by RFC 6855; RFC 9755 obsoletes RFC 6855 and applies the UTF-8 extension to IMAP4rev1, while explicitly not extending IMAP4rev2. RFC 6855's verified technical Erratum 4029 is superseded by RFC 9755's added charset guidance. RFC 9755's verified technical Erratum 8697 corrects `message/rfc` to `message/rfc822` in Section 6. RFC 6857 and 6858 define post-delivery surrogates for legacy clients, but RFC 6858's IMAP size and response-code changes explicitly update RFC 3501; their compatibility with IMAP4rev2 and current client profiles remains to be checked. RFC 6186 defines SRV-based discovery and updates RFCs 1939 and 3501. RFC 2782 defines SRV priority and weight processing, obsoletes RFC 2052, and is updated by RFCs 6335 and 8553; its errata include verified editorial erratum 6600, technical erratum 8120 held for document update, and rejected erratum 2984. RFC 2595 is updated by RFCs 4616, 7817, and 8314; its two errata (1076 technical, 3398 editorial) are held for document update. RFC 8314's full text is reviewed, but the selected listener profile and updated TLS policy still need to be finalized. Other listed IMAP extensions remain pending (including checking RFC 7162 applicability against RFC 9051). Decide extension profile, ACL/delegation mapping, quotas, sort/thread, resynchronization, legacy-client behavior, object IDs, discovery, and TLS policy. |
 | Email service discovery | [RFC 6186](https://www.rfc-editor.org/rfc/rfc6186), [RFC 2782](https://www.rfc-editor.org/rfc/rfc2782), [RFC 6335](https://www.rfc-editor.org/rfc/rfc6335), [RFC 8552](https://www.rfc-editor.org/rfc/rfc8552), [RFC 8553](https://www.rfc-editor.org/rfc/rfc8553), [RFC 7673](https://www.rfc-editor.org/rfc/rfc7673) | RFCs 6186, 2782, 6335, 8552, 8553, and 7673 are **full-text reviewed**; RFC 7673 has no matching errata. RFC 8553 is BCP 222 and updates RFCs 2782 and 6186, aligning SRV underscored protocol labels with the RFC 8552 IANA registry model; the global protocol label SHOULD be registered there and SRV wire behavior is unchanged. RFC 8552 requires public specifications that use underscored names to register the global name; it notes wildcard DNS answers can include underscored names outside their intended context. RFC 6335 requires SRV service labels to use valid service names and says they SHOULD be registered with IANA. The IANA Service Name and Port registry was checked on 2026-12-15 and contains `imap`, `imaps`, `pop3`, `pop3s`, and `submission` with their standard ports; the DNS registry contains SRV `_tcp` under RFC 2782. RFC 8552 errata include eight verified editorial reports (6551, 6772, 6777, 7064–7068) and one held editorial report (5665); RFCs 6186 and 8553 have no matching errata. RFC 6335 erratum 3814 is verified technical but DCCP-specific; erratum 4999 is held technical and concerns an unreachable port assignee, outside email discovery. The service-specific discovery profile remains open. |
 | Sieve and ManageSieve | [RFC 5228](https://www.rfc-editor.org/rfc/rfc5228), [RFC 5804](https://www.rfc-editor.org/rfc/rfc5804), [RFC 5229](https://www.rfc-editor.org/rfc/rfc5229), [RFC 6785](https://www.rfc-editor.org/rfc/rfc6785), [RFC 9042](https://www.rfc-editor.org/rfc/rfc9042), [RFC 5230](https://www.rfc-editor.org/rfc/rfc5230), [RFC 5231](https://www.rfc-editor.org/rfc/rfc5231), [RFC 5232](https://www.rfc-editor.org/rfc/rfc5232), [RFC 5233](https://www.rfc-editor.org/rfc/rfc5233), [RFC 5235](https://www.rfc-editor.org/rfc/rfc5235), [RFC 5260](https://www.rfc-editor.org/rfc/rfc5260), [RFC 5429](https://www.rfc-editor.org/rfc/rfc5429), [RFC 5435](https://www.rfc-editor.org/rfc/rfc5435), [RFC 5703](https://www.rfc-editor.org/rfc/rfc5703), [RFC 6609](https://www.rfc-editor.org/rfc/rfc6609), [RFC 7352](https://www.rfc-editor.org/rfc/rfc7352), [RFC 5293](https://www.rfc-editor.org/rfc/rfc5293) | RFC 5228 is **full-text reviewed**; its errata page has one verified editorial correction (5579: change the invalid lowercase `100k` example to `100K`). It obsoletes RFC 3028 and is updated by RFCs 5229, 5429, 6785, and 9042. RFC 5804 is **full-text reviewed**; its RFC Editor errata page lists verified technical errata 2655 and 7825, verified editorial erratum 6345, and held technical erratum 2635. RFC 5228 is updated by RFCs 5229, 5429, 6785, and 9042; all extensions remain **pending** full-text review and selection. Define the complete current extension set, ManageSieve behavior, registry capabilities, and conformance profile before implementation; follow the protocol findings below.
-| MIME, message format, internationalized email | [RFC 5322](https://www.rfc-editor.org/rfc/rfc5322), [RFC 6854](https://www.rfc-editor.org/rfc/rfc6854), [RFC 2045](https://www.rfc-editor.org/rfc/rfc2045), [RFC 2046](https://www.rfc-editor.org/rfc/rfc2046), [RFC 2047](https://www.rfc-editor.org/rfc/rfc2047), [RFC 2049](https://www.rfc-editor.org/rfc/rfc2049), [RFC 2183](https://www.rfc-editor.org/rfc/rfc2183), [RFC 2231](https://www.rfc-editor.org/rfc/rfc2231), [RFC 6531](https://www.rfc-editor.org/rfc/rfc6531), [RFC 6532](https://www.rfc-editor.org/rfc/rfc6532), [RFC 6533](https://www.rfc-editor.org/rfc/rfc6533) | RFCs 5322, 6854, 2045, 2046, 2047, 2049, 2183, 2231, and 6531 are **full-text reviewed**, including current errata records. RFC 5322 lists eight verified, ten held, and thirteen rejected errata; RFC 6854 has none; RFC 2045 has verified Errata 2586, 512, and 7120, held Erratum 3442, and rejected Erratum 3950; RFC 2046 has ten verified, two held, one reported, and one rejected erratum; RFC 2047 has two verified technical, three held, and one rejected erratum; RFC 2049 has one verified technical and one held editorial erratum; RFC 2183 has three verified errata and one reported technical erratum; RFC 2231 has five verified, one held, and one reported erratum; RFC 6531 has one verified technical and one held technical erratum. RFC 5322 obsoletes RFC 2822 and updates RFC 4021; RFC 6854 updates RFC 5322; RFC 2045 lists updates by RFCs 2184, 2231, 5335, and 6532; RFC 2046 obsoletes RFCs 1521, 1522, and 1590 and is updated by RFCs 2646, 3798, 5147, 6657, and 8098; RFC 2047 obsoletes RFCs 1521, 1522, and 1590 and is updated by RFCs 2184 and 2231; RFC 2049 obsoletes RFCs 1521, 1522, and 1590; RFC 2183 updates RFC 1806 and is updated by RFCs 2184 and 2231; RFC 2231 updates RFCs 2045, 2047, and 2183 and obsoletes RFC 2184; RFC 6531 obsoletes RFC 5336. RFC 2183 Erratum 5330 remains reported and questions the token/quoted-string filename guidance; follow the grammar and updates rather than the proposed correction until resolved. RFC 2231 Errata 476, 477, 478, 590, and 7326 are verified; 477/478/7326 correct ABNF and 478 restores the RFC 2047 encoding component. Erratum 3269 is held and clarifies that parameter continuations must not alter critical boundary/charset values; reported Erratum 5701 questions regular parameter names with section syntax. Preserve interoperability and do not adopt proposed errata without status changes. RFC 2049 Erratum 3933 corrects a cross-reference; held Erratum 5470 clarifies that unknown transfer encodings apply to a MIME entity. RFC 6531 requires server support for and advertisement of 8BITMIME; its SMTPUTF8 semantics are documented in the SMTP section. RFCs 6532 and 6533 remain pending full-text review. Parser/generator profile, MIME nesting and limits, attachment filenames, header encoding, downgrade behavior, SMTPUTF8 negotiation, and DSN internationalization remain open. |
+| MIME, message format, internationalized email | [RFC 5322](https://www.rfc-editor.org/rfc/rfc5322), [RFC 6854](https://www.rfc-editor.org/rfc/rfc6854), [RFC 2045](https://www.rfc-editor.org/rfc/rfc2045), [RFC 2046](https://www.rfc-editor.org/rfc/rfc2046), [RFC 2047](https://www.rfc-editor.org/rfc/rfc2047), [RFC 2049](https://www.rfc-editor.org/rfc/rfc2049), [RFC 2183](https://www.rfc-editor.org/rfc/rfc2183), [RFC 2231](https://www.rfc-editor.org/rfc/rfc2231), [RFC 6531](https://www.rfc-editor.org/rfc/rfc6531), [RFC 6532](https://www.rfc-editor.org/rfc/rfc6532), [RFC 6533](https://www.rfc-editor.org/rfc/rfc6533), [RFC 6530](https://www.rfc-editor.org/rfc/rfc6530) | RFCs 5322, 6854, 2045, 2046, 2047, 2049, 2183, 2231, 6531, 6532, 6533, and 6530 are **full-text reviewed**, including current errata records. RFC 5322 lists eight verified, ten held, and thirteen rejected errata; RFC 6854 has none; RFC 2045 has verified Errata 2586, 512, and 7120, held Erratum 3442, and rejected Erratum 3950; RFC 2046 has ten verified, two held, one reported, and one rejected erratum; RFC 2047 has two verified technical, three held, and one rejected erratum; RFC 2049 has one verified technical and one held editorial erratum; RFC 2183 has three verified errata and one reported technical erratum; RFC 2231 has five verified, one held, and one reported erratum; RFC 6531 has one verified technical and one held technical erratum; RFC 6532 has one verified editorial and one reported technical erratum; RFC 6533 and RFC 6530 have no matching errata. RFC 5322 obsoletes RFC 2822 and updates RFC 4021; RFC 6854 updates RFC 5322; RFC 2045 lists updates by RFCs 2184, 2231, 5335, and 6532; RFC 2046 obsoletes RFCs 1521, 1522, and 1590 and is updated by RFCs 2646, 3798, 5147, 6657, and 8098; RFC 2047 obsoletes RFCs 1521, 1522, and 1590 and is updated by RFCs 2184 and 2231; RFC 2049 obsoletes RFCs 1521, 1522, and 1590; RFC 2183 updates RFC 1806 and is updated by RFCs 2184 and 2231; RFC 2231 updates RFCs 2045, 2047, and 2183 and obsoletes RFC 2184; RFC 6531 obsoletes RFC 5336; RFC 6532 obsoletes RFC 5335 and updates RFC 2045; RFC 6533 obsoletes RFC 5337 and updates RFCs 3461, 3464, 3798, and 6522; RFC 6530 obsoletes RFCs 4952, 5504, and 5825. RFC 2183 Erratum 5330 remains reported and questions the token/quoted-string filename guidance; follow the grammar and updates rather than the proposed correction until resolved. RFC 2231 Errata 476, 477, 478, 590, and 7326 are verified; 477/478/7326 correct ABNF and 478 restores the RFC 2047 encoding component. Erratum 3269 is held and clarifies that parameter continuations must not alter critical boundary/charset values; reported Erratum 5701 questions regular parameter names with section syntax. Preserve interoperability and do not adopt proposed errata without status changes. RFC 2049 Erratum 3933 corrects a cross-reference; held Erratum 5470 clarifies that unknown transfer encodings apply to a MIME entity. RFC 6531 requires server support for and advertisement of 8BITMIME; its SMTPUTF8 semantics are documented in the SMTP section. RFC 6532 Erratum 3153 corrects a cross-reference; reported Erratum 6036 questions whether RFC 6532 also extends the RFC 2045 MIME `token` grammar. Do not treat that proposal as adopted. RFC 6533 is full-text reviewed; RFC 6530 is full-text reviewed. Parser/generator profile, MIME nesting and limits, attachment filenames, header encoding, downgrade behavior, SMTPUTF8 negotiation, and DSN internationalization and current message/global/DSN conformance remain open. |
 | SPF, DKIM, DMARC, ARC, auth results | [RFC 7208](https://www.rfc-editor.org/rfc/rfc7208), [RFC 6376](https://www.rfc-editor.org/rfc/rfc6376), [RFC 8301](https://www.rfc-editor.org/rfc/rfc8301), [RFC 8463](https://www.rfc-editor.org/rfc/rfc8463), [RFC 9989](https://www.rfc-editor.org/rfc/rfc9989), [RFC 9990](https://www.rfc-editor.org/rfc/rfc9990), [RFC 9991](https://www.rfc-editor.org/rfc/rfc9991), [RFC 8617](https://www.rfc-editor.org/rfc/rfc8617), [RFC 8601](https://www.rfc-editor.org/rfc/rfc8601) | **Bounded review** only, as detailed below. RFC 6376/7208 plus cited updates and RFC 9989–9991 have been identified, not fully reviewed; RFC 8601/8617 also need full review. Decide verifier/signing roles, algorithms/key rotation, alignment, policy application, report handling, ARC trust, and Authentication-Results trust boundaries. |
 | DNS and outbound transport security | [RFC 4033](https://www.rfc-editor.org/rfc/rfc4033), [RFC 4034](https://www.rfc-editor.org/rfc/rfc4034), [RFC 4035](https://www.rfc-editor.org/rfc/rfc4035), [RFC 4470](https://www.rfc-editor.org/rfc/rfc4470), [RFC 6014](https://www.rfc-editor.org/rfc/rfc6014), [RFC 6840](https://www.rfc-editor.org/rfc/rfc6840), [RFC 6944](https://www.rfc-editor.org/rfc/rfc6944), [RFC 9077](https://www.rfc-editor.org/rfc/rfc9077), [RFC 9157](https://www.rfc-editor.org/rfc/rfc9157), [RFC 9364](https://www.rfc-editor.org/rfc/rfc9364), [RFC 9558](https://www.rfc-editor.org/rfc/rfc9558), [RFC 9824](https://www.rfc-editor.org/rfc/rfc9824), [RFC 9904](https://www.rfc-editor.org/rfc/rfc9904), [RFC 9905](https://www.rfc-editor.org/rfc/rfc9905), [RFC 9906](https://www.rfc-editor.org/rfc/rfc9906), [RFC 5155](https://www.rfc-editor.org/rfc/rfc5155), [RFC 8198](https://www.rfc-editor.org/rfc/rfc8198), [RFC 9276](https://www.rfc-editor.org/rfc/rfc9276), [RFC 6698](https://www.rfc-editor.org/rfc/rfc6698), [RFC 7671](https://www.rfc-editor.org/rfc/rfc7671), [RFC 7672](https://www.rfc-editor.org/rfc/rfc7672), [RFC 7673](https://www.rfc-editor.org/rfc/rfc7673), [RFC 8461](https://www.rfc-editor.org/rfc/rfc8461), [RFC 8460](https://www.rfc-editor.org/rfc/rfc8460) | RFCs 4033, 4034, 4035, 4470, 5155, 6014, 6840, 6944, 8198, 9077, 9157, 9276, 9364, 9558, 6698, 7671, 7672, 7673, 8460, 8461, 9824, 9904, 9905, and 9906 are **full-text reviewed**; the rest of this row remains **pending or bounded review** (details below). RFC 4033 is updated by RFCs 6014 and 6840. RFC 4034 is updated by RFCs 4470, 6014, 6840, 6944, 9077, 9824, and 9905. RFC 4035 is updated by RFCs 4470, 6014, 6840, 8198, 9077, 9520, and 9824. RFC 4470 updates RFCs 4034 and 4035. RFC 5155 is updated by RFCs 6840, 6944, 9077, 9157, 9276, and 9905. RFC 8198 updates RFC 4035 and is updated by RFC 9077. RFC 9077 updates RFCs 4034, 4035, 5155, and 8198. RFC 6840 is updated by RFC 8749. RFC 6014 is updated by RFC 9157. RFC 9157 is updated by RFC 9904, which obsoletes RFC 8624. Current algorithm guidance must use the live IANA registries and the SHA-1 and GOST deprecations in RFCs 9905 and 9906. Decide DNSSEC trust model, DANE/MTA-STS precedence, authenticated TLS failure behavior, policy caching/expiry, reporting, and DNS error/resource limits. |
 | TLS base and email TLS policy | [RFC 8446](https://www.rfc-editor.org/rfc/rfc8446), [RFC 8996](https://www.rfc-editor.org/rfc/rfc8996), [RFC 9325](https://www.rfc-editor.org/rfc/rfc9325), [RFC 5280](https://www.rfc-editor.org/rfc/rfc5280), [RFC 9525](https://www.rfc-editor.org/rfc/rfc9525), [RFC 7301](https://www.rfc-editor.org/rfc/rfc7301), [RFC 8314](https://www.rfc-editor.org/rfc/rfc8314), [RFC 7817](https://www.rfc-editor.org/rfc/rfc7817), [RFC 8997](https://www.rfc-editor.org/rfc/rfc8997) | RFCs 8446, 5280, and 9525 are **full-text reviewed** for the HTTP proxy; RFC 8997 is **full-text reviewed** for its email TLS update; RFCs 8996 and 9325 are **full-text reviewed** for TLS deprecation and general secure-use guidance. RFC 7301 and the email-specific application of RFCs 8446, 8996, 8997, and 9325 remain **pending**. Define distinct per-listener implicit TLS/STARTTLS/plaintext rules, TLS floor/ciphers, certificate identity, revocation, and fallback policy. |
@@ -1448,6 +1448,112 @@ failures, and releases it only after durable server acceptance or server-owned
 permanent-failure/DSN handoff. The exact EHLO extension set and per-listener
 TLS behavior remain undecided and must be fixed before implementation claims.
 
+### Full-text review: RFC 6530 EAI framework
+
+[RFC 6530](https://www.rfc-editor.org/rfc/rfc6530) is Standards Track,
+obsoletes RFCs 4952, 5504, and 5825, and has no matching RFC Editor errata. Its
+complete framework, terminology, downgrade analysis, Unicode normalization and
+security guidance, and references were reviewed with the current RFC Editor
+record on 2026-12-15. It describes SMTPUTF8 as an end-to-end capability across
+SMTP transport, UTF-8 headers, and internationalized DSNs; it is a framework,
+not a wire protocol replacing the normative details in RFCs 6531–6533. It
+explicitly rejects in-transit transformations of local-parts because only the
+final delivery MTA may assign them semantics.
+
+Implementation consequences:
+
+- Relay nodes must either negotiate SMTPUTF8 explicitly or reject/defer and
+  return responsibility through a standards-compliant DSN. A message accepted
+  by an SMTPUTF8-capable node cannot be silently rewritten for a non-capable
+  next hop. Keep the SMTPUTF8 capability consistent across all MX nodes and
+  internal cluster/Agent handoffs.
+- Do not downgrade local-parts in transit or invent ASCII aliases. Only an
+  originating submission service or final delivery system may transform data
+  under a documented, information-preserving policy with an authoritative
+  mapping. Never assume an ASCII and internationalized address are bound to
+  the same identity without verified ownership. Preserve original forms if a
+  store or access client needs a compatibility view.
+- Apply UTF-8 consistently to addresses, headers, queue records, message stores,
+  filters, logs, reporting, admin tools, and access protocols. An MTA that
+  accepts SMTPUTF8 while its IMAP/POP/Sieve or storage path corrupts UTF-8 is not
+  an end-to-end internationalized system. Review the current replacement EAI
+  extensions for POP/IMAP before claiming those protocols are compatible.
+- Treat normalization as a mailbox provisioning and identity policy. Support
+  NFC forms, consider documented aliases for equivalent user input, and do not
+  rewrite an existing local-part at arbitrary relay boundaries. Never use
+  NFKC globally where it could merge distinct names. Prohibit control characters
+  and backspace; handle punctuation and spaces according to protocol grammar.
+- Protect operators and users from Unicode confusables in identities and
+  interfaces. Preserve exact address bytes for signatures, forensic records,
+  and policy decisions; make potentially deceptive forms visibly distinguishable.
+  Do not infer identity from visual similarity, normalized lowercase, or
+  unverified downgrade metadata.
+- Treat signature verification as sensitive to canonicalization. Never upgrade
+  or downgrade signed/encrypted message headers without checking whether the
+  transformation invalidates the signature or loses information. Filters must
+  parse the same UTF-8 grammar and reject malformed input consistently with the
+  user agent to avoid parser differentials.
+
+Tests must cover a mixed-capability MX set, SMTPUTF8 relay rejection and DSN
+paths, no in-transit local-part rewriting, message preservation across storage
+and access protocols, malformed UTF-8 consistency across filters/UI, Unicode
+normalization and alias policy, confusable display, signature preservation,
+and Agent/cluster capability mismatch. RFC 6530's framework is not evidence of
+conformance; all protocol-specific companion RFCs and current access-protocol
+updates must be implemented and tested.
+
+### Full-text review: RFC 6533 internationalized DSN and MDN
+
+[RFC 6533](https://www.rfc-editor.org/rfc/rfc6533) is Standards Track,
+obsoletes RFC 5337, and updates RFCs 3461, 3464, 3798, and 6522. The complete
+text, ABNF, IANA registrations, security section, and normative references were
+reviewed with the current RFC Editor record and errata page on 2026-12-15; no
+matching errata are listed. It defines the UTF-8 address type for DSN/MDN data,
+three representations for preserving recipients across 7-bit and SMTPUTF8
+paths, and `message/global-delivery-status`, `message/global-headers`, and
+`message/global-disposition-notification`. The selected SMTPUTF8 profile must
+apply these rules with RFCs 3461, 3464, 3798, 6522, 6531, and 6532.
+
+Implementation consequences:
+
+- When an SMTP server advertises both DSN and SMTPUTF8, it MUST accept the
+  UTF-8 address type in ORCPT. Use `utf-8-addr-xtext` where 7-bit safety is
+  required or SMTPUTF8 is unavailable; `utf-8-address` is allowed only for
+  SMTPUTF8-capable paths with no forbidden ORCPT characters. Apply `unitext`
+  escaping to the specified ASCII controls/space/backslash/plus/equal and
+  non-ASCII code points. Preserve the original recipient across aliases,
+  forwarding, queue retry, and DSN generation.
+- Generate and parse the internationalized DSN/MDN media types with the
+  required UTF-8 field syntax and `multipart/report` compatibility. Receivers
+  must handle mixed legacy and internationalized report parts.
+  `message/global-delivery-status` and `message/global-disposition-notification`
+  use 8bit transfer encoding unless the path is 7-bit-only, in which case use
+  quoted-printable or base64. Preserve message/global headers/content without
+  lossy conversion; `message/global-headers` has no charset parameter.
+- Include localized diagnostics with distinct language tags when provided. Keep
+  machine-readable status fields valid and distinguish them from diagnostic
+  prose. Do not place unrestricted UTF-8 into legacy message/delivery-status
+  fields or 7-bit transport.
+- Correlate reports with accepted messages and recipients using stable queue
+  IDs and message identifiers. A DSN does not prove delivery unless its source
+  is trusted. Never take automated account, list, or directory action based on
+  an unauthenticated report; apply abuse controls against forged return paths
+  and backscatter, enforce null reverse paths for DSNs, and rate-limit report
+  generation.
+- Bound parser input, recipient count, localized diagnostics, nesting, and
+  returned message size. Validate and safely render UTF-8 diagnostics and
+  addresses in logs and admin pages; do not let malformed reports exhaust
+  memory or hide spoofed identifiers.
+
+Tests must cover ORCPT parameter encoding across SMTPUTF8/non-SMTPUTF8 and 7-bit
+paths, all three address forms, original-recipient preservation through
+rewrites, each new DSN/MDN media type, multipart/report combinations with old and
+new types, 8bit versus 7bit transfer encoding, localized diagnostics, duplicate
+language tags, malformed report fields, report correlation, null reverse paths,
+backscatter limits, and UTF-8-safe operator display. The SMTP server may
+advertise SMTPUTF8 and DSN together only after RFCs 3461/3464/3798/6522 and
+6531/6532/6533 behaviors are integrated and tested end to end.
+
 ### Full-text review: RFC 6531 SMTPUTF8
 
 [RFC 6531](https://www.rfc-editor.org/rfc/rfc6531) is Standards Track and
@@ -1577,6 +1683,189 @@ open relay; and Agent mode, verification, and cluster-fencing behavior.
 The applicable verified errata, normative dependencies and registries, exact
 listener extension sets, SMTPUTF8 decision, message/recipient/time limits,
 and conformance evidence remain open. No RFC-compliance claim is made.
+
+## Full-text internationalized header review
+
+The full text of [RFC 6532](https://www.rfc-editor.org/rfc/rfc6532), including
+its syntax changes, message/global registration, security and IANA sections,
+references, and current errata, was reviewed with the RFC Editor record on
+2026-12-15. RFC 6532 obsoletes RFC 5335 and updates RFC 2045. Verified editorial
+Erratum 3153 corrects a reference to RFC 6530 Section 13. Reported technical
+Erratum 6036 proposes extending the RFC 2045 `token` grammar to UTF-8; this
+remains unverified and conflicts with the present ASCII parameter grammar, so
+retain ASCII parameter names/values per the current published profile until
+standards action resolves the issue. The specification requires SMTPUTF8 for
+SMTP transmission and relies on RFCs 6530 and 6531 for the broader EAI model.
+
+Implementation consequences:
+
+- Permit valid UTF-8 in RFC 5322 field values only when the SMTPUTF8 format is
+  negotiated and supported end to end. Field names remain ASCII. NFC SHOULD be
+  used; NFKC SHOULD NOT be used because it can lose distinctions needed to
+  spell names. Do not normalize local-parts in ways not authorized by the
+  selected EAI profile.
+- Enforce the RFC 5322 hard limit as 998 octets per line excluding CRLF. The
+  78-character recommendation is for display width and remains character-based.
+  Bound total header octets, field count, and UTF-8 parsing work independently.
+- Use direct UTF-8 instead of RFC 2047 encoded words when generating headers in
+  an SMTPUTF8 message. Existing encoded words may be decoded when converting
+  messages, but validate the resulting structured field and do not generate an
+  invalid address or other syntactically broken header.
+- Treat `message/global` as an encapsulated internationalized message. Preserve
+  recursive structure and permit transfer encoding as specified by the type.
+  Use a suitable encoding when the destination is 7-bit-only; unknown systems
+  may handle this media type as an opaque attachment. Never claim lossless
+  down-conversion when recipients cannot process internationalized headers.
+- Apply Unicode security measures to addresses, display names, logs, search,
+  moderation, DKIM/S/MIME verification, admin tools, and audit records. Prevent
+  buffer truncation and compare complete address lengths. Make confusable or
+  ambiguous identifiers discernible to administrators without altering stored
+  message bytes.
+
+Tests must cover valid and invalid UTF-8 at each grammar position, ASCII-only
+field names and MIME parameters, NFC/NFKC policy, 998-octet and 78-character
+limits, encoded-word conversion safety, message/global recursive handling,
+7-bit transfer encoding, long addresses, signature verification, and safe log
+display. SMTPUTF8 conformance requires the RFC 6531 negotiation and downgrade
+tests above plus full review of RFC 6530 and 6533.
+
+## Full-text EAI access-protocol review
+
+### Unicode text format and terminology dependencies
+
+The complete texts of [RFC 5198](https://www.rfc-editor.org/rfc/rfc5198)
+(Net-Unicode) and [RFC 6365](https://www.rfc-editor.org/rfc/rfc6365)
+(internationalization terminology) were reviewed with the current RFC Editor
+records and errata on 2026-12-15. RFC 5198 is Standards Track, obsoletes RFC
+698, updates RFC 854, and has verified editorial Erratum 1401, reported
+technical Erratum 7337, held editorial Erratum 1400, and rejected editorial
+Erratum 1402. Erratum 7337 questions whether U+0080–U+009F are incorrectly
+included in a statement describing ASCII controls; it remains reported and
+is not adopted. RFC 6365 is BCP 166, obsoletes RFC 3536, and has verified
+editorial Erratum 3058 and rejected editorial Erratum 4005. RFC 6365 is a
+terminology reference and does not establish a wire format or product
+internationalization profile.
+
+RFC 5198 defines UTF-8 text streams with CRLF line endings when the protocol
+has lines, recommends NFC before transmission, prohibits C1 controls and a
+leading BOM, and prohibits transmitting code points unassigned in the
+implementation's Unicode version. Receivers should tolerate unnormalized
+input without excessive reaction. It explicitly is not intended for
+protocols that already allow UTF-8 and precisely define its use. Therefore,
+SMTPUTF8, IMAP UTF-8, POP3 UTF8, MIME, message headers, Sieve strings, and
+credentials must follow their own specifications; do not apply RFC 5198
+normalization, control, BOM, or line rules indiscriminately to message bytes,
+mailbox identifiers, passwords, or MIME bodies. In particular, do not
+normalize stored or signed message content, SMTP local-parts, or credentials
+unless the applicable profile explicitly requires it. RFC 6365 terminology
+helps distinguish character repertoires, code points, encodings, text, and
+protocol elements; protocol keywords and syntax remain ASCII where their
+specifications require it.
+
+The complete text of [RFC 3629](https://www.rfc-editor.org/rfc/rfc3629)
+(STD 63, UTF-8) was reviewed with the current RFC Editor record and errata on
+2026-12-15. It obsoletes RFC 2279 and has no matching errata. Its normative
+references are Unicode and ISO/IEC 10646; RFC 2119 is already recorded as
+reviewed in the grammar register. UTF-8 encodes Unicode scalar values through
+U+10FFFF in one to four octets and excludes UTF-16 surrogate code points.
+Decoders must reject overlong forms, surrogate encodings, continuation or
+leading octets outside the valid ranges, and values above U+10FFFF; do not
+accept CESU-8 or obsolete five- and six-octet forms. Apply syntax validation
+before security-sensitive parsing and use the same validity policy across
+mail, credentials, access protocols, filters, logs, and web rendering to
+prevent parser differentials. RFC 3629 cautions against stripping a leading
+BOM without a layer-specific reason because that changes character counts or
+signatures; RFC 5198 independently forbids a BOM at the beginning of its
+Net-Unicode text strings. The correct behavior is determined by each mail
+protocol and content format, not by a global byte-stripping rule. Unicode
+version policy and protocol-specific treatment remain open. Do not claim a
+generic Net-Unicode or UTF-8 mail-protocol conformance level for the platform.
+
+The full texts of [RFC 6856](https://www.rfc-editor.org/rfc/rfc6856) (POP3
+UTF-8), [RFC 9755](https://www.rfc-editor.org/rfc/rfc9755) (IMAP UTF-8),
+[RFC 6857](https://www.rfc-editor.org/rfc/rfc6857) (high-fidelity post-delivery
+downgrading), [RFC 6858](https://www.rfc-editor.org/rfc/rfc6858) (simplified
+POP/IMAP surrogates), [RFC 8264](https://www.rfc-editor.org/rfc/rfc8264)
+(PRECIS framework), and [RFC 8265](https://www.rfc-editor.org/rfc/rfc8265)
+(PRECIS usernames and passwords) were reviewed with current RFC Editor records
+and errata on 2026-12-15. RFC 8264 obsoletes RFC 7564 and has reported
+technical Erratum 5478, which questions the undefined `Control(cp)` term in its
+category definition; the report is unresolved. RFC 6856 obsoletes RFC 5721 and
+has no matching errata. RFC 9755 obsoletes RFC 6855; verified technical
+Erratum 8697 corrects Section 6's `message/rfc` to `message/rfc822`. RFC 6855
+itself has verified
+technical Erratum 4029, which extends charset conflict handling beyond SEARCH,
+including MULTISEARCH, SORT, and THREAD; RFC 9755 incorporates that guidance.
+RFC 6857 has verified technical Erratum 3955 (Q-encoding must escape `@` and
+`.` in encoded-words), reported technical Erratum 6573 (adjacent encoded-words
+can remove the intended space between display name and address), and held
+technical Errata 5419 (Return-Path grammar) and 6930 (mailbox downgrading
+grammar and conflict with RFC 2047). RFC 6858 updates RFC 3501 and has no
+matching errata. RFC 8265 obsoletes RFC 7613 and defines UsernameCaseMapped,
+UsernameCasePreserved, and OpaqueString PRECIS profiles. Its errata page lists
+reported technical Erratum 5479, which questions whether context-specific
+IdentifierClass validation applies to each username userpart or to the
+assembled username; the report remains unresolved and is not adopted.
+
+Implementation consequences:
+
+- PRECIS requires an application to identify the protocol slots and entities
+  responsible for preparation, enforcement, and comparison. Apply the selected
+  profile's operations in order (width mapping, additional mapping, case
+  mapping, normalization, directionality, then class validity/context checks),
+  stabilize the result, and reject invalid or context-unverified code points.
+  Do not add custom profiles without need; maintain one consistent policy across
+  enrollment, login, storage, mail protocols, aliases, and authorization. Use
+  NFC where the profile calls for it, preserve password case and entropy, and
+  do not map confusables into equivalent identities. Erratum 5478 leaves the
+  definition of `Control(cp)` unresolved; do not treat its proposed correction
+  as adopted. IANA's current PRECIS Derived Property Value registry redirects
+  to its Unicode 6.3.0 table; the profile registry lists UsernameCaseMapped,
+  UsernameCasePreserved, OpaqueString, and Nickname. Pin and document the table
+  and Unicode behavior used by the implementation instead of inheriting host
+  library defaults; the supported version policy remains open.
+- POP3 must advertise and implement only the `UTF8` and `LANG` capability
+  behavior it actually supports. `UTF8` enables UTF-8 message transfer;
+  messages requiring UTF-8 must not be sent unmodified before the mode is
+  enabled. Reject retrieval or use an explicitly selected standardized
+  surrogate algorithm; a surrogate is not the original message. The `USER`
+  capability argument controls whether UTF-8 is accepted in USER/PASS/APOP.
+  Do not issue or accept STLS after successful UTF8 negotiation.
+- IMAP4rev1 UTF-8 support uses `UTF8=ACCEPT` or `UTF8=ONLY`, with the client
+  enabling `UTF8=ACCEPT` before the server sends UTF-8 quoted strings. Reject
+  malformed UTF-8, apply the defined mailbox-name restrictions, avoid
+  conflicting SEARCH/SORT/THREAD charsets, and enforce APPEND's UTF-8 header
+  rules. RFC 9755 removes RFC 6855's APPEND `UTF8` data item; do not implement
+  that obsolete item. IMAP4rev2 follows RFC 9051's integrated behavior and
+  does not need RFC 9755's extension.
+- RFC 6857 and RFC 6858 create different surrogate message forms. RFC 6857
+  preserves more original header information through encoded-words and
+  `Downgraded-*` fields, but its mailbox downgrade algorithm has held errata
+  about its grammar and RFC 2047 compatibility; apply verified Erratum 3955
+  and do not adopt reported or held corrections without interoperability
+  analysis. RFC 6858 is intentionally lossy: it substitutes invalid `.invalid`
+  addresses, removes unsupported MIME parameters and fields, and can alter
+  message size. Its IMAP response behavior is specified as an update to RFC
+  3501, so check applicability against RFC 9051 before using it with IMAP4rev2.
+  Both approaches can invalidate signatures, confuse caches, or cause
+  permanent loss if a client deletes its only downloaded copy. Preserve
+  original bytes and identity; never present a surrogate as an equivalent
+  signed original. Any downgrade behavior needs an explicit policy and
+  independent conformance tests.
+- RFC 6856 allows SASLprep or a Standards Track successor for UTF-8 POP3
+  credentials. RFC 8265 warns that application protocols must explicitly
+  define adoption and enforcement points; do not change an existing credential
+  profile non-coordinately. Its reported Erratum 5479 leaves open the scope of
+  contextual username validation, so define the application profile without
+  treating the proposed clarification as adopted. Select username/password
+  profiles, identity normalization, and migration behavior before enabling
+  internationalized credentials. Prevent credential probing and Unicode
+  parsing/comparison inconsistencies.
+
+The normative dependency closure, current IMAP extension compatibility, exact
+credential profile, downgrade policy, selected POP3/IMAP capability sets, and
+protocol conformance tests remain open. No EAI access-protocol compliance
+claim is made.
 
 ## Full-text Internet Message Format review
 

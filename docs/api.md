@@ -265,8 +265,8 @@ Server Admin organization moderation is separate from organization membership ma
 | GET, PUT, DELETE | `/api/{api_version}/orgs/{slug}/mail/domains/{id}` | Organization member or operator Bearer token | Read, update, or delete one mail domain in the organization; conflicting dependencies prevent deletion |
 | GET, POST | `/api/{api_version}/users/aliases` | User Bearer token | List caller-owned privacy aliases or create one with `label` and a verified `relay_domain_id`; creation returns the generated address |
 | GET, PATCH, DELETE | `/api/{api_version}/users/aliases/{id}` | User Bearer token | Read, relabel, enable/disable, or delete a caller-owned privacy alias |
-| POST | `/api/{api_version}/mail/send` | User or organization Bearer token with `mail:send` scope | Submit one message with `from`, `to`, `subject`, and `text` or `html`; optional `Idempotency-Key` prevents duplicate submission |
-| GET | `/api/{api_version}/mail/messages/{id}` | Message-owning user or organization token | Read message state and envelope metadata; message content is not retained |
+| POST | `/api/{api_version}/mail/send` | User or organization Bearer token with `mail:send` scope | Submit one message with `from`, `to`, `subject`, and `text` or `html`; optional `Idempotency-Key` prevents duplicate submission; success follows encrypted native-queue and acceptance-event commit |
+| GET | `/api/{api_version}/mail/messages/{id}` | Message-owning user or organization token | Read message state and envelope metadata; the response never includes message content |
 | GET | `/api/{api_version}/mail/messages/{id}/events` | Message-owning user or organization token | Read the message's accepted, delivered, deferred, bounced, rejected, or complaint events |
 | POST | `/api/{api_version}/mail/messages/{id}/complaints` | Message-owning user or organization token with `mail:send` scope | Report a complaint for the message's recipient; the complaint is idempotent and suppresses future sends to that recipient within the Organization |
 | GET, POST | `/api/{api_version}/orgs/{slug}/mail/webhooks` | Organization Bearer token | List or create HTTPS event destinations with `url` and `event_types`; creation returns the signing secret once |
@@ -279,10 +279,13 @@ recipient, a subject, and either a text or HTML body. The combined message body
 is limited to 1 MiB. The token must have the `mail:send` capability, and its
 Organization must have the sender domain enabled. An optional
 `Idempotency-Key` makes an identical retry return the original message; using
-the same key for different content returns a conflict. Postelyra hands the
-message to Postfix and does not retain its body. A successful submission
-records `accepted` and returns an opaque message ID; a local submission error
-records `rejected`.
+the same key for different content returns a conflict. Postelyra encrypts and
+stores the complete message in `mail_native_queue`; queue insertion, the
+message's `queued` state, and its `accepted` event commit in one transaction.
+Success returns an opaque message ID only after that commit. A queue or
+encryption failure records `rejected`. The native delivery worker, retry,
+terminal delivery events, and DSN handling are not yet implemented, so accepted
+messages are durable but are not yet delivered to recipient mail servers.
 
 Message status, event history, and complaint reports are restricted to the
 submitting token's scope. A complaint request uses an empty JSON object; the
@@ -329,6 +332,7 @@ metadata, never message bodies.
 | GET | `/api/{api_version}/mail/stats?period={period}` | Server Admin Bearer token | Return `sent_count`, `received_count`, `bounced_count`, `deferred_count`, `spam_count`, `virus_count`, and `total_size_bytes` from hourly statistics, plus live `queue_size`; accepts `24h`, `7d`, or `30d`, default `24h` |
 | GET | `/api/{api_version}/mail/stats/spam?period={period}` | Server Admin Bearer token | Return `spam_count` and `virus_count` from hourly statistics for `24h`, `7d`, or `30d`; default period is `24h` |
 | GET, PUT | `/api/{api_version}/server/{admin_path}/mail/aliases` | Server Admin Bearer token | Read or replace application-owned system aliases; `postmaster` must remain enabled, and alias expansion does not create operating-system accounts |
+| POST | `/api/{api_version}/server/{admin_path}/mail/migrations/procmail/preview` | Server Admin Bearer token | Accept `{"source":"..."}` with at most 1 MiB of Procmail source; return `can_apply` and line-numbered unsupported findings. The operation never executes, saves, or activates source |
 | GET | `/api/{api_version}/server/{admin_path}/mail/reports` | Server Admin Bearer token | List stored daily aggregate totals without message bodies |
 | GET | `/api/{api_version}/server/{admin_path}/mail/reports/{date}` | Server Admin Bearer token | Read stored daily aggregate totals for a `YYYY-MM-DD` report date in the configured scheduler timezone |
 | GET, PUT | `/api/{api_version}/server/{admin_path}/mail/reports/settings` | Server Admin Bearer token | Read or save the daily report schedule and recipients; reports aggregate the prior local day and pending deliveries retry on later scheduler runs |

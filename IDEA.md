@@ -165,6 +165,17 @@ and mail logs without exposing configuration values or log contents.
   verified hosted recipients and never acts as an open relay. Outbound relay
   uses authenticated submission or a verified Organization-authorized source
   IP whose mail-domain A/AAAA records match.
+- SMTP port 25 is the server-to-server MX listener. It accepts unauthenticated
+  delivery only to verified hosted recipients; SMTP AUTH is unavailable on
+  cleartext connections. Outbound MX delivery uses port 25, follows MX
+  preference and address fallback, and applies authenticated DANE or MTA-STS
+  policy without downgrading a failed authenticated policy. Otherwise it uses
+  opportunistic STARTTLS when offered. Port 587 is authenticated submission
+  and requires STARTTLS before AUTH or message submission. Port 465 is
+  authenticated submission over implicit TLS. SMTP authentication is never
+  accepted on an unencrypted connection. Tor and I2P SMTP connections require
+  account authentication for every message, including delivery to hosted
+  domains.
 - Agent `satellite` mode (the default) accepts SMTP only from RFC1918 IPv4 and
   IPv6 ULA source ranges by default. Operators may explicitly add trusted IPs
   or CIDR ranges. Agent `backup` mode accepts public SMTP only for assigned
@@ -545,11 +556,15 @@ operators and must not silently report a message as delivered.
 | `/server/{admin_path}/domains/{domain}/suspend` | POST | Server Admin: Suspend a custom domain. |
 | `/server/{admin_path}/domains/{domain}/unsuspend` | POST | Server Admin: Restore a suspended custom domain. |
 | `/server/{admin_path}/domains/{domain}/delete` | POST | Server Admin: Force-delete a custom domain after typed confirmation. |
+| `/server/{admin_path}/proxy/routes` | GET, POST | Server Admin: List name-based reverse-proxy routes or create one for an active verified custom domain and private HTTP(S) upstream. |
+| `/server/{admin_path}/proxy/routes/{id}` | GET, POST | Server Admin: Review or update a reverse-proxy route; changes are validated, audited, and distributed through the cluster control plane. |
+| `/server/{admin_path}/proxy/routes/{id}/delete` | POST | Server Admin: Disable and remove a reverse-proxy route after confirmation. |
 | `/server/{admin_path}/mail/relay-domains` | GET, POST | Server Admin: Manage verified Postelyra-operated domains used for privacy aliases. |
 | `/server/{admin_path}/mail/domains` | GET | Server Admin: List and manage mail domains. |
 | `/server/{admin_path}/mail/domains/{id}/dkim` | GET | Server Admin: View and manage a domain's DKIM key and DNS record. |
 | `/server/{admin_path}/mail/domains/aliases` | GET | Server Admin: Manage domain aliases. |
 | `/server/{admin_path}/mail/aliases` | GET, POST | Server Admin: Review and update native system aliases, including `administrator`, `postmaster`, and `root`. |
+| `/server/{admin_path}/mail/migrations/procmail` | GET, POST | Server Admin: Preview a conservative Procmail-to-Sieve conversion; unsupported rules are reported and no input is executed, saved, or activated. |
 | `/server/{admin_path}/mail/transports` | GET | Server Admin: Manage outbound mail transports. |
 | `/server/{admin_path}/mail/queue` | GET | Server Admin: Inspect and manage queued mail. |
 | `/server/{admin_path}/mail/logs` | GET | Server Admin: Review mail delivery logs. |
@@ -674,6 +689,8 @@ standard API error body defined by AI.md PART 14.
 | Method | Path | Auth | Purpose; request and response summary |
 |---|---|---|---|
 | GET, POST | `/api/{api_version}/server/{admin_path}/users` | Server Admin token | List regular-user accounts or create a pending-activation account with username, email, and optional built-in role; create returns the masked address and a one-time activation URL only when email transport is unavailable or delivery fails. |
+| GET, POST | `/api/{api_version}/server/{admin_path}/proxy/routes` | Server Admin account token | List routes or create one with `domain_id` and `upstream_url`; creation requires an active, verified custom domain and an allowed private upstream, and returns route status without secrets. |
+| GET, PATCH, DELETE | `/api/{api_version}/server/{admin_path}/proxy/routes/{id}` | Server Admin account token | Read, update `upstream_url` or enabled state, or disable and remove one route; updates revalidate the domain, upstream, and certificate, are audited, and are distributed through the cluster control plane. |
 | GET, POST | `/api/{api_version}/server/auth/activate/{token}` | Public one-time activation token | Validate without consuming, or set the password and atomically activate the account. |
 | GET, POST | `/api/{api_version}/mail/users` | user, org, or operator token | List mailboxes with filters and pagination, or create a mailbox with organization, domain, address, password, name, quota, and enabled state; returns mailbox data without credentials. |
 | GET, PUT, DELETE | `/api/{api_version}/mail/users/{id}` | user, org, or operator token | Read, update, or delete one mailbox in the caller's permitted tenant scope; update accepts mailbox fields and returns the credential-free mailbox. |
@@ -711,6 +728,7 @@ standard API error body defined by AI.md PART 14.
 | GET | `/api/{api_version}/mail/stats?period={period}` | operator token | Return sent/received/bounced/deferred and byte totals, current native queue size, and spam/virus counts for `24h`, `7d`, or `30d`; the default period is `24h`. |
 | GET | `/api/{api_version}/mail/stats/spam?period={period}` | operator token | Return spam and virus counts for `24h`, `7d`, or `30d`; the default period is `24h`. |
 | GET, PUT | `/api/{api_version}/server/{admin_path}/mail/aliases` | Server Admin account token | Read or update native system aliases; `administrator` remains bound to the configured primary-admin contact unless explicitly changed, and `postmaster` cannot be disabled. |
+| POST | `/api/{api_version}/server/{admin_path}/mail/migrations/procmail/preview` | Server Admin account token | Accept `{"source":"..."}` with at most 1 MiB of Procmail source; preview a conservative Sieve conversion and return `can_apply`, a Sieve script only when every rule is representable, and line-numbered unsupported findings. The operation never executes, saves, or activates source. |
 | GET | `/api/{api_version}/server/{admin_path}/mail/reports` | Server Admin account token | List stored daily report metadata and summaries by date, without message bodies. |
 | GET | `/api/{api_version}/server/{admin_path}/mail/reports/{date}` | Server Admin account token | Read the daily report summary for a date. |
 | GET, PUT | `/api/{api_version}/server/{admin_path}/mail/reports/settings` | Server Admin account token | Read or update the local-time schedule and authorized report recipients. |

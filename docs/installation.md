@@ -34,15 +34,19 @@ inbound mail for assigned verified domains and forwards it to the active
 server/cluster. It has two modes: `satellite` (the default) and `backup`.
 Satellite accepts RFC1918 IPv4 and IPv6 ULA sources by default, with
 operator-configured trusted IP/CIDR exceptions; Backup accepts public SMTP
-only for assigned verified domains. Set the mode in `agent.yml` or the server
-WebUI; after enrollment, signed server/cluster desired state wins. The
+only for assigned verified domains. Set `mail.mode` to `satellite` or `backup`
+in `agent.yml` or the server WebUI; it defaults to `satellite`. After
+enrollment, signed server/cluster desired state wins; the local setting is a
+fallback when older policy omits a mode. The
 server/cluster performs content validation, scanning, header handling,
 signing, and final delivery; the Agent does not. It follows server-cluster
 failover but does not join that cluster. Queue durability, promotion,
 replication, fencing, recovery, and failback must be defined and verified
-before HA guarantees are claimed. A production Agent binary is not yet
-available. The mode policy is planned and not yet implemented by the current
-compatibility Agent. Do not treat the CLI or server binary as an Agent.
+before HA guarantees are claimed. The configuration key and encrypted durable
+local spool primitives are implemented, but the current compatibility Agent
+still configures Postfix and has no native SMTP listener or forwarding worker.
+A standalone release Agent binary is not yet published. Do not treat the CLI or
+server binary as an Agent.
 
 The server does not build or download Agent binaries. The operator, image, or
 package provisions `{project_name}-agent-{os}-{arch}` files, one shared

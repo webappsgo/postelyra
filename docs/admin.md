@@ -97,11 +97,24 @@ panel routes; the product inventory supplies postelyra-specific pages. All page 
 forms and redirect after a successful change. Their Bearer-token API mirrors
 are separate routes and accept JSON.
 
+`/server/{admin_path}/network/blocklists` manages the built-in FireHOL list and
+operator sources. Settings post to the page; source creation posts to
+`/network/blocklists/sources`, source edits post to
+`/network/blocklists/sources/{id}`, and removal posts to
+`/network/blocklists/sources/{id}/remove` with the source ID typed as
+confirmation. Bulk and per-source refreshes post to `/network/blocklists/update`
+and `/network/blocklists/update/{id}`. The IP check is a read-only GET form.
+Each write is CSRF-protected. The matching JSON API uses
+`/api/{api_version}/server/{admin_path}/network/blocklists` and its documented
+`sources`, `update`, `stats`, and `check/{ip}` subroutes.
+
 | Page | Purpose |
 |---|---|
 | `/server/{admin_path}/domains` | Review organizations' custom panel domains and ownership state. |
 | `/server/{admin_path}/domains/audit` | Review domain verification and lifecycle events. |
 | `/server/{admin_path}/domains/{domain}` | Inspect a custom domain, verification state, and certificate status. |
+| `/server/{admin_path}/proxy/routes` | Configure routes from active, verified custom domains to private HTTP(S) upstreams. Enabled routes forward HTTPS requests by exact hostname through a DNS-pinned private transport; suspended domains and expired or unavailable certificates are not served. Cluster nodes read route state from the shared server database. Local SQLite backups include `server.db`; Postelyra backups exclude remote database contents, which rely on provider-managed backup and restore. Multi-node verification, health checks, and remaining proxy conformance work are tracked separately. |
+| `/server/{admin_path}/security/encryption` | Review the current at-rest encryption key version. Rotation is unavailable until safe re-encryption and cluster propagation are implemented. |
 | `/server/{admin_path}/mail/domains` | Manage organization mail domains. |
 | `/server/{admin_path}/mail/domains/{id}/dkim` | Generate and review DKIM keys and DNS records. |
 | `/server/{admin_path}/mail/domains/aliases` | Manage mail-domain aliases. |
@@ -110,6 +123,7 @@ are separate routes and accept JSON.
 | `/server/{admin_path}/mail/logs` | Review delivery and service logs. |
 | `/server/{admin_path}/mail/stats` | Review delivery and rejection statistics. |
 | `/server/{admin_path}/mail/aliases` | Manage application-owned system aliases; edits do not create operating-system accounts. |
+| `/server/{admin_path}/mail/migrations/procmail` | Preview a limited Procmail-to-Sieve conversion. Only literal anchored header matches with one literal redirect are eligible; flags, lock files, commands, file delivery, variables, and other unsupported syntax are reported. No source is executed, saved, or activated. |
 | `/server/{admin_path}/mail/graphs` | Review available seven-day hourly delivery outcome, spam, malware, and byte counts. The native collector does not yet populate these counters or historical queue metrics. |
 | `/server/{admin_path}/mail/reports` | Review stored body-free daily totals and configure the schedule and recipients. Reports summarize the prior local day and are sent by the server scheduler through configured SMTP; defaults are enabled daily at 01:00 server time to the `administrator` alias. The native statistics collector is not yet connected, so reports may contain zero totals. |
 | `/server/{admin_path}/mail/diagnostics` | Run bounded public DNS checks for a mail domain and review the retained redacted result. |
@@ -161,7 +175,7 @@ The Server Admin mail delivery log page is `/server/{admin_path}/mail/logs`. It 
 
 The Server Admin mail statistics page is `/server/{admin_path}/mail/stats`. It defaults to the last 24 hours and supports `24h`, `7d`, or `30d`. It shows sent, received, bounced, deferred, spam, and virus counts, total message bytes from hourly statistics, and the current compatibility queue size. Delivery totals come from stored hourly statistics; queue size is read live from the currently configured mail queue adapter.
 
-System aliases at `/server/{admin_path}/mail/aliases` are stored by Postelyra and do not create operating-system accounts. `administrator`, `postmaster`, and `root` default to the configured initial administrator email; `postmaster` must remain enabled. The graphs page reads the existing hourly aggregate table, and daily reports read existing daily aggregate rows. The reports page persists the requested schedule and recipient settings; scheduled report generation and delivery are not implemented yet. Diagnostics currently perform bounded MX and address lookups only; broader SMTP, TLS, authentication, DKIM, SPF, DMARC, and mail-client checks remain planned. These pages do not establish that the first-party mail server is complete.
+System aliases at `/server/{admin_path}/mail/aliases` are stored by Postelyra and do not create operating-system accounts. `administrator`, `postmaster`, and `root` default to the configured initial administrator email; `postmaster` must remain enabled. The import form accepts email-address destinations and indented continuations, merges matching names, and rejects local accounts, files, includes, and commands without executing them. The graphs page renders the last seven days from the hourly aggregate table. Daily reports are scheduled in the configured timezone, summarize the previous day from daily aggregate rows, persist delivery history, and send through the configured SMTP transport; until native queue and delivery events populate those aggregates, graphs and reports can be empty. Diagnostics currently perform bounded MX and address lookups only; broader SMTP, TLS, authentication, DKIM, SPF, DMARC, and mail-client checks remain planned. These pages do not establish that the first-party mail server is complete.
 
 Backup management is available at `/server/{admin_path}/backup`; it creates and verifies archives, stores the encryption password outside API responses, and tests archives without restoring them. With no archive selected, the web page tests the newest full backup by the UTC date in its filename, plus each available daily and hourly incremental with its full base. A named archive tests only that archive and its base when incremental. One password is used for the selected set; a password mismatch is reported as a failure while verification continues for the other selected archives. The test uses a private temporary directory, verifies the manifest and checksums, extracts the contents, verifies the backed-up OpenPGP keypair against the included `installation_secret`, and removes the temporary data afterward. Restore is at `/server/{admin_path}/backup/restore`; for encrypted archives it requires both the archive password and a separate new scheduled-backup password, stores the latter encrypted at rest, verifies the archive before applying it, requires the typed confirmation `RESTORE`, enters maintenance mode, and restarts the server when the restore completes. `/server/{admin_path}/backup/retention` configures daily backup enablement and cron schedule, hourly incremental backups, and daily, weekly, monthly, yearly, and total-size retention. Those controls update the built-in `backup_daily` and `backup_hourly` scheduler tasks immediately. The scheduler page remains the general task history and control surface. The CLI restore accepts an optional archive path and otherwise selects the newest full backup by UTC filename date. It reads `POSTELYRA_BACKUP_PASSWORD` and `POSTELYRA_BACKUP_PASSWORD_NEW` for non-interactive restores; interactive encrypted restores prompt for both passwords and a typed `RESTORE` confirmation.
 
