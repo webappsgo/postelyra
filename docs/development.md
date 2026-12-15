@@ -1,12 +1,12 @@
 # Development
 
-Read `AI.md`, `IDEA.md`, and `SPEC.md` before changing behavior. `SPEC.md` narrows the supported build matrix to Linux and FreeBSD on amd64 and arm64; activated multi-user, organization, and custom-domain requirements remain in scope.
+Read `AI.md` and `IDEA.md` before changing behavior. `AI.md` is authoritative for implementation requirements and the eight-target server and CLI matrix; activated multi-user, organization, and custom-domain requirements remain in scope.
 
 ## Build environment
 
-Go build and test commands run inside the project Docker workflows, with `CGO_ENABLED=0`. Use `make build` for server binaries on Linux and FreeBSD (amd64 and arm64) and CLI binaries on Linux, macOS, Windows, and FreeBSD (amd64 and arm64). Use `make test` for vet, static analysis, golangci-lint, vulnerability scanning, shell checks, unit coverage, and binary checks. Run the separate browser and OS integration suites explicitly with `./tests/e2e.sh` and `./tests/incus.sh`; these suites are not part of `make test`. Keep generated binaries and test artifacts out of source directories.
+Go build and test commands run inside the project Docker workflows, with `CGO_ENABLED=0`. Use `make build` for server, CLI, and Agent binaries on Linux, macOS, Windows, and FreeBSD (amd64 and arm64). Use `make test` for vet, static analysis, golangci-lint, vulnerability scanning, shell checks, unit coverage, and binary checks. Run the separate browser and OS integration suites explicitly with `./tests/e2e.sh` and `./tests/incus.sh`; these suites are not part of `make test`. Keep generated binaries and test artifacts out of source directories.
 
-GitHub Actions, Gitea Actions, and Forgejo Actions compile all eight CLI targets and the four supported server targets in the regular CI matrix. Release and devel workflows also build the project binaries for publication.
+GitHub Actions, GitLab CI, Gitea Actions, Forgejo Actions, and Jenkins must build and validate all eight server, CLI, and Agent targets. Release and development workflows build the project binaries for publication.
 
 The stable project temp root is `${TMPDIR:-$HOME/.local/tmp}/webappsgo/postelyra`. Go module and build caches are shared at `go/mod` and `go/build`; debug and release outputs are written to `go/bin` and `go/release`. Test logs, runtime files, coverage data, and temporary source copies belong under `runs/{run-id}`. Set `PROJECT_TMP_DIR` to override the root. Test scripts use the same Go caches as Make and do not write generated files into the checkout.
 

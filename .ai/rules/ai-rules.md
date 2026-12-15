@@ -4,9 +4,9 @@
 
 ## CRITICAL - NEVER DO
 
-- Never treat code, docs, TODO.AI.md, or audits as the source of requirements; read AI.md and SPEC.md.
+- Never treat code, docs, TODO.AI.md, or audits as the source of requirements; AI.md is authoritative and SPEC.md must remain consistent with it.
 - Never guess when the applicable spec is unclear; find the referenced section or record a verified AI.md defect in the SERVER template inbox.
-- Never edit AI.md. Implement its rules or apply an explicit SPEC.md override.
+- Never edit AI.md. Implement its rules and keep SPEC.md consistent with it.
 - Never report a task complete while required implementation, verification, or cleanup remains.
 
 ## CRITICAL - ALWAYS DO
@@ -19,7 +19,7 @@
 
 ## Key rules
 
-- AI.md is authoritative and read-only; SPEC.md may override it for this project.
+- AI.md is authoritative and read-only; SPEC.md records project decisions without overriding it.
 - Preserve existing user work and keep all artifacts in their required locations.
 - Verify changes with the actual project gates and report only checks that ran.
 

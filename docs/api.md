@@ -6,7 +6,12 @@ Canonical API paths use `/api/{api_version}`. The default `server.api_version` i
 
 - OpenAPI explorer: `/server/docs/swagger`; generated JSON: `/api/{api_version}/server/swagger` and the direct alias `/api/swagger`.
 - GraphQL workbench: `/server/docs/graphql`; query-only endpoint: `/api/{api_version}/server/graphql` and the direct alias `/api/graphql`.
+- Both explorer pages render server-side, load their pinned JavaScript and CSS from local `/static/vendor/` assets, and use a same-origin Content Security Policy. They do not load explorer code from a third-party CDN. Swagger's “Try it out” sends requests to the server's own API origin; GraphQL is read-only and accepts queries over GET or POST.
 - GraphQL exposes `apiRoot`, `serverAbout`, `serverVersion`, the public `health` query, and generated fields for listed public REST `GET` operations. Owner-, operator-, token-, and service-authenticated reads remain REST-only. Health checks and statistics are lists of named entries so their keys can vary without changing the GraphQL schema. GraphQL accepts queries over GET and POST and does not expose mutations.
+
+## Model Context Protocol
+
+The always-on Streamable HTTP JSON-RPC endpoint is `POST /api/{api_version}/server/mcp`; `/api/mcp` and `/mcp` are direct aliases. Every request requires an existing API Bearer token. Send `MCP-Protocol-Version: 2026-07-28` and a matching `_meta["io.modelcontextprotocol/protocolVersion"]` for `tools/list` and `tools/call`, plus `Mcp-Method` matching the JSON-RPC method. Tool calls also send `Mcp-Name` matching `params.name`. The endpoint has no initialize handshake, sessions, or cookie authentication. The live public tool list and connection details are available at `/server/help/mcp` and `/api/{api_version}/server/help/mcp`.
 
 ## Guest preferences
 
@@ -50,13 +55,14 @@ mutations also require a valid CSRF token.
 | Method | Path | Authentication | Response |
 |---|---|---|---|
 | GET | `/api/{api_version}` | Public | The same standard-envelope API discovery document as `/api/autodiscover`; `/api/{api_version}/` permanently redirects here |
-| GET | `/api/autodiscover` | Public | API version, application name and version, public origins, exposed Tor/I2P addresses, CLI release versions, and the minimum CLI version; Agent release and minimum-version fields are included only when IDEA.md activates PART 33 Agent, and are omitted for this project |
+| GET | `/api/autodiscover` | Public | API version, application name and version, public origins, exposed Tor/I2P addresses, CLI and Agent release versions, and their minimum versions; Agent releases are checksum-verified and keyed by platform. |
 | GET | `/api/{api_version}/server/healthz` | Public | Public-safe status, build/runtime details, enabled features, component checks, aggregate request statistics, and the last discovered public IPv4/IPv6 addresses |
 | GET | `/api/{api_version}/server/metrics[/{service}]` | Matching Prometheus, Grafana, or Loki bearer token | Prometheus exposition at the base path; Grafana dashboard JSON at `/grafana`; sanitized Loki delivery status at `/loki` |
 | GET | `/api/metrics[/{service}]` | Matching per-service bearer token | Unversioned alias for the active API version; same handlers as the versioned metrics paths |
 | GET | `/metrics[/{service}]` | Matching per-service bearer token | Root aliases for monitoring scrapers; mounted when `server.metrics.root.enabled` is true |
 | GET | `/api/{api_version}/server/help` | Public | Help Markdown source, format, and public help page index |
 | GET | `/api/{api_version}/server/about` | Public | Application description and features |
+| GET | `/api/{api_version}/server/dpo` | Public | Return the configured DPO name and email plus an absolute privacy-page URL when the request origin resolves. The DPO email falls back to the configured general contact email; email may be empty when neither is configured. |
 | GET | `/api/{api_version}/server/auth/check` | Bearer token | Token kind (`operator`, `owner`, or `user`); does not return or persist the token |
 | POST | `/api/{api_version}/server/auth/login` | Public | Return a 24-hour `adm_` or `usr_` Bearer token, or a 5-minute MFA partial token; does not set a cookie |
 | GET | `/api/{api_version}/server/auth/saml` | Public, when SAML is enabled | List enabled SAML providers |
@@ -132,7 +138,7 @@ mutations also require a valid CSRF token.
 | POST | `/api/{api_version}/server/{admin_path}/{admin_username}/profile/security/recovery-keys/ack` | Admin Bearer token, matching username; body `{ "acknowledgement_id": "…", "acknowledged": true }` | Consume the one-time acknowledgment and activate only its bound credential |
 | GET | `/api/{api_version}/server/{admin_path}/settings` | Admin Bearer token | Read general server settings and pending-restart status |
 | GET | `/api/{api_version}/server/{admin_path}/updates` | Admin Bearer token | Read update policy, running version, staged version, and pending-update state |
-| PATCH | `/api/{api_version}/server/{admin_path}/updates` | Admin Bearer token | Update the channel, automatic installation, defer days, and minimum CLI/agent versions; Agent minimum-version settings are omitted from autodiscover unless IDEA.md activates PART 33 Agent |
+| PATCH | `/api/{api_version}/server/{admin_path}/updates` | Admin Bearer token | Update the channel, automatic installation, defer days, and minimum CLI/agent versions; the current autodiscover response publishes CLI fields only, and agent discovery is not implemented yet |
 | POST | `/api/{api_version}/server/{admin_path}/updates/check` | Admin Bearer token | Check the configured release channel, persist the successful result, and return `current`, `latest`, `channel`, and `update_available` |
 | POST | `/api/{api_version}/server/{admin_path}/updates/apply` | Admin Bearer token | Stage the verified update after receiving `{"confirm":"UPDATE"}`; returns `409 NOT_ELEVATED` with a manual command when startup privileges are insufficient |
 | POST | `/api/{api_version}/server/{admin_path}/updates/dismiss` | Admin Bearer token | Dismiss the currently available version for this admin using `{"version":"x.y.z"}` |
@@ -154,6 +160,14 @@ mutations also require a valid CSRF token.
 | GET | `/api/{api_version}/server/{admin_path}/security/allowlist` | Admin Bearer token | List configured and administrator-added IP/CIDR entries with pagination (`page`, `limit`) |
 | POST | `/api/{api_version}/server/{admin_path}/security/allowlist` | Admin Bearer token | Add an IP or CIDR with optional `description`; entries record the authenticated administrator |
 | DELETE | `/api/{api_version}/server/{admin_path}/security/allowlist/{id}` | Admin Bearer token | Remove a configured or administrator-added entry by its returned ID |
+
+The rate-limit API reads and writes a `limit` object containing `read`,
+`write`, `health`, `strict`, `auth_failures`, and `file_upload` request/window
+pairs plus `global_burst`. `auth_failures` also has `prefix_requests` and
+`global_requests`. Its PATCH body may contain a partial `limit` object; values
+are validated before saving and the server does not allow rate limiting to be
+disabled. The browser form uses corresponding dotted names such as
+`limit.read.requests` and `limit.auth_failures.prefix_requests`.
 | GET | `/api/{api_version}/server/{admin_path}/security/allowlist/check/{ip}` | Admin Bearer token | Check whether an IP matches an allowlist entry and return the matching entry when present |
 | GET | `/api/{api_version}/server/{admin_path}/security/blocked-ips?page=1&limit=50` | Admin Bearer token | List active temporary, extended, and permanent IP/CIDR blocks with pagination |
 | POST | `/api/{api_version}/server/{admin_path}/security/blocked-ips` | Admin Bearer token with write scope | Manually block an IP or CIDR using `cidr`, `type` (`temporary`, `extended`, or `permanent`), and optional `reason`; temporary defaults to the configured first duration, extended lasts 24 hours, and permanent blocks have no expiry |
@@ -257,6 +271,38 @@ Server Admin organization moderation is separate from organization membership ma
 | POST | `/api/{api_version}/mail/messages/{id}/complaints` | Message-owning user or organization token with `mail:send` scope | Report a complaint for the message's recipient; the complaint is idempotent and suppresses future sends to that recipient within the Organization |
 | GET, POST | `/api/{api_version}/orgs/{slug}/mail/webhooks` | Organization Bearer token | List or create HTTPS event destinations with `url` and `event_types`; creation returns the signing secret once |
 | GET, PATCH, DELETE | `/api/{api_version}/orgs/{slug}/mail/webhooks/{id}` | Organization Bearer token | Read, update, delete, or rotate an organization-owned webhook signing secret; rotation returns the new secret once |
+
+### Transactional mail contract
+
+`POST /api/{api_version}/mail/send` accepts one message with a sender, one
+recipient, a subject, and either a text or HTML body. The combined message body
+is limited to 1 MiB. The token must have the `mail:send` capability, and its
+Organization must have the sender domain enabled. An optional
+`Idempotency-Key` makes an identical retry return the original message; using
+the same key for different content returns a conflict. Postelyra hands the
+message to Postfix and does not retain its body. A successful submission
+records `accepted` and returns an opaque message ID; a local submission error
+records `rejected`.
+
+Message status, event history, and complaint reports are restricted to the
+submitting token's scope. A complaint request uses an empty JSON object; the
+message record supplies the recipient, so callers cannot report another
+recipient. Repeated complaint reports create one complaint event and one
+webhook delivery per subscribed destination. Permanent bounces and complaints
+suppress subsequent sends to that recipient within the Organization.
+
+Delivery webhooks POST JSON containing `event_id`, `message_id`, `type`,
+`recipient`, optional `response`, and `occurred_at` in RFC 3339 UTC. The
+`X-Postelyra-Event` header carries the event type,
+`X-Postelyra-Delivery` carries the stable event ID, and
+`X-Postelyra-Signature` carries `sha256=` plus the lowercase hexadecimal
+HMAC-SHA-256 of `event_id + "." + exact_request_body`, keyed by the one-time
+displayed signing secret. Subscribers should verify the signature in constant
+time and deduplicate using the delivery ID. Any 2xx response completes the
+delivery. Network errors, destination rejection, redirects, and non-2xx
+responses retry with exponential backoff for at most ten attempts within less
+than 24 hours; redirects are never followed. Webhook payloads contain delivery
+metadata, never message bodies.
 | GET, POST | `/api/{api_version}/orgs/{slug}/aliases` | Organization member or operator Bearer token | List or create aliases for the organization in the path |
 | GET, PUT, DELETE | `/api/{api_version}/orgs/{slug}/aliases/{id}` | Organization member or operator Bearer token | Read, update, or delete one alias; writes require an appropriate token scope |
 | GET, POST | `/api/{api_version}/orgs/{slug}/mailboxes` | Organization member or operator Bearer token | List or create mailboxes for the organization in the path |
@@ -282,6 +328,12 @@ Server Admin organization moderation is separate from organization membership ma
 | POST | `/api/{api_version}/mail/queue/{id}/retries` | Server Admin Bearer token | Retry one queue item; the action is recorded in the audit log |
 | GET | `/api/{api_version}/mail/stats?period={period}` | Server Admin Bearer token | Return `sent_count`, `received_count`, `bounced_count`, `deferred_count`, `spam_count`, `virus_count`, and `total_size_bytes` from hourly statistics, plus live `queue_size`; accepts `24h`, `7d`, or `30d`, default `24h` |
 | GET | `/api/{api_version}/mail/stats/spam?period={period}` | Server Admin Bearer token | Return `spam_count` and `virus_count` from hourly statistics for `24h`, `7d`, or `30d`; default period is `24h` |
+| GET, PUT | `/api/{api_version}/server/{admin_path}/mail/aliases` | Server Admin Bearer token | Read or replace application-owned system aliases; `postmaster` must remain enabled, and alias expansion does not create operating-system accounts |
+| GET | `/api/{api_version}/server/{admin_path}/mail/reports` | Server Admin Bearer token | List stored daily aggregate totals without message bodies |
+| GET | `/api/{api_version}/server/{admin_path}/mail/reports/{date}` | Server Admin Bearer token | Read stored daily aggregate totals for a `YYYY-MM-DD` report date in the configured scheduler timezone |
+| GET, PUT | `/api/{api_version}/server/{admin_path}/mail/reports/settings` | Server Admin Bearer token | Read or save the daily report schedule and recipients; reports aggregate the prior local day and pending deliveries retry on later scheduler runs |
+| POST | `/api/{api_version}/server/{admin_path}/mail/diagnostics` | Server Admin Bearer token | Run bounded MX and address DNS lookups for a syntactically valid mail domain and return a diagnostic ID |
+| GET | `/api/{api_version}/server/{admin_path}/mail/diagnostics/{id}` | Server Admin Bearer token | Read the redacted DNS result while it remains within its 24-hour retention window |
 | GET | `/api/{api_version}/mail/services` | Server Admin Bearer token | Return detected mail service state, enabled state, version, and uptime |
 | PATCH | `/api/{api_version}/mail/services/{name}` | Server Admin Bearer token | Set `running` or `enabled` to a boolean, or set `reload` to `true`; only supported installed services may be controlled, and control requires operating-system privileges |
 | GET | `/api/{api_version}/mail/logs` | Server Admin Bearer token | Read mail delivery log envelope metadata with optional `q` search, `limit` (default 50, max 100), and `offset`; message contents are never returned |
@@ -434,3 +486,105 @@ All routes below require an operator bearer token. Markdown page updates are sto
 | POST | `/api/{api_version}/server/{admin_path}/pages/{page}/preview` | Render sanitized Markdown without saving it |
 | GET, POST | `/api/{api_version}/server/{admin_path}/roles` | List or create regular-user roles |
 | GET, PATCH, DELETE | `/api/{api_version}/server/{admin_path}/roles/{id}` | Read, update, or delete a custom role; delete requires a replacement role ID |
+
+## Organization trusted relay IPs
+
+Organization owners and admins manage outbound relay source IPs using a
+verified mail domain whose A or AAAA records resolve to the exact IP. A
+duplicate Organization/IP pair conflicts; deleting the entry revokes that
+trusted source.
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET, POST | `/api/{api_version}/orgs/{slug}/mail/relay-ips` | List trusted relay addresses or register an IP with a verified mail-domain ID. |
+| GET, DELETE | `/api/{api_version}/orgs/{slug}/mail/relay-ips/{id}` | Read or revoke one Organization-owned relay address. |
+
+## Organization mail-domain ownership verification
+
+Organization owners and admins can issue a short-lived DNS ownership
+challenge for an enabled Organization mail domain. The API returns the
+plaintext token only in the challenge issuance response; the database stores
+its SHA-256 hash. A successful check consumes the challenge and clears its
+hash and expiry. Rotating the challenge replaces the previous one.
+
+| Method | Path | Purpose |
+|---|---|---|
+| POST | `/api/{api_version}/orgs/{slug}/mail/domains/{id}/verification` | Issue or rotate a 24-hour TXT challenge; returns `domain`, `verification_status`, `expires_at`, and `dns_instructions` (`type: TXT`, `name: _verify.{domain}`, and one-time `value`). |
+| POST | `/api/{api_version}/orgs/{slug}/mail/domains/{id}/verify` | Resolve the TXT record and verify ownership; returns verification status and `verified_at`. |
+
+The verify request has no body. A missing, expired, or mismatched TXT record
+returns `422 TXT_RECORD_MISSING`; DNS lookup failures return `503`. Only a
+verified, enabled mail domain can authorize a trusted relay IP, and its A/AAAA
+records must resolve to the exact IP being registered. Organization Agent
+domain assignments are likewise restricted to verified domains.
+
+## Managed mail-ingress Agent API contract
+
+IDEA.md declares Admin, user, and Organization scoped Agent APIs for pending
+enrollment, agent registration, heartbeat, bounded health reports, token
+rotation/revocation, and signed policy polling. The route families are
+`/api/{api_version}/server/{admin_path}/agents`,
+`/api/{api_version}/users/agents`, and
+`/api/{api_version}/orgs/{slug}/agents`. Agent credentials are Bearer tokens
+scoped to the owning account; enrollment and rotation disclose a token once.
+An Agent must read the token from a mode-restricted token file or standard
+input. The token must never be placed in command-line arguments, URLs, logs,
+or reports.
+
+The planned native Agent accepts inbound SMTP mail for assigned verified
+domains and forwards it to the active server/cluster for validation, scanning,
+application header handling, signing, relay, and final delivery. It prepends
+only the RFC-required `Received` trace field. It has `backup` and
+`satellite` modes, with Satellite as the default. Backup accepts public SMTP
+only for assigned domains; Satellite defaults to RFC1918 IPv4 and IPv6 ULA
+sources, with explicit operator-configured trusted IP/CIDR exceptions. The
+mode and trusted sources are configurable in `agent.yml`; after enrollment,
+server WebUI settings take precedence and are applied through signed, typed
+instructions that cannot carry shell commands or arbitrary code. The Agent
+forwards to the active server using an Organization-verified source IP by
+default, requiring an exact match with the assigned verified mail domain's
+current A/AAAA records; an individually scoped SMTP credential over TLS is
+required when the source IP cannot be verified. This SMTP credential is
+separate from the Agent's control-plane Bearer token. The Agent
+commits message and envelope data to its durable queue before SMTP `250` and
+retains them until server/cluster acceptance or a server-owned permanent-
+failure/DSN handoff. The server/cluster owns downstream delivery and DSNs.
+Forwarding is at-least-once with stable Agent and queue IDs; server acceptance
+is idempotent and acknowledged only after durable queue or DSN-job commit.
+The Agent removes an entry only after that acknowledgement. It forwards
+immediately after acceptance and on new-primary discovery; after transient
+failure, the normal retry interval is no shorter than RFC 5321's 30-minute
+guidance. Configurable bounded exponential backoff and jitter apply, and
+accepted mail does not expire. Spool exhaustion rejects new SMTP mail before
+`250`. Cluster durability, fencing,
+promotion, and failback remain implementation requirements. Deduplication
+prevents another ingress record, processing job, or DSN job; it does not claim
+exactly-once final SMTP delivery beyond the server queue. The currently mounted Postfix health and
+`backup_mx_config` paths apply the mail mode and trusted-source settings through
+the compatibility integration; the first-party native mail server remains an
+unfinished migration item. Reports exclude message bodies, credentials, and
+recipient addresses. The standalone native Agent binary is not yet built or
+published. The scoped `PATCH /{name}` request accepts `name`, `tags`, and
+`mail: { "mode": "backup|satellite", "trusted_sources": ["CIDR", ...] }`;
+the server validates the mode and CIDRs, records the desired revision, and
+delivers it as signed Agent policy.
+`/api/autodiscover` includes `agent_versions` and `agent_min_version` for this
+IDEA-enabled Agent. Each release entry contains `version` and `sha256`, keyed
+by platform such as `linux-amd64`; the version map is empty until valid assets
+are provisioned.
+
+| Method | Path suffix under each scoped `/agents` base | Purpose |
+|---|---|---|
+| GET, POST | (collection) | List scoped Agents or create a pending mail-ingress Agent with `mail.mode` and `mail.trusted_sources`; creation returns a one-time token. |
+| GET, PATCH, DELETE | `/{name}` | Read, update name/tags/mode/trusted sources, or remove an Agent and revoke its token. |
+| POST | `/{name}/token` | Rotate the token and return it once. |
+| GET | `/{name}/metrics` | Read health and current legacy Postfix reports. |
+| POST | `/register`, `/heartbeat`, `/report` | Agent registration, liveness, and bounded health reporting. |
+| GET | `/policy?after_seq={n}` | Poll signed instructions newer than the applied sequence. |
+| GET | `/agent/binaries/{project_name}-agent-{os}-{arch}` | Fetch an authenticated, published Agent binary. |
+
+The scope bases are `/api/{api_version}/server/{admin_path}/agents`,
+`/api/{api_version}/users/agents`, and
+`/api/{api_version}/orgs/{slug}/agents`. The current build serves binary
+requests only for validated assets provisioned by the operator under
+`{data_dir}/agent/`; it does not build or download Agent releases itself.

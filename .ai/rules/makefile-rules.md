@@ -17,7 +17,7 @@
 ## Key rules
 
 - Build debug and production binaries into go/bin and go/release.
-- SPEC.md narrows this project's build matrix to Linux and FreeBSD on amd64/arm64.
+- AI.md and SPEC.md require Linux, Darwin, Windows, and FreeBSD on amd64/arm64 for Server, CLI, and Agent builds.
 - clean removes only those two generated output directories.
 - Browser E2E and Incus suites remain standalone scripts under `tests/`.
 

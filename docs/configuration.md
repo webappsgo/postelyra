@@ -89,15 +89,18 @@ ANSI color on a TTY.
 The CLI also reads `output.color` and `output.emoji` from `cli.yml`. The
 `POSTELYRA_OUTPUT_COLOR` and `POSTELYRA_OUTPUT_EMOJI` process variables
 override those preferences. Its process-local server variable is
-`POSTELYRA_SERVER_PRIMARY`; `DOMAIN` and `PORT` are also accepted. Other CLI
-settings, including timeout, output format, and authentication token, come
-from flags or `cli.yml` and have no environment override.
+`POSTELYRA_SERVER_PRIMARY`; `DOMAIN` and `PORT` are also accepted. The CLI
+also reads `POSTELYRA_SERVER_TIMEOUT`, `POSTELYRA_OUTPUT_FORMAT`,
+`POSTELYRA_TOKEN` (with `TOKEN` as fallback), and `POSTELYRA_DEBUG` from its
+environment. These variables override the corresponding `cli.yml` settings;
+environment-provided tokens are never saved to the configuration file.
 
 | Area file | Configuration sections |
 |---|---|
 | `server.d/branding.yml` | `server.branding`, `server.seo`, `web.ui` |
 | `server.d/notifications.yml` | `server.notifications`, including outbound SMTP settings |
 | `server.d/web.yml` | `web.*` except `web.ui`, plus CORS, CSRF, compression, health and i18n settings |
+| `server.yml` or an ordered `server.d/*.yml` drop-in | `page.help.content` and `page.help.mcp`; the MCP project section is editable independently and applies on config reload |
 | `server.d/url.yml` | `server.public_origin` and `server.url_detection.*` |
 | `server.d/pages.yml` | `server.pages` |
 | `server.d/security.yml` | Security, rate limits, GeoIP, limits, token policy, and data settings |
@@ -153,6 +156,15 @@ Organization creation uses `server.orgs.creation.mode` in `server.d/accounts.yml
 | `server.daemonize` | Detach on manual startup | Disabled |
 | `server.database.driver` | Database backend | `sqlite` |
 
+Public contact values are configured under `server.contact`: `dpo.name` and
+`dpo.email` supply the data protection officer details, while `general.email`
+is the email fallback when `dpo.email` is empty. The DPO page is
+`/server/dpo`; the API equivalent is `GET
+/api/{api_version}/server/dpo`. If neither email is configured, the HTML page
+links to `/server/security` and the API returns an empty `email` value. The API
+includes an absolute `privacy_url` only when the request's resolved origin is
+valid.
+
 ### Browser data clearing
 
 | Key | Purpose | Default behavior |
@@ -184,11 +196,59 @@ libSQL/Turso is a remote-only database for a single server instance; it does not
 | MySQL/MariaDB | Remote server | Yes |
 | SQL Server | Remote server | Yes |
 
-Update policy is configured under `server.update` and can also be changed at `/server/{admin_path}/updates`. `branch` accepts `stable`, `beta`, or `devel` (default `stable`); `auto_install` defaults to `false`; and `defer_days` defaults to `0` with a range of 0–365. Deferral applies only to scheduled stable and beta checks. `cli_min_version` and `agent_min_version` are optional values and must match the active channel's version format. `/api/autodiscover` always publishes `cli_min_version`; it publishes `agent_min_version` and `agent_versions` only when IDEA.md activates the PART 33 Agent feature. This project does not activate that feature, so those Agent discovery fields are omitted. Automatic installation applies only to eligible scheduled updates and requires the server to have started with the necessary privileges.
+Update policy is configured under `server.update` and can also be changed at `/server/{admin_path}/updates`. `branch` accepts `stable`, `beta`, or `devel` (default `stable`); `auto_install` defaults to `false`; and `defer_days` defaults to `0` with a range of 0–365. Deferral applies only to scheduled stable and beta checks. `cli_min_version` and `agent_min_version` are optional values and must match the active channel's version format. `/api/autodiscover` publishes both minimum-version settings and CLI and Agent release maps. Agent entries are keyed by platform and contain a version plus SHA-256 checksum. The server validates binaries provisioned under `{data_dir}/agent/` against `version.txt` and `sha256.txt`; it does not build or download Agent releases. Automatic installation applies only to eligible scheduled server updates and requires the server to have started with the necessary privileges.
+
+## Mail-ingress Agent mode
+
+The headless mail-ingress Agent reads `mail.mode` from its own `agent.yml`:
+`satellite` is the default and `backup` is the alternate. Satellite accepts
+SMTP only from RFC1918 IPv4 and IPv6 ULA sources by default; add explicit
+trusted IP addresses or CIDR ranges with `mail.trusted_sources`. Backup accepts
+public SMTP only for assigned verified domains. Both modes forward mail to the
+active Postelyra server/cluster for validation, scanning, signing, and final
+delivery. The server WebUI exposes the same settings. After enrollment, signed
+server/cluster desired state takes precedence over local configuration.
+
+```yaml
+mail:
+  mode: satellite
+  trusted_sources: []
+```
+
+The Agent itself has no WebUI. Its `agent.yml` also contains the AI.md-defined
+server connection, identity, health, logging, update, output, and debug
+settings. The standalone native Agent is not yet published.
+
+## SMTP relay trust
+
+An Organization owner or admin can authorize an outbound relay source IP at
+`/orgs/{slug}/mail/relay-ips`. The IP must exactly match the A or AAAA address
+resolved for one of that Organization's verified mail domains. The API uses
+`GET/POST /api/{api_version}/orgs/{slug}/mail/relay-ips` and
+`GET/DELETE /api/{api_version}/orgs/{slug}/mail/relay-ips/{id}`. This verified
+trusted-IP path avoids SMTP credentials; SMTP authentication remains an
+alternate relay method. A source IP must not be trusted by merely adding a
+configuration entry without the required verified-domain check.
+Native Agent forwarding uses the same verified Organization source-IP
+authorization by default. If the Agent's observed IP cannot be verified against
+the assigned Organization domain's current A/AAAA records, it uses an
+individual SMTP credential over TLS. This SMTP credential is separate from
+the Agent's control-plane Bearer token and from `mail.trusted_sources`, which
+controls inbound connections in Satellite mode.
+
+Organization owners and admins issue a 24-hour ownership challenge at
+`/orgs/{slug}/mail/domains/{id}/verification` or
+`POST /api/{api_version}/orgs/{slug}/mail/domains/{id}/verification`. Publish
+the returned TXT value at `_verify.{domain}`, then check it at the matching
+`/verify` page or API route. The challenge is stored as a SHA-256 hash and
+shown only when issued; rotating it invalidates the previous value. The
+challenge hash and expiry are cleared after successful verification. Verified
+mail domains are required for trusted relay IP registration and Organization
+mail-ingress Agent assignments.
 
 Monitoring settings live in `server.d/metrics.yml`. Metrics are enabled by default, including the `/metrics` root aliases. Prometheus, Grafana, and Loki each use a separate bearer token generated into `secrets.yml`; send it only in the `Authorization: Bearer …` header. The Server Admin metrics page at `/server/{admin_path}/metrics` displays the Prometheus and Grafana tokens as `xxxxx`; submitting a blank token rotates it. Set `server.metrics.auth.allow_unauthenticated: true` only on a firewalled internal network. System and Go runtime metrics are included by default; request duration and size histograms use the configurable `duration_buckets` and `size_buckets` lists.
 
-Log settings belong in `server.d/logs.yml`. Remote delivery is disabled by default and runs asynchronously through bounded queues; local files remain the canonical record. Loki requires a push URL ending in `/loki/api/v1/push`; choose `auth.type` as `none`, `bearer`, or `basic`. Loki credentials are moved to `secrets.yml`. Debug events are forwarded only when `server.logs.debug.enabled` is explicitly set to `true`. TLS transport files for syslog must be placed under `config_dir/ssl/` (the client key is secured with mode `0600`). Syslog supports UDP, TCP, or TLS; omitted ports default to 514 for UDP/TCP and 6514 for TLS. The protected Loki status endpoint reports only local delivery state and never probes the remote sink.
+Log settings belong in `server.d/logs.yml`. Remote delivery is disabled by default and runs asynchronously through bounded queues; local files remain the canonical record. Audit logging is enabled by default; setting `log.audit.enabled` to `false` disables audit writes. The root `log.audit.file` setting selects a simple filename inside `log.dir` (default `audit.log`); `log.audit.group` is honored only in system mode and grants that existing group read access. With a valid system group, `log.dir` is mode `2750` and the audit file is `0640`; otherwise they are `0755` and `0600`. User mode keeps `log.dir` at `0700` and the audit file at `0600`. The audit file is JSON Lines and hash-chained; its mode-`0600` anchor remains in `log.dir` across rotation. `log.audit.rotate` defaults to `daily` and also accepts `weekly`, `monthly`, `yearly`, a size such as `50MB`, or a time and size such as `daily,50MB`. `log.audit.keep` defaults to `none` and accepts an archive count (`N`), a duration (`Nd`, `Nw`, `Nm`), or `forever`; `log.audit.compress` defaults to `false`. Retained archives use the UTC rotation date in their filename, with a numeric suffix when more than one rotation occurs that day. Loki requires a push URL ending in `/loki/api/v1/push`; choose `auth.type` as `none`, `bearer`, or `basic`. Loki credentials are moved to `secrets.yml`. Debug events are forwarded only when `server.logs.debug.enabled` is explicitly set to `true`. TLS transport files for syslog must be placed under `config_dir/ssl/` (the client key is secured with mode `0600`). Syslog supports UDP, TCP, or TLS; omitted ports default to 514 for UDP/TCP and 6514 for TLS. The protected Loki status endpoint reports only local delivery state and never probes the remote sink.
 
 Account recovery settings live under `server.auth` in `server.d/accounts.yml`. `password_reset_ttl` defaults to `1h`; `email_verify_ttl` defaults to `48h` and controls one-time email-verification links; `partial_session_ttl` defaults to `5m` for the single-use continuation between password verification and MFA completion. Regular-user registration settings live under `server.users`: `enabled` defaults to `false`, `registration.mode` defaults to `open`, `registration.require_email_verification` defaults to `true`, and `registration.allowed_domains` / `blocked_domains` restrict signup email domains. Public signup is available only when users are enabled and mode is `open`; when verification mail cannot be delivered, the account is auto-verified and activated. User API-token settings are `server.users.tokens.enabled` (default `true`), `max_per_user` (default `5`), and `expiration_days` (default `0`, meaning no default expiry). The token page and API are available only while multi-user mode is enabled. Users manage tokens at `/users/tokens`; each token is shown once, stored as a SHA-256 hash, and can be scoped to `global`, `read-write`, or `read`.
 
@@ -210,19 +270,20 @@ The `web.security` settings in `server.d/web.yml` define `report_url` (default `
 
 A single `server.port` starts one listener; port `443` or `server.ssl.enabled: true` makes that listener HTTPS. A quoted pair such as `server.port: "8090,8443"` starts HTTP on the first port and HTTPS on the second. The HTTPS listener requires a configured certificate file or a working ACME configuration. HTTP-01 challenges use the HTTP listener, while TLS-ALPN-01 challenges use the HTTPS listener. Invalid port values fall back to a random port in the 64000–64999 range.
 
-Rate limiting is always on and is configured under `server.rate_limit`. `read`, `write`, and `health` each accept `requests` and `window` (seconds); `strict` and `auth_failures` use the same shape; `global_burst` sets the shared per-minute ceiling. `auth.login`, `auth.password_reset`, and `auth.registration` hold their independent request windows. Invalid or omitted numeric values use the documented defaults. Persistent counters live in the server database, with in-process counters used when the database counter store is unavailable.
+Rate limiting is always enabled and is configured in `server.d/security.yml` beneath the top-level `limit` mapping. The canonical keys use the `limit.*` form, for example `limit.read.requests` and `limit.read.window`; do not put these settings under `server.rate_limit`. `limit.read`, `limit.write`, `limit.health`, `limit.strict`, `limit.auth_failures`, and `limit.file_upload` each have `requests` and `window` values in requests and seconds. `limit.auth_failures` also accepts `prefix_requests` and `global_requests`; `limit.global_burst` sets the shared per-minute ceiling. Authentication-specific settings are `limit.auth.login`, `limit.auth.password_reset`, and `limit.auth.registration`, each with `requests` and `window`. Defaults are 120/60 for read and health, 10/60 for write, 10/900 for strict, 5/900 for authentication failures, 10/3600 for uploads, 240 for global burst, 20 failed comparisons per token prefix, 1000 failed comparisons server-wide, 5/900 for login, 3/3600 for password reset, and 5/3600 for registration. Values outside the accepted range fall back to defaults. Persistent counters live in the server database; the server uses process-local counters with one warning if the counter store is unavailable, and this fallback resets on restart. The Server Admin page `/server/{admin_path}/security/ratelimit` presents these controls as `limit.*` form fields and applies validated changes without a restart. Its Bearer API is `GET/PATCH /api/{api_version}/server/{admin_path}/security/ratelimit` and returns the thresholds under a `limit` object.
 
 | Policy | Default requests | Default window |
 |---|---:|---:|
-| `read` | 120 | 60 seconds |
-| `write` | 10 | 60 seconds |
-| `health` | 120 | 60 seconds |
-| `strict` | 10 | 900 seconds |
-| `auth_failures` | 5 | 900 seconds |
-| `global_burst` | 240 | 60 seconds |
-| `auth.login` | 5 | 900 seconds |
-| `auth.password_reset` | 3 | 3,600 seconds |
-| `auth.registration` | 5 | 3,600 seconds |
+| `limit.read` | 120 | 60 seconds |
+| `limit.write` | 10 | 60 seconds |
+| `limit.health` | 120 | 60 seconds |
+| `limit.strict` | 10 | 900 seconds |
+| `limit.auth_failures` | 5 | 900 seconds |
+| `limit.file_upload` | 10 | 3,600 seconds |
+| `limit.global_burst` | 240 | 60 seconds |
+| `limit.auth.login` | 5 | 900 seconds |
+| `limit.auth.password_reset` | 3 | 3,600 seconds |
+| `limit.auth.registration` | 5 | 3,600 seconds |
 
 TLS settings are under `server.ssl`; global Let's Encrypt settings use `server.ssl.letsencrypt.enabled`, `email`, `challenge`, `staging`, `domains`, `dns_provider`, and a flat `dns_credentials` map. The legacy flat `lets_encrypt`, `email`, and `staging` settings remain readable. Panel-host ACME issuance requires at least one certificate domain (the `domains` list, defaulting to the resolved FQDN plus every `DOMAIN` value), a contact email, and `server.security.encryption_key`; `server.fqdn` is retained for operator reference and does not select public URLs or certificate domains. Autocert cache, DNS account state, and certificate material are encrypted in `server.db`. HTTP-01 requires the configured listener or reverse proxy to accept HTTP on port 80; TLS-ALPN-01 requires HTTPS on port 443; DNS-01 supports wildcard certificates through any lego DNS provider. Plaintext DNS credentials in `server.yml` are atomically rewritten as `enc:v1:` values with mode `0600`; DNS secrets are stored in `secrets.yml` and API responses expose variable names/status only, never credential values. The Server Admin page and APIs are `/server/{admin_path}/ssl`, `/api/{api_version}/server/{admin_path}/ssl`, and the password-confirmed write-only credential resource `/api/{api_version}/server/{admin_path}/ssl/dns-credentials`; listener changes require a restart. The loader keeps the server encryption key and backup encryption password in `secrets.yml`, repairs that file to mode `0600`, and migrates those values out of `server.yml`. The backup password is stored with AES-256-GCM using the generated 32-byte server encryption key. Do not put credentials in source control.
 

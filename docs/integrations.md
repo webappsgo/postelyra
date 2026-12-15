@@ -14,8 +14,18 @@ messages using their generated Message-ID. Events cover acceptance, delivery,
 deferral, bounce, rejection, and reported complaints. File offsets are kept
 while the process is running; after restart or log truncation, the worker scans
 at most the latest 1 MiB of each log. Stable event IDs make repeated lines safe
-to process. Organization webhook endpoints use HTTPS, receive HMAC-SHA-256
-signatures, and retry temporary delivery failures.
+to process. Organization webhook endpoints use HTTPS and receive JSON
+delivery metadata only. The body contains `event_id`, `message_id`, `type`,
+`recipient`, optional `response`, and `occurred_at` in RFC 3339 UTC.
+`X-Postelyra-Event` contains the event type, `X-Postelyra-Delivery` the stable
+event ID, and `X-Postelyra-Signature` the lowercase hexadecimal HMAC-SHA-256
+of `event_id + "." + exact_request_body`, prefixed by `sha256=`. Subscribers
+should verify signatures in constant time and deduplicate by delivery ID. Any
+2xx response completes delivery. Network errors, rejected destinations,
+redirects, and non-2xx responses retry with exponential backoff for at most
+ten attempts, scheduled within less than 24 hours. Redirects are not followed.
+Delivery metadata and encrypted signing secrets are retained; message bodies
+are not.
 
 OIDC and SAML browser sign-in and LDAP browser/API sign-in are available for
 enabled providers, including mapped user and Server Admin access and first-
@@ -24,6 +34,77 @@ public SP metadata, opt-in unsolicited IdP sign-in, and signed SP-initiated
 and IdP-initiated single logout. Native clients can use the OIDC/SAML browser
 bridges; API-mode SAML logout ends the local token immediately and returns an
 IdP logout URL.
+
+## Outbound SMTP relay trust
+
+An Organization owner or admin first proves mail-domain ownership at
+`/orgs/{slug}/mail/domains/{id}/verify`: issue the 24-hour challenge at
+`/orgs/{slug}/mail/domains/{id}/verification`, publish the one-time token as
+TXT at `_verify.{domain}`, then check it. The challenge is stored as a
+SHA-256 hash, disclosed only when issued, and cleared after successful
+verification; rotating it invalidates the previous value. A trusted relay IP
+can be registered only through one of that Organization's verified mail
+domains. The domain's current A or AAAA records must resolve to the exact IP
+being authorized. Manage entries at
+`/orgs/{slug}/mail/relay-ips` or through the relay-IP API documented in the
+[API reference](api.md). This gives a fixed source IP permission to relay
+outbound mail without SMTP credentials. SMTP authentication remains an
+alternate for clients that cannot use a trusted source IP. Neither method
+allows unauthenticated open relay, and Tor/I2P SMTP still requires an
+authenticated Postelyra account. Organization mail-ingress Agent assignments
+also use only that Organization's verified mail domains.
+
+## Headless mail-ingress Agent
+
+The planned native Agent is a small, headless SMTP ingress and store-and-forward service,
+controlled by the Postelyra server or cluster. It has no WebUI and targets
+Linux, Darwin, Windows, and FreeBSD on amd64 and arm64. It accepts mail only
+for assigned verified domains and forwards it to the active Postelyra
+processing plane. It has two modes: `backup` and `satellite`, defaulting to
+`satellite`. Backup accepts public SMTP delivery only for assigned verified
+domains. Satellite accepts only RFC1918 IPv4 and IPv6 ULA sources by default;
+operators may add explicit trusted IP addresses or CIDR ranges. Configure the
+mode in `agent.yml` or through the server WebUI. After enrollment, signed
+server/cluster desired state takes precedence over the local file.
+
+The server/cluster performs recipient and policy validation, spam and virus
+scanning, application header handling, signing, outbound relay, and final
+delivery. The Agent does not perform those operations; it adds only the
+RFC-required `Received` trace field and otherwise preserves message content.
+It commits message and envelope data to its durable queue before returning
+SMTP `250`. During a processing-plane outage it queues accepted mail and
+forwards it after recovery, retaining it until the server/cluster accepts the
+message or a server-owned permanent-failure/DSN handoff. The server/cluster
+owns final delivery and DSN generation. Queue acknowledgement, retry,
+and duplicate handling use at-least-once forwarding with stable Agent and
+queue IDs. The server/cluster acknowledges only after durable acceptance into
+its processing queue or after a permanent-failure disposition and DSN job are
+durably committed. Duplicate submissions return the recorded disposition and
+do not create another ingress record, queue job, or DSN job; this does not
+claim exactly-once final SMTP delivery beyond the server queue.
+Agents remove queue entries only after validating that acknowledgement; they
+attempt forwarding immediately after acceptance and on new-primary discovery.
+After transient failure, the normal retry interval is no shorter than RFC
+5321's 30-minute guidance; configurable bounded exponential backoff and jitter
+apply, and accepted mail does not expire. Spool exhaustion rejects new mail
+before SMTP `250`. Cluster durability,
+fencing, promotion, split-brain prevention, and failback must be verified
+before HA guarantees are claimed.
+
+Enrollment is scoped to the operator or Organization, and Organization Agents
+are restricted to that Organization's verified domains. The server delivers
+signed, declarative settings through closed schemas; instructions cannot
+contain shell commands or arbitrary code. Health reports contain service and
+queue state, last successful forwarding, applied configuration revision, and
+errors, without exposing message bodies or credentials. The Agent follows
+AI.md server-cluster failover but does not join that cluster or share its
+database or application secrets. The existing Postfix-only Backup MX path is
+a migration compatibility implementation, not the native Agent contract.
+Agent forwarding uses an Organization-verified source IP by default; the
+verified mail domain's A/AAAA records must include the exact observed source
+IP. When that cannot be verified, an individually scoped SMTP credential over
+TLS is required. This SMTP authorization is separate from the Agent's
+control-plane token and the Satellite inbound source allowlist.
 
 ## Privacy alias Postfix transport
 
@@ -43,19 +124,28 @@ tenant mailbox domains to this pipe. The receiver accepts enabled privacy
 alias addresses and unexpired alias reply addresses only; unknown recipients
 are rejected. Alias replies require the message `From` header and SMTP
 envelope sender to match the linked mailbox, and the stored route fixes the
-only permitted destination to the original sender. Forwarding preserves
+only permitted destination to the original sender. Forwarding preserves MIME
 attachments, removes known tracking query parameters and remote tracking
 pixels without fetching remote resources, and sets a private reply address.
+Reply-route identifiers are random, expire after 30 days, and are stored only
+as SHA-256 hashes. A reply is accepted only while the alias, mailbox, and
+relay domain remain enabled, and only when both the SMTP envelope sender and
+the message `From` address match the owner's mailbox. Postelyra rewrites the
+outgoing sender to the privacy alias. Disabling or deleting the alias
+invalidates its reply routes. Message bodies are not retained.
 
 ## API documentation and protocols
 
+- `/server` permanently redirects to `/server/about`; `/server/dpo` is the public data-protection contact page. It displays `server.contact.dpo.name` when configured and uses `server.contact.dpo.email`, falling back to `server.contact.general.email`. If neither address is set, the page links to the security contact page instead. It always links to `/server/privacy`.
+- `GET /api/{api_version}/server/dpo` returns `name`, `email`, and `privacy_url`. The DPO name and email are trimmed; email uses the same general-contact fallback and is an empty string when neither contact is configured. `privacy_url` is an absolute URL built from the request's resolved origin, or `null` if no valid origin can be built.
 - Interactive OpenAPI explorer: `/server/docs/swagger`
 - OpenAPI JSON: `/api/{api_version}/server/swagger`; `/api/swagger` is the direct current-version alias.
 - GraphQL explorer: `/server/docs/graphql`
 - Query-only GraphQL endpoint: `/api/{api_version}/server/graphql` (GET and POST); `/api/graphql` is its direct alias.
+- The explorer pages use the bundled Swagger UI 5.17.14 and GraphiQL 0.17.5 assets from `/static/vendor/` (including pinned React 16.14.0 dependencies). They load same-origin CSS and scripts under the server's Content Security Policy, with no CDN dependency. The Swagger page includes a plain HTML operation list when scripts are unavailable; the GraphQL endpoint remains read-only.
 - Public discovery and PWA files: `/robots.txt`, `/sitemap.xml`, `/feed.xml` (Atom 1.0), `/rss.xml` (RSS 2.0), `/manifest.json`, and `/sw.js`. The feeds are valid and empty because this project has no public content resource.
 - Supported well-known resources are `/.well-known/security.txt`, `/.well-known/llms.txt`, and `/.well-known/pgp-key.asc` when a project key is active. An operator file under `{data_dir}/web/.well-known/` can override the supported text entries. Unknown `/.well-known/*` paths return 404 and never list directory contents.
-- `/api/autodiscover` provides public API and CLI update discovery. Agent discovery fields are omitted because IDEA.md does not activate the Agent feature.
+- `/api/autodiscover` provides public API, CLI, and Agent update discovery. Agent fields are `agent_versions` (checksum-verified platform entries) and `agent_min_version`; versions are populated from operator-provisioned assets under `{data_dir}/agent/`.
 
 GraphQL exposes `serverAbout` and `serverVersion`, plus generated typed query fields for eligible, versioned REST `GET` routes. Object and list results follow the OpenAPI response schemas; dynamic-key maps become ordered `{ key, value }` lists. Fields use the same route handlers, including their Bearer and tenant-ownership checks. The schema contains no JSON scalar and has no mutation root; write operations stay on REST.
 

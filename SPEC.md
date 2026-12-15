@@ -1,23 +1,31 @@
-# SPEC.md — Project-Specific Rule Overrides
+# SPEC.md — Project-Specific Requirements
 
-> **Rule hierarchy:** SPEC.md > AI.md > global CLAUDE.md. Rules here win over AI.md.
+`AI.md` is the source of truth for implementation requirements. This file records
+project-specific decisions and the optional PARTS activated below; it does not
+override AI.md requirements.
 
 ## Platform Targets
 
-**Override:** AI.md §PART 1 defines eight OS/architecture targets for project
-binaries. Postelyra's server manages host mail services and runs only on Linux
-and FreeBSD. The companion CLI runs on all eight AI.md targets.
+AI.md PART 1 requires eight OS/architecture targets for project binaries.
+Postelyra's native server, CLI, and headless Agent build for all eight targets.
+Legacy host-level integration with external mail services applies only on
+Linux and FreeBSD and does not limit the native server's platform support.
 
 | Binary | Supported OS | Supported architecture | Targets |
 |---|---|---|---:|
-| Server | Linux, FreeBSD | amd64, arm64 | 4 |
+| Server | Linux, Darwin, Windows, FreeBSD | amd64, arm64 | 8 |
 | CLI | Linux, Darwin, Windows, FreeBSD | amd64, arm64 | 8 |
+| Agent | Linux, Darwin, Windows, FreeBSD | amd64, arm64 | 8 |
 
-Server targets:
+Server and Agent targets:
 
 ```
 linux/amd64
 linux/arm64
+darwin/amd64
+darwin/arm64
+windows/amd64
+windows/arm64
 freebsd/amd64
 freebsd/arm64
 ```
@@ -35,11 +43,11 @@ freebsd/amd64
 freebsd/arm64
 ```
 
-`make build` and `make release` build the server for the four server targets
-and the CLI for all eight targets. Windows CLI binaries use the `.exe` suffix.
-Server binary names are `postelyra-{os}-{arch}`; CLI binary names are
-`postelyra-cli-{os}-{arch}`. CI publishes release artifacts; local release
-builds do not publish.
+`make build` and `make release` build the server, CLI, and Agent for all eight
+targets. Windows binaries use the `.exe` suffix. Server binary names are
+`postelyra-{os}-{arch}`; CLI binary names are `postelyra-cli-{os}-{arch}`;
+Agent binary names are `postelyra-agent-{os}-{arch}`. CI publishes release
+artifacts; local release builds do not publish.
 
 ## Optional parts
 

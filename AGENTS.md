@@ -1,12 +1,12 @@
 # postelyra — Claude Code Loader
 
-Rule hierarchy: **SPEC.md > AI.md > global CLAUDE.md**. AI.md is read-only.
+Rule hierarchy: **AI.md is the source of truth; SPEC.md must remain consistent with it; IDEA.md defines product intent.** AI.md is read-only.
 
 | File | Role |
 |------|------|
 | `AI.md` | HOW — full implementation spec (PART 0-37). Read the relevant PART before implementing. |
 | `IDEA.md` | WHAT — project description, variables, business logic. |
-| `SPEC.md` | Project overrides — 4-platform build matrix (linux/freebsd × amd64/arm64); PART 34/35/36 activated. |
+| `SPEC.md` | Project-specific decisions and activated parts, consistent with AI.md; all eight OS/architecture targets are required. |
 
 ## Non-negotiables
 

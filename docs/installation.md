@@ -24,6 +24,34 @@ The companion CLI is also published for Linux, macOS, Windows, and FreeBSD on
 amd64 and arm64. Its release asset names use the form
 `postelyra-cli-{os}-{arch}`; Windows assets end in `.exe`.
 
+### Managed-node Agent
+
+The Agent is a small, headless server process controlled by the Postelyra
+server or cluster. It has no WebUI and targets Linux, Darwin, Windows, and
+FreeBSD on amd64 and arm64. It applies only signed, typed, bounded node
+instructions and reports operational health to its control plane. It accepts
+inbound mail for assigned verified domains and forwards it to the active
+server/cluster. It has two modes: `satellite` (the default) and `backup`.
+Satellite accepts RFC1918 IPv4 and IPv6 ULA sources by default, with
+operator-configured trusted IP/CIDR exceptions; Backup accepts public SMTP
+only for assigned verified domains. Set the mode in `agent.yml` or the server
+WebUI; after enrollment, signed server/cluster desired state wins. The
+server/cluster performs content validation, scanning, header handling,
+signing, and final delivery; the Agent does not. It follows server-cluster
+failover but does not join that cluster. Queue durability, promotion,
+replication, fencing, recovery, and failback must be defined and verified
+before HA guarantees are claimed. A production Agent binary is not yet
+available. The mode policy is planned and not yet implemented by the current
+compatibility Agent. Do not treat the CLI or server binary as an Agent.
+
+The server does not build or download Agent binaries. The operator, image, or
+package provisions `{project_name}-agent-{os}-{arch}` files, one shared
+`version.txt`, and a standard `sha256.txt` manifest under `{data_dir}/agent/`.
+The server validates each binary against the version and manifest, then serves
+only valid assets through the authenticated scoped Agent binary route. The
+Agent target matrix is Linux, Darwin, Windows, and FreeBSD on amd64 and arm64;
+no standalone Agent release binary is currently published.
+
 ## Systemd Service
 
 On a native Linux host using systemd, install the service from the location of the downloaded `postelyra` binary. The installer creates the dedicated service account and directories, then writes, enables, and starts `postelyra.service`:
