@@ -553,6 +553,7 @@ operators and must not silently report a message as delivered.
 | `/server/{admin_path}/users/roles` | GET, POST | Server Admin: List and create regular-user roles. |
 | `/server/{admin_path}/users/roles/{id}` | GET, POST | Server Admin: View and update a custom regular-user role. |
 | `/server/{admin_path}/users/roles/{id}/delete` | POST | Server Admin: Delete a role after choosing a replacement role. |
+| `/server/{admin_path}/moderation/users/{id}/2fa/disable` | POST | Server Admin: After fresh authentication and manual identity verification, remove the user's TOTP and recovery keys, retain passkeys, revoke sessions, notify the user, and record the verification channel and reference. |
 | `/server/{admin_path}/domains` | GET | Server Admin: Review and manage organization-owned custom panel domains. |
 | `/server/{admin_path}/domains/audit` | GET | Server Admin: Review custom-domain ownership and lifecycle events. |
 | `/server/{admin_path}/domains/{domain}` | GET | Server Admin: Review one custom domain, verification, and certificate status. |
@@ -588,6 +589,16 @@ operators and must not silently report a message as delivered.
 | `/server/{admin_path}/agents/{name}` | GET, POST | Server Admin: Review Agent scope, health, and applied mode; POST updates `mail.mode` (`backup` or `satellite`) and trusted source IP/CIDRs with CSRF protection. |
 | `/server/{admin_path}/agents/remove` | POST | Server Admin: Revoke and remove an agent after confirmation. |
 | `/server/{admin_path}/users` | GET, POST | Server Admin: List regular-user accounts and create pending accounts with one-time activation links. |
+| `/server/{admin_path}/users/invites` | GET, POST | Server Admin: List invitation codes or create a one-use regular-user invitation; the raw code is disclosed once. |
+| `/server/{admin_path}/users/invites/{id}/revoke` | POST | Server Admin: Revoke one invitation and retain its audit record. |
+| `/server/{admin_path}/logs` | GET, POST | Server Admin: Browse logs; the form POST applies read-only filters and redirects to the filtered view. |
+| `/server/{admin_path}/compliance/breaches` | GET, POST | Server Admin: Review breaches or report a breach; creation redirects to its detail page. |
+| `/server/{admin_path}/compliance/breaches/{breach_id}` | GET, POST | Server Admin: Review a breach or update its status and notes. |
+| `/server/{admin_path}/{admin_username}/profile/security/recovery-keys/ack` | POST | Server Admin: Acknowledge saving one-time recovery keys and activate only the bound pending credential. |
+| `/server/{admin_path}/{admin_username}/profile/email/passkey/challenge` | POST | Server Admin: Issue a short-lived passkey reauthentication challenge for email changes. |
+| `/server/{admin_path}/{admin_username}/profile/security/reauthenticate/passkey/challenge` | POST | Server Admin: Issue a short-lived passkey reauthentication challenge for profile security actions. |
+| `/server/{admin_path}/{admin_username}/notifications` | GET, POST | Server Admin: Review personal notifications or update read state and preferences. |
+| `/server/{admin_path}/{admin_username}/notifications/{notification_id}/read` | POST | Server Admin: Mark one caller-owned notification as read. |
 | `/server/{admin_path}/search` | GET | Server Admin: Search the server's indexed administrative records and navigate to matching records. |
 | `/server/{admin_path}/stats` | GET | Server Admin: Review server request, runtime, and aggregate account statistics. |
 | `/server/{admin_path}/{admin_username}/profile/email` | GET, POST | Server Admin: Review and update the signed-in administrator's contact and notification email settings. |
@@ -606,6 +617,9 @@ operators and must not silently report a message as delivered.
 | `/server/{admin_path}/security/auth/saml/new` | GET, POST | Server Admin: Add a named SAML provider. |
 | `/server/{admin_path}/security/auth/saml/{provider}` | GET, POST | Server Admin: Review or edit one SAML provider and run its connection test. |
 | `/server/{admin_path}/security/settings` | GET, POST | Server Admin: Configure account lockout, automatic IP blocking, and security-report retention. |
+| `/server/{admin_path}/security/keypair` | GET | Server Admin: Review the project PGP keypair and manage its lifecycle; installation-secret rotation is available here. |
+| `/server/{admin_path}/security/encryption` | GET | Server Admin: Review the at-rest encryption key version and rotate the encryption key. |
+| `/server/{admin_path}/security/secrets/{name}/rotate` | POST | Server Admin: Reauthenticate, type `ROTATE`, and provide a reason to rotate `installation_secret` or `encryption_key` through the shared rotation service. |
 | `/server/auth/password/change-required` | GET, POST | Restricted authenticated account: Complete a required password change and rotate its cookie session. |
 | `/users` | GET | auth: User dashboard. |
 | `/users/notifications` | GET | auth: View notifications. |
@@ -752,7 +766,6 @@ standard API error body defined by AI.md PART 14.
 | GET, POST | `/api/{api_version}/orgs/{slug}/mail/domains` | organization or operator token | List or create mail domains owned by the organization; returns scoped domain data. |
 | GET, PUT, DELETE | `/api/{api_version}/orgs/{slug}/mail/domains/{id}` | organization or operator token | Read, update, or delete an owned mail domain; delete returns a conflict while dependent mail records remain. |
 | POST | `/api/{api_version}/orgs/{slug}/mail/domains/{id}/verification` | organization owner or admin token | Issue or rotate a 24-hour TXT ownership challenge; return the `_verify.{domain}` record instructions once. |
-| POST | `/api/{api_version}/orgs/{slug}/mail/domains/{id}/verify` | organization owner or admin token | Verify the pending TXT challenge and mark the Organization mail domain verified. |
 | POST | `/api/{api_version}/orgs/{slug}/mail/domains/{id}/verify` | organization owner or admin token | Verify the pending TXT challenge and mark the Organization mail domain verified. |
 | GET, POST | `/api/{api_version}/orgs/{slug}/aliases` | organization or operator token | List or create organization aliases; returns scoped alias data. |
 | GET, PUT, DELETE | `/api/{api_version}/orgs/{slug}/aliases/{id}` | organization or operator token | Read, update, or delete one organization alias; request bodies contain its domain, source, and destination. |

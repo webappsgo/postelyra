@@ -1,5 +1,13 @@
 # Browser administration
 
+The shared `/server/auth/login` page has separate account and operator-token
+forms. The operator form submits only `server_token` with the CSRF and redirect
+fields, never re-displays the submitted token, and creates a persistent session
+for the primary Server Admin. If that account has TOTP enabled, the session is
+created only after the second-factor challenge succeeds. Sessions record
+whether they were authenticated by password or `server_token`, so token
+rotation can revoke only operator-token sessions.
+
 ## Audit log
 
 `/server/{admin_path}/logs/audit` provides an authenticated, server-rendered view
@@ -7,6 +15,17 @@ of append-only audit events. Filters include category, severity, result, date
 range, actor, IP, and text search. JSON and CSV downloads are ordinary GET
 links and use the same filtered event set; the full-log export omits the page
 filters. Display and export use the logger's existing secret redaction.
+
+## User moderation
+
+`/server/{admin_path}/moderation/users/{id}` shows a user's masked email,
+status, and recent security activity. The TOTP/recovery-key removal action
+requires the exact username, fresh administrator authentication and MFA when
+enrolled, plus a 10–500 character reason naming the out-of-band identity-check
+channel and ticket or reference. It removes TOTP and recovery keys, preserves
+passkeys, revokes all user sessions, sends the security notification, and
+records the reason in the audit log. The matching bearer API is
+`/api/{api_version}/server/{admin_path}/moderation/users/{id}/2fa/disable`.
 
 ## Compliance standards
 
@@ -40,8 +59,8 @@ analytics receives only the country derived from the address, never the
 address itself.
 
 `/server/{admin_path}/web` links to the CORS, `robots.txt`, `security.txt`,
-and well-known settings pages. The robots and security pages show generated
-previews. `/.well-known/security.txt` and `/.well-known/llms.txt` can be
+and read-only well-known metadata pages. The robots and security pages show
+generated previews. `/.well-known/security.txt` and `/.well-known/llms.txt` can be
 replaced by operator files under `{data_dir}/web/.well-known/`; the namespace
 does not expose arbitrary files. The generated AI discovery file is also
 served at `/llms.txt`.

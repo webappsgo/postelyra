@@ -2,6 +2,8 @@
 
 Canonical API paths use `/api/{api_version}`. The default `server.api_version` is `v1`; the configured value is mounted as the sole canonical version. API responses default to JSON for browsers and the `postelyra-cli` client. Use `Accept: text/plain`, an HTTP-tool user agent, or a `.txt` suffix on a text-serializable API path for plain text. `Accept: application/json` explicitly requests JSON; a `.txt` suffix takes precedence. Binary endpoints do not have `.txt` representations.
 
+Browser sign-in at `/server/auth/login` is a separate CSRF-protected form flow that accepts account credentials or the operator token and establishes a persistent admin session. `POST /api/{api_version}/server/auth/login` remains the native-client flow and issues a short-lived Bearer token.
+
 ## API explorers
 
 - OpenAPI explorer: `/server/docs/swagger`; generated JSON: `/api/{api_version}/server/swagger` and the direct alias `/api/swagger`.
@@ -132,7 +134,7 @@ mutations also require a valid CSRF token.
 | POST | `/api/{api_version}/server/{admin_path}/{admin_username}/profile/security/totp/setup` | Admin Bearer token, matching username; body `{ "password": "…" }` | Begin TOTP enrollment and return the secret, QR payload, and base64 PNG QR code |
 | POST | `/api/{api_version}/server/{admin_path}/{admin_username}/profile/security/totp/verify` | Admin Bearer token, matching username; body `{ "code": "123456" }` | Verify TOTP and return one-time recovery keys with an `acknowledgement_id`; enrollment remains pending |
 | POST | `/api/{api_version}/server/{admin_path}/{admin_username}/profile/security/totp/disable` | Admin Bearer token, matching username; body requires `current_password` and exactly one of `code` or `recovery_key` | Disable TOTP after password and factor verification; a supplied recovery key is consumed |
-| POST | `/api/{api_version}/server/{admin_path}/{admin_username}/profile/security/totp/recovery-keys` | Admin Bearer token, matching username; body requires `current_password` and `totp_code` | Replace recovery keys after password and TOTP verification; values are returned once |
+| POST | `/api/{api_version}/server/{admin_path}/{admin_username}/profile/security/totp/recovery-keys` | Admin Bearer token, matching username; body requires `current_password` and, when enabled, TOTP `totp_code`; passkey-only accounts use `challenge_id` and `credential` from the reauthentication challenge; accounts with neither factor use the password alone | Replace recovery keys after the account's available reauthentication; values are returned once |
 | POST | `/api/{api_version}/server/{admin_path}/{admin_username}/profile/security/passkey/setup` | Admin Bearer token, matching username | Reauthenticate with the current password and return WebAuthn registration options |
 | POST | `/api/{api_version}/server/{admin_path}/{admin_username}/profile/security/passkey/register` | Admin Bearer token, matching username | Verify attestation; return one-time recovery keys for the first passkey |
 | GET | `/api/{api_version}/server/{admin_path}/{admin_username}/profile/security/passkeys` | Admin Bearer token, matching username | List the authenticated admin's active passkeys |
@@ -262,6 +264,7 @@ Regular-user moderation actions require a Server Admin Bearer token:
 | Method | Endpoint | Request | Behavior |
 |--------|----------|---------|----------|
 | POST | `/api/{api_version}/server/{admin_path}/moderation/users/{id}/password-reset` | `{ "reason": "10 to 500 characters" }` | Send the single-use, one-hour-by-default password reset link to the verified account email; returns `202` with `{ "sent": true }`; returns `409 EMAIL_NOT_VERIFIED` when the account email is unverified; audits `user.password_reset_sent` |
+| POST | `/api/{api_version}/server/{admin_path}/moderation/users/{id}/2fa/disable` | `{ "confirm": true, "username": "exact username", "reason": "verification channel and ticket/reference" }` | After manual identity verification, remove TOTP and recovery keys, retain passkeys, revoke all user sessions, notify the verified account email, and audit `user.mfa_disabled`; returns current passkey count and MFA state, or `409 MFA_NOT_ENABLED` |
 
 | Method | Endpoint | Access | Behavior |
 |--------|----------|--------|----------|
@@ -425,14 +428,14 @@ controls without a runtime check are marked `not_assessed`; operator controls
 are excluded from scores. `POST .../compliance/report` queues an immutable
 snapshot and returns `202` with `report_id`; `GET .../compliance/report/{id}`
 returns `202` while queued and `200` with the completed snapshot. Breach records
-are created with `POST .../compliance/breach` and updated with
-`PATCH .../compliance/breach/{id}`. `GET .../compliance/audit` supports
+are created with `POST .../compliance/breaches` and updated with
+`PATCH .../compliance/breaches/{breach_id}`. `GET .../compliance/audit` supports
 `cursor`, `limit` (1–100), `event`, `after`, and `before` filters.
 
 The privacy administration API is
 `GET/PATCH /api/{api_version}/server/{admin_path}/privacy`. The web settings
 API is `GET/PATCH /api/{api_version}/server/{admin_path}/web`, with nested
-robots, security.txt, and well-known settings and preview routes. The
+robots and security.txt settings plus read-only well-known metadata and preview routes. The
 `/server/tracking.js` endpoint returns provider code only for an opted-in
 visitor on a clearnet request; it returns `404` when tracking is disabled,
 consent is absent, or the request uses Tor or I2P.
@@ -445,13 +448,13 @@ consent is absent, or the request uses Tor or I2P.
 | GET | `/api/{api_version}/server/{admin_path}/web/robots/preview` | Server Admin Bearer token | Preview the generated robots.txt body |
 | GET/PATCH | `/api/{api_version}/server/{admin_path}/web/security` | Server Admin Bearer token | Read or update security.txt contacts and expiry |
 | GET | `/api/{api_version}/server/{admin_path}/web/security/preview` | Server Admin Bearer token | Preview the generated security.txt body |
-| GET/PATCH | `/api/{api_version}/server/{admin_path}/web/well-known` | Server Admin Bearer token | Read entries or set security contact and expiry |
+| GET | `/api/{api_version}/server/{admin_path}/web/well-known` | Server Admin Bearer token | Read supported well-known entries and their status |
 | GET | `/api/{api_version}/server/{admin_path}/web/well-known/preview/{name}` | Server Admin Bearer token | Preview a supported well-known resource |
 | GET/PATCH | `/api/{api_version}/server/{admin_path}/compliance/standards` | Server Admin Bearer token | Read or update one standard's enabled state |
 | GET | `/api/{api_version}/server/{admin_path}/compliance` | Server Admin Bearer token | Read control assessments, scores, and findings |
 | POST | `/api/{api_version}/server/{admin_path}/compliance/report` | Server Admin Bearer token | Queue an immutable assessment snapshot |
 | GET | `/api/{api_version}/server/{admin_path}/compliance/report/{report_id}` | Server Admin Bearer token | Read report status or completed snapshot |
-| POST/PATCH | `/api/{api_version}/server/{admin_path}/compliance/breach[/{breach_id}]` | Server Admin Bearer token | Create a breach or update its status and containment |
+| POST/PATCH | `/api/{api_version}/server/{admin_path}/compliance/breaches[/{breach_id}]` | Server Admin Bearer token | Create a breach or update its status and containment |
 | GET | `/api/{api_version}/server/{admin_path}/compliance/audit` | Server Admin Bearer token | Read compliance audit events using cursor and time/event filters |
 
 ## Regular-user privacy API
