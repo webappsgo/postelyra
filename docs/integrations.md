@@ -109,14 +109,16 @@ control-plane token and the Satellite inbound source allowlist.
 
 Server Admins can preview recipe conversions at
 `/server/{admin_path}/mail/migrations/procmail` or through the corresponding
-versioned API preview endpoint. The current converter accepts only recipes
-with no flags or lock files, literal anchored header matches, and one literal
-redirect destination. The entire input is withheld from Sieve output if any
-rule or global setting is unsupported. Pipes, shell commands, file delivery,
-includes, variables, and other unsupported behavior are reported for manual
-review. Preview never executes, persists, or activates imported content; the
-broader migration, dry-run, resumability, cutover, and rollback workflow is
-unfinished.
+versioned API preview endpoint. The current converter accepts recipes with no
+lock file, no flag or the case-sensitive `D` flag, literal anchored header
+matches, and one literal redirect destination. Procmail's default
+case-insensitive matching maps to Sieve's `i;ascii-casemap`; `D` maps to the
+case-sensitive `i;octet` comparator. The entire input is withheld from Sieve
+output if any rule or global setting is unsupported. Pipes, shell commands,
+file delivery, includes, variables, and other unsupported behavior are
+reported for manual review. Preview never executes, persists, or activates
+imported content; the broader migration, dry-run, resumability, cutover, and
+rollback workflow is unfinished.
 
 ## Privacy alias Postfix transport
 
