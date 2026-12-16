@@ -55,6 +55,11 @@ also use only that Organization's verified mail domains.
 
 ## Headless mail-ingress Agent
 
+The following describes the required native Agent contract. The current
+runtime still configures Postfix and has no native SMTP listener or
+forwarding worker; its SMTP configuration and encrypted spool primitives are
+not yet connected to mail ingress.
+
 The planned native Agent is a small, headless SMTP ingress and store-and-forward service,
 controlled by the Postelyra server or cluster. It has no WebUI and targets
 Linux, Darwin, Windows, and FreeBSD on amd64 and arm64. It accepts mail only
@@ -110,15 +115,20 @@ control-plane token and the Satellite inbound source allowlist.
 Server Admins can preview recipe conversions at
 `/server/{admin_path}/mail/migrations/procmail` or through the corresponding
 versioned API preview endpoint. The current converter accepts recipes with no
-lock file, no flag or the case-sensitive `D` flag, literal anchored header
-matches, and one literal redirect destination. Procmail's default
+lock file, no flag or the case-sensitive `D` flag, anchored literal header
+matches and simple `.*literal` header-substring matches, and one literal
+redirect destination. Procmail's default
 case-insensitive matching maps to Sieve's `i;ascii-casemap`; `D` maps to the
-case-sensitive `i;octet` comparator. The entire input is withheld from Sieve
-output if any rule or global setting is unsupported. Pipes, shell commands,
-file delivery, includes, variables, and other unsupported behavior are
-reported for manual review. Preview never executes, persists, or activates
-imported content; the broader migration, dry-run, resumability, cutover, and
-rollback workflow is unfinished.
+case-sensitive `i;octet` comparator. Static `MAILDIR`, `DEFAULT`, `JUNKDIR`,
+and `VIRUSDIR` paths are resolved without shell expansion; `$DEFAULT` maps to
+Sieve `keep`, and `$JUNKDIR` or `$VIRUSDIR` maps to `fileinto "Spam"` only
+when it resolves to the configured Maildir's `.Junk/new` folder. Recognized
+global settings are listed as not imported, while unsupported settings and
+rules block all Sieve output. Pipes, shell commands, includes, dynamic
+variables, arbitrary file targets, and other unsupported behavior require
+manual review. Preview never executes, persists, or activates imported content;
+the broader migration, dry-run, resumability, cutover, and rollback workflow
+is unfinished.
 
 ## Privacy alias Postfix transport
 

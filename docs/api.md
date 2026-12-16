@@ -104,6 +104,10 @@ mutations also require a valid CSRF token.
 | POST | `/api/{api_version}/server/auth/activate/{token}` | Public activation token | Set the user password and consume the token atomically; answers `{ "activated": true }` |
 | GET | `/api/{api_version}/server/{admin_path}/users` | Server Admin Bearer token | List regular-user accounts with masked email addresses and derived statuses |
 | POST | `/api/{api_version}/server/{admin_path}/users` | Server Admin Bearer token | Create a pending-activation account from `username`, `email`, and optional `role`; returns a masked email and one-time activation URL only when transport is unavailable or delivery fails, plus delivery status |
+| GET | `/api/{api_version}/server/{admin_path}/users/invites` | Server Admin Bearer token | List regular-user invites with assigned role, expiry, use count, and status; raw codes are never returned |
+| POST | `/api/{api_version}/server/{admin_path}/users/invites` | Server Admin Bearer token | Create a one-use invite from `username`, optional RFC 3339 `expires_at` (default seven days), and optional regular-user `role` (default `user`); returns the raw `code` once and stores only its SHA-256 hash |
+| GET | `/api/{api_version}/server/{admin_path}/users/invites/{id}` | Server Admin Bearer token | Read safe invite details, including its assigned role and status; never returns the code |
+| DELETE | `/api/{api_version}/server/{admin_path}/users/invites/{id}` | Server Admin Bearer token | Revoke a pending invite; returns `404` when it is unavailable, expired, used, or already revoked |
 | GET | `/api/{api_version}/server/version` | Public | Version, commit, build date, Go version, platform |
 | POST | `/api/{api_version}/server/auth/password/forgot` | Public | Generic response; sends a one-time reset link when an account matches |
 | POST | `/api/{api_version}/server/auth/username/forgot` | Public | Generic response; sends a username reminder to a verified account email when it matches |
@@ -337,8 +341,8 @@ metadata, never message bodies.
 | GET, POST | `/api/{api_version}/mail/transports` | Server Admin Bearer token | List transport rules or create one with `domain`, `transport`, `next_hop`, optional username/password, and active state; passwords are encrypted at rest and never returned |
 | PUT | `/api/{api_version}/mail/transports/{id}` | Server Admin Bearer token | Update a rule; omitting `password` preserves the saved credential, while `clear_password: true` removes it |
 | DELETE | `/api/{api_version}/mail/transports/{id}` | Server Admin Bearer token | Delete a transport rule |
-| GET | `/api/{api_version}/mail/queue` | Server Admin Bearer token | List Postfix queue metadata with `limit`, `offset`, and optional `q` search; message contents are never returned |
-| POST | `/api/{api_version}/mail/queue/flushes` | Server Admin Bearer token | Flush the Postfix queue; the action is recorded in the audit log |
+| GET | `/api/{api_version}/mail/queue` | Server Admin Bearer token | List native durable queue metadata with `limit`, `offset`, and optional `q` search; message contents are never returned |
+| POST | `/api/{api_version}/mail/queue/flushes` | Server Admin Bearer token | Make unheld, deferred native queue messages eligible for immediate delivery; the action is recorded in the audit log and transactional queue history |
 | PATCH | `/api/{api_version}/mail/queue/{id}` | Server Admin Bearer token | Hold or release a queue item using `{"held":true}` or `{"held":false}` |
 | DELETE | `/api/{api_version}/mail/queue/{id}` | Server Admin Bearer token | Delete one queue item; the action is recorded in the audit log |
 | POST | `/api/{api_version}/mail/queue/{id}/retries` | Server Admin Bearer token | Retry one queue item; the action is recorded in the audit log |

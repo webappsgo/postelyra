@@ -486,6 +486,19 @@ operators and must not silently report a message as delivered.
   the desired value and sends it through a signed instruction; that accepted
   server setting overrides the local file. A local file value supplies the
   initial mode before the Agent receives server policy.
+- **SMTP listener:** The Agent listens on standard SMTP port 25 by default,
+  enabled because SMTP ingress is its core function. `smtp.enabled`,
+  `smtp.address` (default `[::]`), and `smtp.port` are local `agent.yml`
+  settings. The privileged listener is bound before dropping to the Agent
+  service identity. `smtp.tls.cert_file` and
+  `smtp.tls.key_file` point to locally provisioned certificate files and are
+  never distributed by the control plane. The listener advertises STARTTLS
+  only when the configured certificate is valid. It does not offer SMTP AUTH
+  for server-to-server MX delivery.
+- **Local mail spool:** `mail.spool_max_bytes` bounds encrypted queue storage
+  and defaults to 1 GiB. When the limit would be exceeded, the Agent rejects
+  new SMTP messages before returning `250`; accepted queue entries never
+  expire or get discarded to make room.
 - **Forwarding authentication:** Agent-to-server SMTP forwarding uses an
   Organization-verified trusted source IP by default. The verified mail
   domain's current A/AAAA records must include the exact observed source IP;
@@ -754,7 +767,7 @@ standard API error body defined by AI.md PART 14.
 | GET | `/api/{api_version}/mail/stats?period={period}` | operator token | Return sent/received/delivered/rejected/bounced/deferred and byte totals, current native queue size, and spam/virus counts for `24h`, `7d`, or `30d`; the default period is `24h`. |
 | GET | `/api/{api_version}/mail/stats/spam?period={period}` | operator token | Return spam and virus counts for `24h`, `7d`, or `30d`; the default period is `24h`. |
 | GET, PUT | `/api/{api_version}/server/{admin_path}/mail/aliases` | Server Admin account token | Read or update native system aliases; `administrator` remains bound to the configured primary-admin contact unless explicitly changed, and `postmaster` cannot be disabled. |
-| POST | `/api/{api_version}/server/{admin_path}/mail/migrations/procmail/preview` | Server Admin account token | Accept `{"source":"..."}` with at most 1 MiB of Procmail source; preview a conservative Sieve conversion and return `can_apply`, a Sieve script only when every rule is representable, and line-numbered unsupported findings. The operation never executes, saves, or activates source. |
+| POST | `/api/{api_version}/server/{admin_path}/mail/migrations/procmail/preview` | Server Admin account token | Accept `{"source":"..."}` with at most 1 MiB of Procmail source; preview a conservative Sieve conversion and return `can_apply`, a Sieve script only when every rule is representable, line-numbered unsupported findings, and line-numbered warnings for recognized settings that are not imported. The operation never executes, saves, or activates source. |
 | GET | `/api/{api_version}/server/{admin_path}/mail/reports` | Server Admin account token | List stored daily report metadata and summaries by date, without message bodies. |
 | GET | `/api/{api_version}/server/{admin_path}/mail/reports/{date}` | Server Admin account token | Read the daily report summary for a date. |
 | GET, PUT | `/api/{api_version}/server/{admin_path}/mail/reports/settings` | Server Admin account token | Read or update the local-time schedule and authorized report recipients. |

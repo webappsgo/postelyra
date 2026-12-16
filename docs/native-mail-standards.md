@@ -876,6 +876,11 @@ one verified editorial erratum, 5579, correcting the example suffix from
 5429, 6785, and 9042; those extensions and their current dependencies still
 need individual review before selection.
 
+RFC 5228 section 5.7 specifies the Sieve `header` test as `header
+[COMPARATOR] [MATCH-TYPE]`; the comparator tag precedes the match-type tag.
+The Procmail preview emits `:comparator` before `:is` or `:contains` and has
+regression coverage for both case-insensitive and case-sensitive comparisons.
+
 The base language is intentionally not Turing-complete: no loops, functions,
 or shell execution. Scripts run at final delivery. Tokens are case-insensitive
 except string data and capability names; CR and LF are permitted only as

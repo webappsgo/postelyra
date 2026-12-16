@@ -204,16 +204,39 @@ The headless mail-ingress Agent reads `mail.mode` from its own `agent.yml`:
 `satellite` is the default and `backup` is the alternate. Satellite accepts
 SMTP only from RFC1918 IPv4 and IPv6 ULA sources by default; add explicit
 trusted IP addresses or CIDR ranges with `mail.trusted_sources`. Backup accepts
-public SMTP only for assigned verified domains. Both modes forward mail to the
-active Postelyra server/cluster for validation, scanning, signing, and final
-delivery. The server WebUI exposes the same settings. After enrollment, signed
-server/cluster desired state takes precedence over local configuration.
+public SMTP only for assigned verified domains. The planned native runtime
+forwards mail to the active Postelyra server/cluster for validation, scanning,
+signing, and final delivery. The server WebUI exposes the same settings. After
+enrollment, signed server/cluster desired state takes precedence over local
+configuration.
 
 ```yaml
 mail:
   mode: satellite
   trusted_sources: []
+  spool_max_bytes: 1073741824
+smtp:
+  enabled: true
+  address: "[::]"
+  port: 25
+  tls:
+    cert_file: ""
+    key_file: ""
 ```
+
+`smtp.enabled`, `smtp.address`, and `smtp.port` define the inbound listener.
+The standard SMTP port is 25 and the listener is enabled by default because
+ingress is the Agent's core function. Local certificate and key paths enable
+STARTTLS; their private-key bytes are never
+sent in signed control-plane instructions. The listener does not offer SMTP
+AUTH for server-to-server delivery. These Agent SMTP settings are schema
+defaults only at present: the runtime still configures Postfix and does not
+start the native listener or forwarder.
+
+`mail.spool_max_bytes` sets the encrypted durable queue limit and defaults to
+1 GiB. Exhaustion must reject new SMTP messages before `250`; accepted entries
+are never expired to free space. The setting is currently schema-only because
+the native Agent listener and forwarder are not connected.
 
 The Agent itself has no WebUI. Its `agent.yml` also contains the AI.md-defined
 server connection, identity, health, logging, update, output, and debug
