@@ -117,9 +117,10 @@ mutations also require a valid CSRF token.
 | POST | `/api/{api_version}/server/{admin_path}/setup/verify` | `Authorization: Bearer <setup-token>` | Token validity; the token is never sent in a body, cookie, or query string |
 | GET | `/api/{api_version}/server/{admin_path}/{admin_username}/profile` | Admin Bearer token, matching username | Admin username and email |
 | PATCH | `/api/{api_version}/server/{admin_path}/{admin_username}/profile` | Admin Bearer token, matching username | Update the admin username |
-| POST | `/api/{api_version}/server/{admin_path}/{admin_username}/profile/password` | Admin Bearer token, matching username | Change password after current-password verification |
-| GET | `/api/{api_version}/server/{admin_path}/{admin_username}/profile/tokens` | Admin Bearer token, matching username | Masked current API token |
-| POST | `/api/{api_version}/server/{admin_path}/{admin_username}/profile/tokens` | Admin Bearer token, matching username | Regenerate token; the new value is returned once |
+| POST | `/api/{api_version}/server/{admin_path}/{admin_username}/profile/password` | Admin Bearer token, matching username | Change password after current-password verification; applies password policy and history, revokes other admin sessions, audits the change, sends a notification, and returns `204 No Content` |
+| GET | `/api/{api_version}/server/{admin_path}/{admin_username}/profile/token` | Admin Bearer token, matching username | Masked metadata for the dedicated `profile` token; `404` when it does not exist |
+| POST | `/api/{api_version}/server/{admin_path}/{admin_username}/profile/token` | Admin Bearer token, matching username | Create (`201`) or regenerate (`200`) only the dedicated `profile` token; requires current password and, when enabled, TOTP or a passkey reauthentication assertion; returns the new value once |
+| POST | `/api/{api_version}/server/{admin_path}/{admin_username}/profile/security/reauthenticate/passkey/challenge` | Admin Bearer token, matching username | Begin a five-minute, single-use, session or token bound passkey reauthentication ceremony |
 | GET | `/api/{api_version}/server/{admin_path}/{admin_username}/preferences` | Admin Bearer token, matching username | Admin preferences |
 | PATCH | `/api/{api_version}/server/{admin_path}/{admin_username}/preferences` | Admin Bearer token, matching username | Update admin preferences |
 | GET | `/api/{api_version}/server/{admin_path}/{admin_username}/profile/email` | Admin Bearer token, matching username | Read account and notification email values and verification state |
@@ -129,11 +130,13 @@ mutations also require a valid CSRF token.
 | PATCH | `/api/{api_version}/server/{admin_path}/{admin_username}/notifications` | Admin Bearer token, matching username | Replace event preference maps; required security events remain enabled |
 | GET | `/api/{api_version}/server/{admin_path}/{admin_username}/profile/security` | Admin Bearer token, matching username | TOTP and passkey status |
 | POST | `/api/{api_version}/server/{admin_path}/{admin_username}/profile/security/totp/setup` | Admin Bearer token, matching username; body `{ "password": "…" }` | Begin TOTP enrollment and return the secret, QR payload, and base64 PNG QR code |
-| POST | `/api/{api_version}/server/{admin_path}/{admin_username}/profile/security/totp/enable` | Admin Bearer token, matching username; body `{ "code": "123456" }` | Verify TOTP and return one-time recovery keys with an `acknowledgement_id`; enrollment remains pending |
+| POST | `/api/{api_version}/server/{admin_path}/{admin_username}/profile/security/totp/verify` | Admin Bearer token, matching username; body `{ "code": "123456" }` | Verify TOTP and return one-time recovery keys with an `acknowledgement_id`; enrollment remains pending |
+| POST | `/api/{api_version}/server/{admin_path}/{admin_username}/profile/security/totp/disable` | Admin Bearer token, matching username; body requires `current_password` and exactly one of `code` or `recovery_key` | Disable TOTP after password and factor verification; a supplied recovery key is consumed |
+| POST | `/api/{api_version}/server/{admin_path}/{admin_username}/profile/security/totp/recovery-keys` | Admin Bearer token, matching username; body requires `current_password` and `totp_code` | Replace recovery keys after password and TOTP verification; values are returned once |
 | POST | `/api/{api_version}/server/{admin_path}/{admin_username}/profile/security/passkey/setup` | Admin Bearer token, matching username | Reauthenticate with the current password and return WebAuthn registration options |
 | POST | `/api/{api_version}/server/{admin_path}/{admin_username}/profile/security/passkey/register` | Admin Bearer token, matching username | Verify attestation; return one-time recovery keys for the first passkey |
 | GET | `/api/{api_version}/server/{admin_path}/{admin_username}/profile/security/passkeys` | Admin Bearer token, matching username | List the authenticated admin's active passkeys |
-| PATCH | `/api/{api_version}/server/{admin_path}/{admin_username}/profile/security/passkey/{passkey_id}` | Admin Bearer token, matching username | Rename one owned passkey |
+| PATCH | `/api/{api_version}/server/{admin_path}/{admin_username}/profile/security/passkey/{passkey_id}` | Admin Bearer token, matching username, write scope; body `{ "name": "…" }` | Rename one owned passkey; name is trimmed, 1–64 characters, and rejects control characters; returns `id`, `name`, `created_at`, and `last_used_at` |
 | DELETE | `/api/{api_version}/server/{admin_path}/{admin_username}/profile/security/passkey/{passkey_id}` | Admin Bearer token, matching username | Revoke one owned passkey |
 | POST | `/api/{api_version}/server/{admin_path}/{admin_username}/profile/security/recovery-keys/ack` | Admin Bearer token, matching username; body `{ "acknowledgement_id": "…", "acknowledged": true }` | Consume the one-time acknowledgment and activate only its bound credential |
 | GET | `/api/{api_version}/server/{admin_path}/settings` | Admin Bearer token | Read general server settings and pending-restart status |
@@ -171,6 +174,7 @@ disabled. The browser form uses corresponding dotted names such as
 | GET | `/api/{api_version}/server/{admin_path}/security/allowlist/check/{ip}` | Admin Bearer token | Check whether an IP matches an allowlist entry and return the matching entry when present |
 | GET | `/api/{api_version}/server/{admin_path}/security/blocked-ips?page=1&limit=50` | Admin Bearer token | List active temporary, extended, and permanent IP/CIDR blocks with pagination |
 | POST | `/api/{api_version}/server/{admin_path}/security/blocked-ips` | Admin Bearer token with write scope | Manually block an IP or CIDR using `cidr`, `type` (`temporary`, `extended`, or `permanent`), and optional `reason`; temporary defaults to the configured first duration, extended lasts 24 hours, and permanent blocks have no expiry |
+| POST | `/api/{api_version}/server/{admin_path}/security/blocked-ips/bulk` | Admin Bearer token with write scope | Unblock 1–500 IP addresses or CIDRs with `{"action":"unblock","ips":["…"]}`; returns the number removed and normalized entries not found, and audits each removed block |
 | GET | `/api/{api_version}/server/{admin_path}/security/blocked-ips/{ip}` | Admin Bearer token | Get one block; encode `/` in a CIDR as `_`, for example `192.0.2.0_24` |
 | DELETE | `/api/{api_version}/server/{admin_path}/security/blocked-ips/{ip}` | Admin Bearer token with write scope | Unblock one IP or CIDR, encoding `/` as `_` |
 | GET | `/api/{api_version}/server/{admin_path}/security/blocked-ips/expired` | Admin Bearer token | List expired blocks retained for cleanup |
@@ -252,6 +256,12 @@ disabled. The browser form uses corresponding dotted names such as
 | DELETE | `/api/{api_version}/orgs/{slug}/invites/{invite_id}` | Organization owner, admin, or scoped organization token | Revoke a pending invitation |
 
 Server Admin organization moderation is separate from organization membership management. List responses contain aggregate member counts and never include member email addresses or private profiles.
+
+Regular-user moderation actions require a Server Admin Bearer token:
+
+| Method | Endpoint | Request | Behavior |
+|--------|----------|---------|----------|
+| POST | `/api/{api_version}/server/{admin_path}/moderation/users/{id}/password-reset` | `{ "reason": "10 to 500 characters" }` | Send the single-use, one-hour-by-default password reset link to the verified account email; returns `202` with `{ "sent": true }`; returns `409 EMAIL_NOT_VERIFIED` when the account email is unverified; audits `user.password_reset_sent` |
 
 | Method | Endpoint | Access | Behavior |
 |--------|----------|--------|----------|
