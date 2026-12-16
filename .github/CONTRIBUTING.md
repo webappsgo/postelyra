@@ -19,7 +19,7 @@ Build the documentation with the requirements in `docs/requirements.txt` and
 Work from `main` and submit a pull request with a focused change. Add or update
 tests and documentation with behavior changes. Keep changes compatible with
 Linux and FreeBSD on amd64 and arm64. Do not add secrets, generated build
-artifacts, or `.env` files.
+artifacts, or real `.env` files. A committed `.env.example` or `.env.sample` may contain placeholder values for documentation only; nothing loads either file.
 
 ## Vulnerabilities
 
