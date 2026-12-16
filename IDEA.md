@@ -568,7 +568,7 @@ operators and must not silently report a message as delivered.
 | `/server/{admin_path}/mail/domains/{id}/dkim` | GET | Server Admin: View and manage a domain's DKIM key and DNS record. |
 | `/server/{admin_path}/mail/domains/{id}/dkim` | POST | Server Admin: Generate a domain DKIM key and publish its public DNS record. |
 | `/server/{admin_path}/mail/domains/aliases` | GET | Server Admin: Manage domain aliases. |
-| `/server/{admin_path}/mail/domains/aliases` | POST | Server Admin: Create, update, or remove a mail-domain alias. |
+| `/server/{admin_path}/mail/domains/aliases` | POST | Server Admin: Create a mail alias for an Organization-owned mail domain. |
 | `/server/{admin_path}/mail/aliases` | GET, POST | Server Admin: Review and update native system aliases, including `administrator`, `postmaster`, and `root`. |
 | `/server/{admin_path}/mail/migrations/procmail` | GET, POST | Server Admin: Preview a conservative Procmail-to-Sieve conversion; unsupported rules are reported and no input is executed, saved, or activated. |
 | `/server/{admin_path}/mail/transports` | GET | Server Admin: Manage outbound mail transports. |
