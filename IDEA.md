@@ -744,7 +744,6 @@ standard API error body defined by AI.md PART 14.
 | GET, PUT, DELETE | `/api/{api_version}/orgs/{slug}/mail/domains/{id}` | organization or operator token | Read, update, or delete an owned mail domain; delete returns a conflict while dependent mail records remain. |
 | POST | `/api/{api_version}/orgs/{slug}/mail/domains/{id}/verification` | organization owner or admin token | Issue or rotate a 24-hour TXT ownership challenge; return the `_verify.{domain}` record instructions once. |
 | POST | `/api/{api_version}/orgs/{slug}/mail/domains/{id}/verify` | organization owner or admin token | Verify the pending TXT challenge and mark the Organization mail domain verified. |
-| POST | `/api/{api_version}/orgs/{slug}/mail/domains/{id}/verification` | organization owner or admin token | Issue or rotate a 24-hour TXT ownership challenge; returns the `_verify.{domain}` record instructions once. |
 | POST | `/api/{api_version}/orgs/{slug}/mail/domains/{id}/verify` | organization owner or admin token | Verify the pending TXT challenge and mark the Organization mail domain verified. |
 | GET, POST | `/api/{api_version}/orgs/{slug}/aliases` | organization or operator token | List or create organization aliases; returns scoped alias data. |
 | GET, PUT, DELETE | `/api/{api_version}/orgs/{slug}/aliases/{id}` | organization or operator token | Read, update, or delete one organization alias; request bodies contain its domain, source, and destination. |
