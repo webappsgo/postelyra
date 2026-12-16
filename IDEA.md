@@ -564,18 +564,25 @@ operators and must not silently report a message as delivered.
 | `/server/{admin_path}/proxy/routes/{id}/delete` | POST | Server Admin: Disable and remove a reverse-proxy route after confirmation. |
 | `/server/{admin_path}/mail/relay-domains` | GET, POST | Server Admin: Manage verified Postelyra-operated domains used for privacy aliases. |
 | `/server/{admin_path}/mail/domains` | GET | Server Admin: List and manage mail domains. |
+| `/server/{admin_path}/mail/domains` | POST | Server Admin: Create, update, or remove an Organization-owned mail domain with the required confirmation. |
 | `/server/{admin_path}/mail/domains/{id}/dkim` | GET | Server Admin: View and manage a domain's DKIM key and DNS record. |
+| `/server/{admin_path}/mail/domains/{id}/dkim` | POST | Server Admin: Generate a domain DKIM key and publish its public DNS record. |
 | `/server/{admin_path}/mail/domains/aliases` | GET | Server Admin: Manage domain aliases. |
+| `/server/{admin_path}/mail/domains/aliases` | POST | Server Admin: Create, update, or remove a mail-domain alias. |
 | `/server/{admin_path}/mail/aliases` | GET, POST | Server Admin: Review and update native system aliases, including `administrator`, `postmaster`, and `root`. |
 | `/server/{admin_path}/mail/migrations/procmail` | GET, POST | Server Admin: Preview a conservative Procmail-to-Sieve conversion; unsupported rules are reported and no input is executed, saved, or activated. |
 | `/server/{admin_path}/mail/transports` | GET | Server Admin: Manage outbound mail transports. |
+| `/server/{admin_path}/mail/transports` | POST | Server Admin: Create, update, or remove an outbound mail transport and its credentials. |
 | `/server/{admin_path}/mail/queue` | GET | Server Admin: Inspect and manage queued mail. |
+| `/server/{admin_path}/mail/queue` | POST | Server Admin: Flush, hold, release, retry, or delete queued mail after confirmation. |
 | `/server/{admin_path}/mail/logs` | GET | Server Admin: Review mail delivery logs. |
 | `/server/{admin_path}/mail/stats` | GET | Server Admin: Review mail statistics. |
+| `/server/{admin_path}/mail/stats` | POST | Server Admin: Apply a supported mail statistics period. |
 | `/server/{admin_path}/mail/graphs` | GET | Server Admin: Review historical mail volume, queue, delivery, spam, and malware graphs. |
 | `/server/{admin_path}/mail/reports` | GET, POST | Server Admin: Review prior daily reports and configure the 01:00 default schedule and recipients. |
 | `/server/{admin_path}/mail/diagnostics` | GET, POST | Server Admin: Run DNS, SMTP, TLS, authentication, and mail-client connectivity checks. |
 | `/server/{admin_path}/mail/services` | GET | Server Admin: Inspect and manage mail services. |
+| `/server/{admin_path}/mail/services` | POST | Server Admin: Start, stop, enable, disable, or reload a mail service after confirmation. |
 | `/server/{admin_path}/agents` | GET | Server Admin: List managed mail-node agents and their status. |
 | `/server/{admin_path}/agents/add` | GET, POST | Server Admin: Enroll a mail-ingress Agent, set its initial `mail.mode` (`backup` or `satellite`, default `satellite`) and trusted source IP/CIDRs, and reveal its one-time enrollment token. |
 | `/server/{admin_path}/agents/{name}` | GET, POST | Server Admin: Review Agent scope, health, and applied mode; POST updates `mail.mode` (`backup` or `satellite`) and trusted source IP/CIDRs with CSRF protection. |
@@ -660,9 +667,11 @@ operators and must not silently report a message as delivered.
 | `/orgs/{slug}/domains/{domain}/verify` | POST | organization owner or admin: Trigger ownership verification with CSRF protection. |
 | `/orgs/{slug}/domains/{domain}/delete` | GET, POST | organization owner or admin: Confirm or complete typed custom-domain removal. |
 | `/orgs/{slug}/mail/domains` | GET | organization member: Manage organization mail domains. |
+| `/orgs/{slug}/mail/domains` | POST | organization owner or admin: Create, update, or remove an Organization mail domain with confirmation for destructive changes. |
 | `/orgs/{slug}/mail/domains/{id}/verification` | POST | organization owner or admin: Issue or rotate a 24-hour mail-domain TXT challenge with CSRF protection. |
 | `/orgs/{slug}/mail/domains/{id}/verify` | GET, POST | organization owner or admin: View verification status or check the issued TXT challenge with CSRF protection. |
 | `/orgs/{slug}/mail/domains/{id}/dns` | GET | organization member: View mail-domain DNS records. |
+| `/orgs/{slug}/mail/domains/{id}/dns` | POST | organization owner or admin: Update the domain's SPF and DMARC policy values. |
 | `/orgs/{slug}/mail/messages` | GET | organization member: Review transactional messages and their delivery state. |
 | `/orgs/{slug}/mail/messages/{id}` | GET | organization member: Review one message's delivery events without message content. |
 | `/orgs/{slug}/mail/webhooks` | GET | organization member: List delivery-event webhook destinations. |
