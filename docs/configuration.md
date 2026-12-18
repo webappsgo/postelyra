@@ -204,9 +204,12 @@ The headless mail-ingress Agent reads `mail.mode` from its own `agent.yml`:
 `satellite` is the default and `backup` is the alternate. Satellite accepts
 SMTP only from RFC1918 IPv4 and IPv6 ULA sources by default; add explicit
 trusted IP addresses or CIDR ranges with `mail.trusted_sources`. Backup accepts
-public SMTP only for assigned verified domains. The planned native runtime
+public SMTP only for assigned verified domains. The native Agent runtime
 forwards mail to the active Postelyra server/cluster for validation, scanning,
-signing, and final delivery. The server WebUI exposes the same settings. After
+signing, and final delivery. Its current forwarding uses a scoped HTTPS
+handoff; IDEA.md requires SMTP forwarding with verified trusted-IP or per-Agent
+SMTP authentication, so this remains transitional. The server WebUI exposes
+the same settings. After
 enrollment, signed server/cluster desired state takes precedence over local
 configuration.
 
@@ -251,7 +254,8 @@ handoff failures.
 
 The Agent itself has no WebUI. Its `agent.yml` also contains the AI.md-defined
 server connection, identity, health, logging, update, output, and debug
-settings. The standalone native Agent is not yet published.
+settings. `make build` and `make release` build its eight target binaries;
+standalone release assets are not currently published.
 
 ## SMTP relay trust
 

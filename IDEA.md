@@ -309,12 +309,51 @@ operators and must not silently report a message as delivered.
   resumable migration reports.
 - Password Management: Change passwords and enforce password policies for panel and mailbox accounts
 
+#### Enterprise Groupware
+- Shared mailboxes, delegated mailbox access, and administrative delegation
+  use tenant-scoped principals, explicit grants, revocation, and audit events.
+- Calendars and contacts are available through webmail and interoperable
+  CalDAV/CardDAV endpoints, with iCalendar and vCard data formats. CalDAV
+  scheduling, iTIP/iMIP, WebDAV synchronization, and JMAP Core/Mail/Contacts
+  are supported protocol profiles after their RFC and extension requirements
+  are fully reviewed and implemented. JSCalendar and JSContact are data models,
+  not replacements for the CalDAV/CardDAV transports.
+- WebDAV ACL is the canonical resource-sharing model for calendar and contact
+  collections. Webmail, native APIs, and protocol adapters enforce the same
+  tenant-scoped grants and revocation state.
+- Enterprise administration includes retention and legal-hold policy,
+  discovery and export, audit history, shared-resource lifecycle, and
+  organization policy controls. Retention and discovery operations must not
+  bypass authorization or expose another tenant's data.
+- Exchange interoperability is a separate, versioned compatibility target
+  for EWS, Exchange ActiveSync (including calendar and contact extensions),
+  and MAPI/HTTP. Compatibility is not inferred from RFC protocol support and
+  requires its own current Microsoft specification review and client tests.
+- All groupware services build for the eight server targets in SPEC.md. Their
+  protocol and migration conformance suites remain separate from the RFC mail
+  suites and must run across the supported targets before compatibility is
+  claimed.
+
 #### Domain Management
 - Virtual Domains: Host multiple email domains on one server
 - Domain Aliases: Mirror one domain to another
 - Catchall Addresses: Catch-all inbox for undefined addresses
 - Domain DKIM: Per-domain DKIM signing keys (generate, rotate, export DNS records)
 - DNS Helper: Show required DNS records (MX, SPF, DKIM, DMARC)
+
+#### Mail Client Protocols
+- Provide POP3 and IMAP access alongside webmail. IMAP4rev2 (RFC 9051) is
+  the modern baseline, with IMAP4rev1 compatibility for existing clients;
+  POP3 follows RFC 1939 and supports the UTF-8 mode in RFC 6856.
+- Use the standard POP3/POP3S ports 110/995 and IMAP/IMAPS ports 143/993.
+  Offer STARTTLS on the cleartext-assigned ports and implicit TLS on the
+  secure ports. Require TLS 1.2 or later before authentication or protected
+  mailbox operations; never send credentials over cleartext.
+- Publish standards-based service discovery under RFC 6186 and support JMAP
+  Core/Mail as a modern API profile. Each protocol advertises only its
+  implemented capabilities; the exact extension and legacy-client matrix,
+  TLS identity policy, and full RFC conformance evidence are tracked in
+  `docs/native-mail-standards.md` before implementation is claimed complete.
 
 #### Alias & Forwarding
 - Email Aliases: Create aliases pointing to local or remote addresses
@@ -527,11 +566,13 @@ operators and must not silently report a message as delivered.
 - **Forwarding authentication:** Agent-to-server SMTP forwarding uses an
   Organization-verified trusted source IP by default. The verified mail
   domain's current A/AAAA records must include the exact observed source IP;
-  a custom panel domain or an unverified CIDR does not authorize relay. A
-  per-Agent SMTP credential over TLS is the alternate when that source cannot
-  be verified. The control-plane Bearer token remains separate and is never
-  used as an SMTP password. The active server still accepts only assigned
-  verified hosted recipients, so neither path creates an open relay.
+  a custom panel domain or an unverified CIDR does not authorize relay. That
+  trusted-IP path uses ordinary MX delivery on port 25 without SMTP AUTH. When
+  the source cannot be verified, the Agent uses its per-Agent SMTP credential
+  on the port 587 submission listener, after STARTTLS succeeds; public MX on
+  port 25 never accepts AUTH. The control-plane Bearer token remains separate
+  and is never used as an SMTP password. The active server still accepts only
+  assigned verified hosted recipients, so neither path creates an open relay.
 - **`placement`:** `host`.
 - **`agent_privileges`:** `service-user`. AI.md's start checklist binds the
   privileged SMTP listener before dropping to `{internal_name}`. The Agent

@@ -552,7 +552,7 @@ An Agent must read the token from a mode-restricted token file or standard
 input. The token must never be placed in command-line arguments, URLs, logs,
 or reports.
 
-The planned native Agent accepts inbound SMTP mail for assigned verified
+The native Agent accepts inbound SMTP mail for assigned verified
 domains and forwards it to the active server/cluster for validation, scanning,
 application header handling, signing, relay, and final delivery. It prepends
 only the RFC-required `Received` trace field. It has `backup` and
@@ -577,15 +577,19 @@ immediately after acceptance and on new-primary discovery; after transient
 failure, the normal retry interval is no shorter than RFC 5321's 30-minute
 guidance. Configurable bounded exponential backoff and jitter apply, and
 accepted mail does not expire. Spool exhaustion rejects new SMTP mail before
-`250`. Cluster durability, fencing,
-promotion, and failback remain implementation requirements. Deduplication
+`250`. Its current Agent-to-server transport is a scoped HTTPS handoff; IDEA.md
+requires SMTP forwarding with trusted-IP or per-Agent SMTP authentication, so
+this transport remains transitional. Cluster durability, fencing, promotion,
+and failback remain implementation requirements. Deduplication
 prevents another ingress record, processing job, or DSN job; it does not claim
 exactly-once final SMTP delivery beyond the server queue. The currently mounted Postfix health and
 `backup_mx_config` paths apply the mail mode and trusted-source settings through
 the compatibility integration; the first-party native mail server remains an
 unfinished migration item. Reports exclude message bodies, credentials, and
-recipient addresses. The standalone native Agent binary is not yet built or
-published. The scoped `PATCH /{name}` request accepts `name`, `tags`, and
+recipient addresses. `make build` and `make release` build Agent binaries for
+all eight targets. The server does not build or download release assets at
+runtime; operators, images, or packages provision validated assets under
+`{data_dir}/agent/`. The scoped `PATCH /{name}` request accepts `name`, `tags`, and
 `mail: { "mode": "backup|satellite", "trusted_sources": ["CIDR", ...] }`;
 the server validates the mode and CIDRs, records the desired revision, and
 delivers it as signed Agent policy.

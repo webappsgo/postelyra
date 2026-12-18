@@ -47,6 +47,147 @@ errata before finalizing the profile.
 | URI syntax and resolution | [RFC 3986](https://www.rfc-editor.org/rfc/rfc3986), [RFC 7405](https://www.rfc-editor.org/rfc/rfc7405), [RFC 5234](https://www.rfc-editor.org/rfc/rfc5234) | RFC 3986, 5234, and 7405 are **full-text reviewed**; RFC 3986's two verified, one reported, seven held, and eight rejected errata were cataloged. RFC 3986 findings below; current applicability of its reported/held errata and HTTP-specific request-target behavior remain open. |
 | Grammar and normative language | [RFC 5234](https://www.rfc-editor.org/rfc/rfc5234), [RFC 7405](https://www.rfc-editor.org/rfc/rfc7405), [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119), [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174) | RFCs 5234, 7405, 2119, and 8174 are **full-text reviewed**. RFC 5234 errata: 2968 and 3076 are verified technical changes to the ABNF meta-grammar; held reports 2820, 2914, 6172, and 6173 are not adopted; six reports are rejected. RFC 7405 updates RFC 5234 and has one rejected erratum. See ABNF findings below; ABNF is notation, not a protocol conformance claim. |
 
+## Initial enterprise groupware profile research
+
+The product goal includes the Exchange-like groupware capabilities requested
+in IDEA.md: shared mailboxes, delegation, address books, calendars, contacts,
+mobile synchronization, identity, retention, discovery, audit, and
+administrative controls. The following interoperable protocol layers are the
+recommended standards-based profile; this is bounded research, not a completed
+RFC conformance review or an implementation claim.
+
+| Capability | Recommended protocol profile | Boundary and remaining review |
+|---|---|---|
+| Calendar access and data | CalDAV ([RFC 4791](https://www.rfc-editor.org/rfc/rfc4791)) over WebDAV Class 1 ([RFC 4918](https://www.rfc-editor.org/rfc/rfc4918)); iCalendar ([RFC 5545](https://www.rfc-editor.org/rfc/rfc5545)) | Review required reports, recurrence/time-zone behavior, conditional updates, validators, and every applicable update and erratum. WebDAV Class 2 locking is optional and must not be mistaken for a Class 1 requirement. |
+| Calendar scheduling | CalDAV scheduling ([RFC 6638](https://www.rfc-editor.org/rfc/rfc6638)), iTIP ([RFC 5546](https://www.rfc-editor.org/rfc/rfc5546)), and iMIP email transport ([RFC 6047](https://www.rfc-editor.org/rfc/rfc6047)) | Specify organizer/attendee state transitions, authorization, replay behavior, scheduling inbox/outbox, and interaction with native SMTP delivery. |
+| Contacts | CardDAV ([RFC 6352](https://www.rfc-editor.org/rfc/rfc6352)) over WebDAV Class 1 with vCard ([RFC 6350](https://www.rfc-editor.org/rfc/rfc6350)) | Choose supported vCard versions and a preservation policy for unknown properties before enabling transformations. |
+| Incremental synchronization | WebDAV Sync ([RFC 6578](https://www.rfc-editor.org/rfc/rfc6578)) for CalDAV/CardDAV collections | Define token invalidation, reset, deletion, and authorization behavior; do not conflate WebDAV sync tokens with JMAP state. |
+| Mail and contacts API | JMAP Core ([RFC 8620](https://www.rfc-editor.org/rfc/rfc8620)), Mail ([RFC 8621](https://www.rfc-editor.org/rfc/rfc8621)), and Contacts ([RFC 9610](https://www.rfc-editor.org/rfc/rfc9610)) with current applicable updates | Review current updates and capability-specific requirements. JMAP Core/Mail/Contacts do not define a JMAP Calendars transport. |
+| Calendar/contact JSON models | JSCalendar ([RFC 8984](https://www.rfc-editor.org/rfc/rfc8984)) and JSContact ([RFC 9553](https://www.rfc-editor.org/rfc/rfc9553)) | These are data models, not substitutes for CalDAV/CardDAV transport. Define conversion rules and retain source properties when a mapping is not lossless. |
+| Sharing and delegation | WebDAV ACL ([RFC 3744](https://www.rfc-editor.org/rfc/rfc3744)) as the candidate resource-authorization model, mapped consistently to webmail, CalDAV, CardDAV, and JMAP | Base CalDAV/CardDAV does not by itself define the product's complete tenant sharing and delegation policy. Define principal discovery, inheritance, revocation, audit, and cross-tenant denial before implementation. |
+
+EWS, Exchange ActiveSync (including its calendar/contact extensions), and
+MAPI/HTTP are separate versioned Microsoft compatibility targets, not RFC
+conformance profiles. Their target versions, client interoperability,
+licensing, and migration guarantees require separate review against current
+Microsoft Open Specifications and product documentation. Do not infer these
+targets from implementing CalDAV, CardDAV, JMAP, or iCalendar/vCard.
+
+The RFC Editor records currently list verified errata for RFCs 4918, 4791,
+5545, 5546, 6047, 6350, 6352, 8620, and 8984; the records checked for RFCs
+6638, 8621, 9610, and 9670 listed no errata. These records must be reviewed
+for applicability, along with updates and normative dependencies, before the
+profile is frozen. The RFC 4918 example in the AI.md template that describes
+“9 required methods” conflates WebDAV Class 1 behavior with optional Class 2
+locking; that template contradiction is tracked in `TODO.SERVER.md`.
+
+Conformance planning must include protocol discovery, conditional writes,
+resource isolation, recurrence and time-zone fixtures, scheduling transitions,
+vCard round trips, sync-token reset, JMAP batching/state changes, migration
+round trips, concurrency, replay, parser fuzzing, and execution on all eight
+server targets. Keep Microsoft compatibility suites separate from RFC suites.
+The full RFC texts, applicable errata, dependency closure, exact product
+profiles, and interoperability evidence remain open.
+
+## POP3 and IMAP product profile research
+
+IDEA.md now selects POP3 and IMAP mailbox access with standard ports: POP3
+110, implicit-TLS POP3S 995, IMAP 143, and implicit-TLS IMAPS 993. Offer
+STARTTLS on 110/143 and require TLS 1.2 or later before authentication;
+refresh capabilities after TLS, validate service identity, and never send
+credentials on cleartext. The selected IMAP profile is RFC 9051 IMAP4rev2
+with RFC 3501 IMAP4rev1 compatibility. The selected POP3 profile is RFC 1939
+with the UTF-8 mode in RFC 6856. RFC 6186 service discovery and JMAP
+Core/Mail are also in scope. Advertise only capabilities actually implemented.
+
+RFC 9755 replaces RFC 6855 for IMAP4rev1 and does not extend IMAP4rev2; its
+verified Erratum 8697 changes the media type example from `message/rfc` to
+`message/rfc822`. The reviewed RFC Editor records list RFC 1939 verified
+errata 529 and 8627, held 1088, and rejected 4852; RFC 2595 has held errata
+1076 and 3398; RFC 8314 has reported erratum 5326 with applicability
+unresolved; RFC 6857 has verified 3955, reported 6573, and held 5419/6930;
+RFC 9051 has verified 7323/8030/8863, reported 7246/7343/7518/7593/8001,
+and held 6826/9240. Verified RFC 9051 Erratum 7323 affects `BADCHARSET`
+response formatting. RFC 4314 has verified 127/828/831; RFC 7162 has verified
+5055 and reported 8249; RFC 2342 has verified 8033; RFC 5464 has verified
+1691/1692/2785/2786/3868 and rejected 3160; RFC 6154 has reported 5265/5581,
+held 4422, and rejected 5431/8601. The records checked listed no errata for
+RFCs 2449, 1957, 5034, 6186, 6856, 6858, 4315, 5256, 5258, and 8474.
+
+This was bounded review of the current RFC Editor metadata and selected
+protocol sections, not complete line-by-line closure. Extension compatibility
+with IMAP4rev2, IMAP4rev1 fallback details, POP3 legacy downgrading under
+RFCs 6857/6858, SASL mechanism and credential-preparation policy, SRV failure
+and TLS-identity behavior, full normative dependencies, and client
+interoperability tests remain open. Errata statuses must be rechecked when the
+profiles are frozen.
+
+## Spam, malware, and migration design research
+
+This is bounded research from current first-party vendor documentation. It
+does not mean these scanners, classifiers, or importers exist in Postelyra.
+
+### Deterministic feedback learning
+
+Spam decisions should be explainable and reproducible from the message
+features, rule/model version, score components, and recorded disposition.
+Feedback is an authenticated action on a message the submitting mailbox can
+access. Deduplicate by tenant, mailbox, message, and label revision; a repeated
+click contributes nothing, and correcting a label reverses the old
+contribution before adding the new one. Keep training state tenant-isolated,
+bound each mailbox's contribution, and do not train on uncertain or
+classifier-generated labels. Retain encrypted features and feedback events
+only for the configured period; mailbox deletion and retention policy must
+support deterministic unlearning and model rebuilds. The Organization-level
+aggregation quorum and behavior for a single-user Organization remain open
+product decisions.
+
+SpamAssassin documents Bayes thresholds, minimum sample counts, duplicate
+recognition, and correcting a prior label by forgetting and relearning it.
+Rspamd documents per-user classifiers, minimum learning counts, and balanced
+autolearning. These are migration references, not defaults to adopt without
+tenant-specific limits. See the [SpamAssassin configuration
+guide](https://spamassassin.apache.org/full/4.0.x/doc/Mail_SpamAssassin_Conf.html),
+[`sa-learn` documentation](https://spamassassin.apache.org/full/4.0.x/doc/sa-learn.html),
+[Rspamd statistics configuration](https://docs.rspamd.com/configuration/statistic/),
+and [Rspamd's default classifier configuration](https://github.com/rspamd/rspamd/blob/master/conf/statistic.conf).
+
+### Malware scanning and failure handling
+
+Scanner timeout, unavailable engine, stale signatures, unsupported content,
+and resource-limit exhaustion must never be classified as clean. Before SMTP
+acceptance, inability to durably queue the message is a retryable SMTP
+failure. After acceptance, keep the message durably queued and deferred until
+scanning can complete; quarantine detected malware with encryption,
+authorization, provenance, and audited release. Stage signature updates,
+validate them, and retain a last-known-good database. The maximum accepted
+signature age and exact post-acceptance scanner failure policy still need
+implementation decisions and tests.
+
+ClamAV's documentation notes that its TCP daemon interface has no caller
+authentication, so any eventual daemon socket must remain private and
+access-controlled. Its upstream license and the project's `CGO_ENABLED=0`
+build rule require a licensing and integration decision before selecting a
+linked scanner engine. An external `clamd` dependency does not by itself meet
+IDEA.md's first-party replacement goal. See [ClamAV scanning
+documentation](https://docs.clamav.net/manual/Usage/Scanning.html), [signature
+management](https://docs.clamav.net/manual/Usage/SignatureManagement.html),
+and the [upstream license](https://github.com/Cisco-Talos/clamav/blob/main/COPYING.txt).
+
+### Safe migration boundaries
+
+| Source | Safe import direction | State that must be rebuilt or reviewed |
+|---|---|---|
+| SpamAssassin | Parse an explicitly supported static-rule/config subset; import supported allow/block maps. | Never execute Perl plugins or shell actions. Opaque Bayes databases are not portable classifier state; rebuild from authorized labeled examples. |
+| Rspamd | Parse supported static rules, maps, scores, and allow/block lists. | Never load Lua or arbitrary code. Redis classifier state is not portable; rebuild from labeled examples. |
+| Pyzor/Razor | Consider operator-maintained local allow/block policy only when semantics are clear. | Remote reputation services remain disabled; do not transmit message bodies or assume digest state is portable. |
+| Amavis | Parse static policy and quarantine configuration. | Never execute embedded Perl or interpret unknown scan results as clean. Quarantined messages require encrypted, access-controlled import with provenance. |
+| ClamAV | Import supported settings and validated custom signature sources. | Do not copy opaque compiled databases as portable state; use a supported signature update path. |
+| Postgrey | Import supported timing and allowlist policy. | Its transient greylist database is not portable policy state; plan for a rebuild and document SMTP retry effects. |
+| Dovecot and Procmail | Import mailbox/Sieve data through explicit formats and safe transformations. | Never execute imported Procmail recipes, shell commands, or plugins. Unsupported behavior stays in a resumable dry-run report. |
+
+Official references reviewed for this bounded design include [Dovecot Sieve](https://doc.dovecot.org/main/core/plugins/sieve.html), [Procmail recipe syntax](https://www.procmail.org/procmailrc.html), [Amavis documentation](https://www.ijs.si/software/amavisd/amavisd-new-docs.html), [Pyzor documentation](https://pyzor.readthedocs.io/en/latest/), and [Postgrey source](https://github.com/schweikert/postgrey). Complete format/version review, licensing, import fixtures, resumability, cutover/rollback, security review, and eight-target conformance remain open.
+
 ## Full-text RFC 1870 Message Size Declaration review
 
 [RFC 1870](https://www.rfc-editor.org/rfc/rfc1870) is Standards Track STD 10
@@ -417,6 +558,18 @@ rejects new SMTP transactions before `250`. Cluster acknowledgement
 durability, fencing, promotion, split-brain prevention, and failback still
 require implementation and failure-injection verification.
 
+IDEA.md now assigns Agent forwarding authentication to distinct SMTP roles:
+the verified trusted-IP path uses ordinary, recipient-restricted MX delivery
+on port 25 without AUTH; when source verification fails, the Agent uses its
+per-Agent credential on the port 587 submission listener only after STARTTLS.
+The control-plane Bearer token is not an SMTP credential. Public MX on port
+25 never accepts AUTH, and no path may relay to an unassigned recipient.
+RFC 6409 defines the submission role, RFC 3207 says STARTTLS must not be
+required on port 25, and RFCs 8314/8996/8997 define current submission TLS
+requirements. This resolves the Agent port ambiguity; TLS identity, AUTH
+mechanisms, credential lifecycle, and server-side Agent identity checks still
+need full profile review and conformance tests.
+
 The full text of RFC 5321 and its appendices has now been reviewed. The
 minimum SMTP receiver command set includes EHLO, HELO, MAIL, RCPT, DATA, RSET,
 NOOP, QUIT, and VRFY; an SMTP service must accept `Postmaster` at served
@@ -447,11 +600,17 @@ responsibility for delivery or relay and must not lead to frivolous message
 loss. Section 4.4 requires the Agent to prepend a `Received` trace field
 without changing or deleting existing trace lines; no other message mutation
 is permitted for an SMTP relay. Section 4.5.4.2 also expects a pending
-port-25 listener and support for multiple concurrent SMTP connections. This
+port-25 listener and support for multiple concurrent SMTP connections.
 The queue contract above is a product decision derived from accepting
 responsibility at SMTP `250`; its wire-level acknowledgement and durable
-cluster guarantees still need implementation and verification. The RFC 5321
-normative dependencies, current updates, and errata remain pending review.
+cluster guarantees still need implementation and verification. The current
+RFC Editor record lists RFC 7504 as an update to RFC 5321, with no obsoleting
+RFC, and three verified errata: 1683 changes registered-clause trace-field
+ABNF and affects `Received` parser conformance; 4198 corrects SMTP reply-code
+role guidance; and 2578 is editorial. Six additional errata are held and six
+are rejected. Review each erratum for implementation applicability; the
+complete SMTP normative-dependency closure and conformance evidence remain
+open.
 
 ## Confirmed findings from initial DMARC review
 

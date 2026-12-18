@@ -34,3 +34,15 @@ Scope: PART 17 server-rendered admin/public pages and directly related route doc
 ## Passes 1–4 and 6
 
 Not audited in this scoped page review.
+
+## Pass 4: Documentation Completeness (continued)
+
+- [ ] README Agent status: it said the native Agent was unavailable even though `src/agent` implements SMTP ingress, encrypted spool, and HTTPS forwarding. README now distinguishes the available transitional implementation from the required SMTP forwarding contract; remove this audit item after the documentation change is committed.
+- [ ] README native-feature status: it described all native mail features as unshipped despite existing transactional intake, queue controls, system-alias management/import, graphs, reports, and basic diagnostics. README now separates implemented pieces from the unfinished native delivery platform; remove this item after commit.
+- [ ] Documentation landing page status: `docs/index.md` described the native platform and Agent only as planned and obscured the partially implemented state. It now identifies available native administration and transactional features and names unfinished mail capabilities; remove this item after commit.
+- [ ] API guide Agent status: `docs/api.md` called the implemented Agent planned and stated its binaries were not built, contradicting `make build`/`make release`'s eight-target build matrix. It now documents the transitional HTTPS transport and the actual build/runtime asset provisioning split; remove this item after commit.
+- [ ] Configuration guide Agent status: `docs/configuration.md` called the native runtime planned and described the Agent as unpublished without distinguishing buildable binaries from release assets. It now documents the existing runtime, transitional handoff, and eight-target local build; remove this item after commit.
+
+## Pass 3: Logic and Correctness (continued)
+
+- [ ] Primary-admin credential recovery accepted concurrent requests using the same pending setup token. Both could commit a replacement profile-token hash, so one successful response could contain a token immediately invalidated by the other request. `Service.setupRecoveryMu` now serializes recovery within a process, and `TestRecoverPrimaryAdminCredentialsPreservesUnrelatedState` now races two calls and requires exactly one success. Validate this regression and assess cluster-wide serialization before removing this item after commit.
