@@ -215,6 +215,9 @@ mail:
   mode: satellite
   trusted_sources: []
   spool_max_bytes: 1073741824
+  retry_interval: 30m
+  retry_max_interval: 24h
+  retry_jitter_percent: 20
 smtp:
   enabled: true
   address: "[::]"
@@ -226,17 +229,25 @@ smtp:
 
 `smtp.enabled`, `smtp.address`, and `smtp.port` define the inbound listener.
 The standard SMTP port is 25 and the listener is enabled by default because
-ingress is the Agent's core function. Local certificate and key paths enable
+ingress is the Agent's core function. CLI `--address` and `--port` flags
+override their file values, and `SMTP_PORT` overrides the configured port.
+Local certificate and key paths enable
 STARTTLS; their private-key bytes are never
 sent in signed control-plane instructions. The listener does not offer SMTP
-AUTH for server-to-server delivery. These Agent SMTP settings are schema
-defaults only at present: the runtime still configures Postfix and does not
-start the native listener or forwarder.
+AUTH for server-to-server delivery. The listener is required for Agent
+operation; legacy configuration with `smtp.enabled: false` is rejected instead
+of switching to host Postfix management. SMTP handoff currently uses a scoped
+HTTPS endpoint and does not yet implement IDEA.md's required Agent-to-server
+SMTP transport.
 
 `mail.spool_max_bytes` sets the encrypted durable queue limit and defaults to
-1 GiB. Exhaustion must reject new SMTP messages before `250`; accepted entries
-are never expired to free space. The setting is currently schema-only because
-the native Agent listener and forwarder are not connected.
+1 GiB. Exhaustion rejects new SMTP messages before `250`; accepted entries
+are never expired to free space. `mail.retry_interval` defaults to 30 minutes
+and rejects smaller values, `mail.retry_max_interval` defaults to 24 hours,
+and `mail.retry_jitter_percent` defaults to 20 with a range of 0–50. Retry
+intervals use bounded exponential backoff with positive jitter, so jitter
+never shortens the minimum interval. The Agent retains entries after transient
+handoff failures.
 
 The Agent itself has no WebUI. Its `agent.yml` also contains the AI.md-defined
 server connection, identity, health, logging, update, output, and debug
@@ -406,17 +417,24 @@ its membership row.
 ## Cluster secrets
 
 In Cluster Mode, secret values are encrypted in the `srv_secrets` table; the
-encryption key itself stays local and is distributed only through the
-authenticated join and key-rotation flows. When the table is empty, the first
+encryption key itself is never stored there and is sent through the
+token-protected join bootstrap. A joining node receives only that key, its
+database/cache connection credentials, and connection TLS files; it reads
+other server secrets from `srv_secrets` and application secrets from the
+shared database after connecting. Encryption-key rotation currently fails
+closed until the full re-encryption and cluster-propagation contract is
+implemented. When the table is empty, the first
 initializing node seeds it from its `secrets.yml`; existing table rows are
 authoritative. Each node polls the shared version every five seconds and
 atomically mirrors database values to its own `secrets.yml`, preserving the
 local encryption key and comments and using mode `0600`. A local file edit is
-detected by the configuration watcher and can be written to the shared store
-if the cluster version has not changed since that node's last sync. If the
-version has changed, the node reloads the shared snapshot and discards its
-local edit. Concurrent edits are not resolved per key, so a later write can
-replace an earlier one. Secret changes made through Admin, CLI, or API paths
-are not currently guaranteed to synchronize through this mechanism. Secret
-values are never logged. The `server.d/cluster.yml` shared-settings mirror
-does not contain secrets.
+detected by the configuration watcher and written to the shared store only
+when each changed row still has the version that node read. A conflict reloads
+the current shared snapshot and discards the losing edit for that key; edits to
+independent keys in the same file are still propagated. If applying a shared
+snapshot causes configuration reload to fail, the previous secrets file is
+restored and the node retains its last successfully loaded settings. Invalid
+or unreadable secret files are preserved and the sync failure is logged without
+including secret values. Secret changes made through Admin, CLI, or API paths
+are not currently guaranteed to synchronize through this mechanism. The
+`server.d/cluster.yml` shared-settings mirror does not contain secrets.

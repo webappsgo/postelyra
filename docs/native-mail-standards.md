@@ -29,22 +29,54 @@ errata before finalizing the profile.
 | Scope | RFC/standards coverage to resolve | Current review status and decisions still needed |
 |---|---|---|
 | SMTP receiving, relay, queue, DSN | [RFC 5321](https://www.rfc-editor.org/rfc/rfc5321), [RFC 7504](https://www.rfc-editor.org/rfc/rfc7504), [RFC 7505](https://www.rfc-editor.org/rfc/rfc7505), [RFC 3461](https://www.rfc-editor.org/rfc/rfc3461), [RFC 3463](https://www.rfc-editor.org/rfc/rfc3463), [RFC 3464](https://www.rfc-editor.org/rfc/rfc3464), [RFC 5248](https://www.rfc-editor.org/rfc/rfc5248), [RFC 7372](https://www.rfc-editor.org/rfc/rfc7372), [RFC 2920](https://www.rfc-editor.org/rfc/rfc2920), [RFC 6152](https://www.rfc-editor.org/rfc/rfc6152), [RFC 6531](https://www.rfc-editor.org/rfc/rfc6531), [RFC 6533](https://www.rfc-editor.org/rfc/rfc6533), [RFC 6530](https://www.rfc-editor.org/rfc/rfc6530) | RFCs 5321, 7504, 7505, 3461, 3463, 3464, 5248, 7372, 2920, 6152, 6531, 6533, and 6530 are **full-text reviewed**. RFC 7372 updates RFC 7208 and registers authentication-specific enhanced status codes X.7.20–X.7.26; it does not require operators to disclose those local-policy decisions. IANA's current enhanced status registry was checked; RFC Editor Erratum 8207 for RFC 5248 remains **reported**, claiming X.5.3's associated basic status should be 452 rather than 451. RFC 6531 obsoletes RFC 5336; its current errata page has verified technical Erratum 7580 (clarifies that RFC 5321 address rules are extended, not replaced) and held technical Erratum 4996 (clarifies the non-ASCII range for `atext`). RFC 6533 obsoletes RFC 5337, updates RFCs 3461, 3464, 3798, and 6522, and has no matching RFC Editor errata. It requires SMTPUTF8+DSN servers to accept UTF-8 ORCPT and defines internationalized DSN/MDN media types. RFC 6530 obsoletes RFCs 4952, 5504, and 5825 and has no matching errata. It rejects in-transit address downgrading, requires capable relays to negotiate SMTPUTF8 or reject/return, and requires coordinated EAI support across transport, headers, and notifications. The product SMTP profile is recorded in IDEA.md: restricted unauthenticated inbound MX on port 25, no AUTH before TLS, authenticated submission with STARTTLS on 587 or implicit TLS on 465, and outbound MX delivery using opportunistic STARTTLS except where authenticated DANE/MTA-STS policy requires TLS. SMTP AUTH is never accepted on a cleartext connection; Tor/I2P mail requires account authentication. Remaining DSN/extension behavior, full TLS policy, RFC dependency and errata applicability, queue/retry conformance, and implementation evidence remain open. |
-| SMTP submission, AUTH, TLS | [RFC 6409](https://www.rfc-editor.org/rfc/rfc6409), [RFC 8314](https://www.rfc-editor.org/rfc/rfc8314), [RFC 4954](https://www.rfc-editor.org/rfc/rfc4954), [RFC 3207](https://www.rfc-editor.org/rfc/rfc3207), [RFC 4422](https://www.rfc-editor.org/rfc/rfc4422), [RFC 4616](https://www.rfc-editor.org/rfc/rfc4616), [RFC 5034](https://www.rfc-editor.org/rfc/rfc5034), [RFC 8997](https://www.rfc-editor.org/rfc/rfc8997), [RFC 8996](https://www.rfc-editor.org/rfc/rfc8996) | RFCs 6409, 8314, 4954, 3207, 4422, 4616, 5034, 8997, and 8996 are **full-text reviewed**. RFC 8997 updates RFC 8314: email submission and access use TLS 1.2 or later, and TLS 1.0/1.1 are deprecated. RFC 8996 prohibits negotiating TLS 1.0/1.1; TLS servers accept any `03xx` ClientHello record-layer version but do not negotiate either deprecated version. Define exact port 25/465/587 profiles, STARTTLS behavior, implicit TLS, AUTH mechanisms, cleartext credential policy, and current TLS-version requirements. |
+| SMTP message-size declaration | [RFC 1870](https://www.rfc-editor.org/rfc/rfc1870) and its current SMTP base [RFC 5321](https://www.rfc-editor.org/rfc/rfc5321) | RFC 1870 is **full-text reviewed**. It is STD 10, obsoletes RFC 1653, and had no RFC Editor errata entries on 2026-12-16. It defines EHLO `SIZE` advertisement and the `MAIL FROM SIZE` parameter, including byte-counting, temporary `452` storage failure, and fixed-limit `552` rejection. The Agent advertises a fixed maximum that reserves capacity for its required `Received` trace field; its test covers the advertised limit and pre-transfer rejection of an oversized declaration. Complete SMTP interoperability and implementation evidence remain open. |
+| SMTP submission, AUTH, TLS | [RFC 6409](https://www.rfc-editor.org/rfc/rfc6409), [RFC 8314](https://www.rfc-editor.org/rfc/rfc8314), [RFC 4954](https://www.rfc-editor.org/rfc/rfc4954), [RFC 3207](https://www.rfc-editor.org/rfc/rfc3207), [RFC 4422](https://www.rfc-editor.org/rfc/rfc4422), [RFC 4616](https://www.rfc-editor.org/rfc/rfc4616), [RFC 5034](https://www.rfc-editor.org/rfc/rfc5034), [RFC 8997](https://www.rfc-editor.org/rfc/rfc8997), [RFC 8996](https://www.rfc-editor.org/rfc/rfc8996) | RFCs 6409, 8314, 4954, 3207, 4422, 4616, 5034, 8997, and 8996 are **full-text reviewed**. RFC 8997 updates RFC 8314: email submission and access use TLS 1.2 or later, and TLS 1.0/1.1 are deprecated. RFC 8996 prohibits negotiating TLS 1.0/1.1; TLS servers accept any `03xx` ClientHello record-layer version but do not negotiate either deprecated version. IDEA.md defines the product's port 25 MX, 465 implicit-TLS submission, and 587 STARTTLS submission roles. The detailed AUTH mechanisms, TLS identity/cipher profile, and conformance evidence remain open. |
 | POP3/POP3S | [RFC 1939](https://www.rfc-editor.org/rfc/rfc1939), [RFC 2449](https://www.rfc-editor.org/rfc/rfc2449), [RFC 1957](https://www.rfc-editor.org/rfc/rfc1957), [RFC 5034](https://www.rfc-editor.org/rfc/rfc5034), [RFC 6186](https://www.rfc-editor.org/rfc/rfc6186), [RFC 2782](https://www.rfc-editor.org/rfc/rfc2782), [RFC 2595](https://www.rfc-editor.org/rfc/rfc2595), [RFC 8314](https://www.rfc-editor.org/rfc/rfc8314), [RFC 6856](https://www.rfc-editor.org/rfc/rfc6856), [RFC 8265](https://www.rfc-editor.org/rfc/rfc8265), [RFC 6857](https://www.rfc-editor.org/rfc/rfc6857), [RFC 6858](https://www.rfc-editor.org/rfc/rfc6858) | RFCs 1939, 2449, 6856, 5034, 1957, 6186, 2782, and 2595 are **full-text reviewed**. RFC 6856 obsoletes RFC 5721 and has no matching RFC Editor errata. It defines the POP3 `UTF8` mode, optional UTF-8 credentials via the `USER` argument to the `UTF8` capability, and `LANG`; when UTF-8 mode is not enabled, a server must not send non-ASCII message text as-is and must reject retrieval or supply a standards-defined surrogate. It prohibits `STLS` after successful `UTF8`. RFC 6857 and RFC 6858 define different legacy-client surrogate approaches; their review and errata are recorded below. RFC 6856 permits SASLprep or a Standards Track successor for credentials; RFC 8265 was reviewed as the current PRECIS successor framework, but its rules must not silently replace protocol-specific behavior without an explicit interoperability policy. RFC 1939 is STD 53 and is updated by RFCs 1957, 2449, 6186, and 8314; RFC 2449 updates RFC 1939. RFC 1957 is Informational and records observed client dependencies on UIDL, TOP, and a space after the status indicator; it does not make them protocol requirements. RFC 6186 updates RFCs 1939 and 3501 and defines SRV-based client discovery. RFC 2782 defines SRV priority and weight processing, obsoletes RFC 2052, and is updated by RFCs 6335 and 8553. Its errata include verified editorial erratum 6600, technical erratum 8120 held for document update, and rejected erratum 2984. RFC 2595 is updated by RFCs 4616, 7817, and 8314; its two errata (1076 technical, 3398 editorial) are held for document update. RFC 8314's full text is reviewed, but the selected listener profile and updated TLS policy still need to be finalized. Decide supported capabilities, UTF-8 mode and credential profile, deletion/UIDL semantics, AUTH/TLS transitions, discovery records, and listener policy. |
-| IMAP/IMAPS | [RFC 9051](https://www.rfc-editor.org/rfc/rfc9051), [RFC 6186](https://www.rfc-editor.org/rfc/rfc6186), [RFC 2782](https://www.rfc-editor.org/rfc/rfc2782), [RFC 2595](https://www.rfc-editor.org/rfc/rfc2595), [RFC 8314](https://www.rfc-editor.org/rfc/rfc8314), [RFC 4314](https://www.rfc-editor.org/rfc/rfc4314), [RFC 4315](https://www.rfc-editor.org/rfc/rfc4315), [RFC 5256](https://www.rfc-editor.org/rfc/rfc5256), [RFC 7162](https://www.rfc-editor.org/rfc/rfc7162), [RFC 2087](https://www.rfc-editor.org/rfc/rfc2087), [RFC 2342](https://www.rfc-editor.org/rfc/rfc2342), [RFC 6855](https://www.rfc-editor.org/rfc/rfc6855), [RFC 9755](https://www.rfc-editor.org/rfc/rfc9755), [RFC 8474](https://www.rfc-editor.org/rfc/rfc8474), [RFC 6857](https://www.rfc-editor.org/rfc/rfc6857), [RFC 6858](https://www.rfc-editor.org/rfc/rfc6858) | RFC 9051, RFC 9755, RFC 6186, RFC 2782, and RFC 2595 are **full-text reviewed**. RFC 9051 obsoletes RFC 3501 and includes the UTF-8 behavior described by RFC 6855; RFC 9755 obsoletes RFC 6855 and applies the UTF-8 extension to IMAP4rev1, while explicitly not extending IMAP4rev2. RFC 6855's verified technical Erratum 4029 is superseded by RFC 9755's added charset guidance. RFC 9755's verified technical Erratum 8697 corrects `message/rfc` to `message/rfc822` in Section 6. RFC 6857 and 6858 define post-delivery surrogates for legacy clients, but RFC 6858's IMAP size and response-code changes explicitly update RFC 3501; their compatibility with IMAP4rev2 and current client profiles remains to be checked. RFC 6186 defines SRV-based discovery and updates RFCs 1939 and 3501. RFC 2782 defines SRV priority and weight processing, obsoletes RFC 2052, and is updated by RFCs 6335 and 8553; its errata include verified editorial erratum 6600, technical erratum 8120 held for document update, and rejected erratum 2984. RFC 2595 is updated by RFCs 4616, 7817, and 8314; its two errata (1076 technical, 3398 editorial) are held for document update. RFC 8314's full text is reviewed, but the selected listener profile and updated TLS policy still need to be finalized. Other listed IMAP extensions remain pending (including checking RFC 7162 applicability against RFC 9051). Decide extension profile, ACL/delegation mapping, quotas, sort/thread, resynchronization, legacy-client behavior, object IDs, discovery, and TLS policy. |
+| IMAP/IMAPS | [RFC 9051](https://www.rfc-editor.org/rfc/rfc9051), [RFC 6186](https://www.rfc-editor.org/rfc/rfc6186), [RFC 2782](https://www.rfc-editor.org/rfc/rfc2782), [RFC 2595](https://www.rfc-editor.org/rfc/rfc2595), [RFC 8314](https://www.rfc-editor.org/rfc/rfc8314), [RFC 4314](https://www.rfc-editor.org/rfc/rfc4314), [RFC 4315](https://www.rfc-editor.org/rfc/rfc4315), [RFC 5256](https://www.rfc-editor.org/rfc/rfc5256), [RFC 7162](https://www.rfc-editor.org/rfc/rfc7162), [RFC 2087](https://www.rfc-editor.org/rfc/rfc2087), [RFC 2342](https://www.rfc-editor.org/rfc/rfc2342), [RFC 5258](https://www.rfc-editor.org/rfc/rfc5258), [RFC 5464](https://www.rfc-editor.org/rfc/rfc5464), [RFC 6154](https://www.rfc-editor.org/rfc/rfc6154), [RFC 6855](https://www.rfc-editor.org/rfc/rfc6855), [RFC 9755](https://www.rfc-editor.org/rfc/rfc9755), [RFC 8474](https://www.rfc-editor.org/rfc/rfc8474), [RFC 6857](https://www.rfc-editor.org/rfc/rfc6857), [RFC 6858](https://www.rfc-editor.org/rfc/rfc6858) | RFC 9051, RFC 9755, RFC 6186, RFC 2782, RFC 2595, RFC 5258, and RFC 6154 are **full-text reviewed**; RFC 5258 has no matching errata, obsoletes RFC 3348, and updates RFC 2193; RFC 6154 has rejected erratum 8601, which proposed an `Updates: 3501` header and was rejected because the RFC authors confirmed it does not update RFC 3501. RFC 9051 obsoletes RFC 3501 and includes the UTF-8 behavior described by RFC 6855; RFC 9755 obsoletes RFC 6855 and applies the UTF-8 extension to IMAP4rev1, while explicitly not extending IMAP4rev2. RFC 6855's verified technical Erratum 4029 is superseded by RFC 9755's added charset guidance. RFC 9755's verified technical Erratum 8697 corrects `message/rfc` to `message/rfc822` in Section 6. RFC 6857 and 6858 define post-delivery surrogates for legacy clients, but RFC 6858's IMAP size and response-code changes explicitly update RFC 3501; their compatibility with IMAP4rev2 and current client profiles remains to be checked. RFC 6186 defines SRV-based discovery and updates RFCs 1939 and 3501. RFC 2782 defines SRV priority and weight processing, obsoletes RFC 2052, and is updated by RFCs 6335 and 8553; its errata include verified editorial erratum 6600, technical erratum 8120 held for document update, and rejected erratum 2984. RFC 2595 is updated by RFCs 4616, 7817, and 8314; its two errata (1076 technical, 3398 editorial) are held for document update. RFC 8314's full text is reviewed, but the selected listener profile and updated TLS policy still need to be finalized. Other listed IMAP extensions remain pending, including RFC 5258 LIST-EXTENDED compatibility with RFC 9051 and RFC 7162 applicability against RFC 9051. Decide extension profile, ACL/delegation mapping, quotas, sort/thread, resynchronization, legacy-client behavior, object IDs, discovery, and TLS policy. |
 | Email service discovery | [RFC 6186](https://www.rfc-editor.org/rfc/rfc6186), [RFC 2782](https://www.rfc-editor.org/rfc/rfc2782), [RFC 6335](https://www.rfc-editor.org/rfc/rfc6335), [RFC 8552](https://www.rfc-editor.org/rfc/rfc8552), [RFC 8553](https://www.rfc-editor.org/rfc/rfc8553), [RFC 7673](https://www.rfc-editor.org/rfc/rfc7673) | RFCs 6186, 2782, 6335, 8552, 8553, and 7673 are **full-text reviewed**; RFC 7673 has no matching errata. RFC 8553 is BCP 222 and updates RFCs 2782 and 6186, aligning SRV underscored protocol labels with the RFC 8552 IANA registry model; the global protocol label SHOULD be registered there and SRV wire behavior is unchanged. RFC 8552 requires public specifications that use underscored names to register the global name; it notes wildcard DNS answers can include underscored names outside their intended context. RFC 6335 requires SRV service labels to use valid service names and says they SHOULD be registered with IANA. The IANA Service Name and Port registry was checked on 2026-12-15 and contains `imap`, `imaps`, `pop3`, `pop3s`, and `submission` with their standard ports; the DNS registry contains SRV `_tcp` under RFC 2782. RFC 8552 errata include eight verified editorial reports (6551, 6772, 6777, 7064–7068) and one held editorial report (5665); RFCs 6186 and 8553 have no matching errata. RFC 6335 erratum 3814 is verified technical but DCCP-specific; erratum 4999 is held technical and concerns an unreachable port assignee, outside email discovery. The service-specific discovery profile remains open. |
-| Sieve and ManageSieve | [RFC 5228](https://www.rfc-editor.org/rfc/rfc5228), [RFC 5804](https://www.rfc-editor.org/rfc/rfc5804), [RFC 5229](https://www.rfc-editor.org/rfc/rfc5229), [RFC 6785](https://www.rfc-editor.org/rfc/rfc6785), [RFC 9042](https://www.rfc-editor.org/rfc/rfc9042), [RFC 5230](https://www.rfc-editor.org/rfc/rfc5230), [RFC 5231](https://www.rfc-editor.org/rfc/rfc5231), [RFC 5232](https://www.rfc-editor.org/rfc/rfc5232), [RFC 5233](https://www.rfc-editor.org/rfc/rfc5233), [RFC 5235](https://www.rfc-editor.org/rfc/rfc5235), [RFC 5260](https://www.rfc-editor.org/rfc/rfc5260), [RFC 5429](https://www.rfc-editor.org/rfc/rfc5429), [RFC 5435](https://www.rfc-editor.org/rfc/rfc5435), [RFC 5703](https://www.rfc-editor.org/rfc/rfc5703), [RFC 6609](https://www.rfc-editor.org/rfc/rfc6609), [RFC 7352](https://www.rfc-editor.org/rfc/rfc7352), [RFC 5293](https://www.rfc-editor.org/rfc/rfc5293) | RFC 5228 is **full-text reviewed**; its errata page has one verified editorial correction (5579: change the invalid lowercase `100k` example to `100K`). It obsoletes RFC 3028 and is updated by RFCs 5229, 5429, 6785, and 9042. RFC 5804 is **full-text reviewed**; its RFC Editor errata page lists verified technical errata 2655 and 7825, verified editorial erratum 6345, and held technical erratum 2635. RFC 5228 is updated by RFCs 5229, 5429, 6785, and 9042; all extensions remain **pending** full-text review and selection. Define the complete current extension set, ManageSieve behavior, registry capabilities, and conformance profile before implementation; follow the protocol findings below.
+| Sieve and ManageSieve | [RFC 5228](https://www.rfc-editor.org/rfc/rfc5228), [RFC 5804](https://www.rfc-editor.org/rfc/rfc5804), [RFC 5229](https://www.rfc-editor.org/rfc/rfc5229), [RFC 6785](https://www.rfc-editor.org/rfc/rfc6785), [RFC 9042](https://www.rfc-editor.org/rfc/rfc9042), [RFC 5230](https://www.rfc-editor.org/rfc/rfc5230), [RFC 5231](https://www.rfc-editor.org/rfc/rfc5231), [RFC 5232](https://www.rfc-editor.org/rfc/rfc5232), [RFC 5233](https://www.rfc-editor.org/rfc/rfc5233), [RFC 5235](https://www.rfc-editor.org/rfc/rfc5235), [RFC 5260](https://www.rfc-editor.org/rfc/rfc5260), [RFC 5429](https://www.rfc-editor.org/rfc/rfc5429), [RFC 5435](https://www.rfc-editor.org/rfc/rfc5435), [RFC 6068](https://www.rfc-editor.org/rfc/rfc6068), [RFC 8580](https://www.rfc-editor.org/rfc/rfc8580), [RFC 3834](https://www.rfc-editor.org/rfc/rfc3834), [RFC 8579](https://www.rfc-editor.org/rfc/rfc8579), [RFC 5703](https://www.rfc-editor.org/rfc/rfc5703), [RFC 6609](https://www.rfc-editor.org/rfc/rfc6609), [RFC 7352](https://www.rfc-editor.org/rfc/rfc7352), [RFC 5293](https://www.rfc-editor.org/rfc/rfc5293) | RFCs 5228, 5229, 5429, 5804, 6785, 9042, 5230, 5231, 5232, 5233, 5235, 5260, 5435, 5436, 3834, 6068, 8579, and 8580 are **full-text reviewed**; RFC 5228 erratum 5579 is verified editorial; RFC 5229 erratum 5015 is verified technical; RFC 5429 has held editorial erratum 5159 (correct `non-US-ACSII` to `non-US-ASCII`); RFCs 6785 and 9042 have no matching errata; RFC 5230 has verified technical errata 2035 and 6294; RFC 5231 has no matching errata and obsoletes RFC 3431; RFC 5232 has two verified editorial errata, 4952 and 4953, correcting its examples; RFC 5233 obsoletes RFC 3598 and has verified editorial erratum 3079 plus rejected editorial erratum 1331; RFC 5235 obsoletes RFC 3685 and has no matching errata; RFC 5260 has verified technical errata 1836 and 6349; RFCs 5435, 5436, and 8580 have no matching errata; RFC 3834 has verified technical erratum 223, correcting `>From` to `From`; RFC 6068 has verified technical erratum 7919 and editorial erratum 4020, three held errata (4706, 3265, 8588), and rejected erratum 3491; RFC 8579 has verified technical erratum 5877, correcting its final example from `:contains` to `:matches`; RFC 5435 is updated by RFC 8580, and RFC 5436 updates RFC 3834; RFC 8580 updates RFCs 5230 and 5435. RFC 5229 updates RFC 5228 and is itself updated by RFC 5173; RFCs 5429, 6785, and 9042 update RFC 5228. RFC 5804's errata page lists verified technical errata 2655 and 7825, verified editorial erratum 6345, and held technical erratum 2635. RFC 5435 requires the mailto notification method specified by RFC 5436; RFC 5436 uses the mailto URI scheme from RFC 2368, now obsoleted by RFC 6068. RFC 5429's dependencies, RFC 6785's current IMAP/metadata/Sieve profile, and RFC 9042's dependencies, the RFC 5435 update/dependency set, and RFC 6068's current IDNA and URI dependency profile require review; the remaining listed extensions are **pending** review and selection. Define the complete current extension set, ManageSieve behavior, registry capabilities, and conformance profile before implementation; follow the protocol findings below.
 | MIME, message format, internationalized email | [RFC 5322](https://www.rfc-editor.org/rfc/rfc5322), [RFC 6854](https://www.rfc-editor.org/rfc/rfc6854), [RFC 2045](https://www.rfc-editor.org/rfc/rfc2045), [RFC 2046](https://www.rfc-editor.org/rfc/rfc2046), [RFC 2047](https://www.rfc-editor.org/rfc/rfc2047), [RFC 2049](https://www.rfc-editor.org/rfc/rfc2049), [RFC 2183](https://www.rfc-editor.org/rfc/rfc2183), [RFC 2231](https://www.rfc-editor.org/rfc/rfc2231), [RFC 6531](https://www.rfc-editor.org/rfc/rfc6531), [RFC 6532](https://www.rfc-editor.org/rfc/rfc6532), [RFC 6533](https://www.rfc-editor.org/rfc/rfc6533), [RFC 6530](https://www.rfc-editor.org/rfc/rfc6530) | RFCs 5322, 6854, 2045, 2046, 2047, 2049, 2183, 2231, 6531, 6532, 6533, and 6530 are **full-text reviewed**, including current errata records. RFC 5322 lists eight verified, ten held, and thirteen rejected errata; RFC 6854 has none; RFC 2045 has verified Errata 2586, 512, and 7120, held Erratum 3442, and rejected Erratum 3950; RFC 2046 has ten verified, two held, one reported, and one rejected erratum; RFC 2047 has two verified technical, three held, and one rejected erratum; RFC 2049 has one verified technical and one held editorial erratum; RFC 2183 has three verified errata and one reported technical erratum; RFC 2231 has five verified, one held, and one reported erratum; RFC 6531 has one verified technical and one held technical erratum; RFC 6532 has one verified editorial and one reported technical erratum; RFC 6533 and RFC 6530 have no matching errata. RFC 5322 obsoletes RFC 2822 and updates RFC 4021; RFC 6854 updates RFC 5322; RFC 2045 lists updates by RFCs 2184, 2231, 5335, and 6532; RFC 2046 obsoletes RFCs 1521, 1522, and 1590 and is updated by RFCs 2646, 3798, 5147, 6657, and 8098; RFC 2047 obsoletes RFCs 1521, 1522, and 1590 and is updated by RFCs 2184 and 2231; RFC 2049 obsoletes RFCs 1521, 1522, and 1590; RFC 2183 updates RFC 1806 and is updated by RFCs 2184 and 2231; RFC 2231 updates RFCs 2045, 2047, and 2183 and obsoletes RFC 2184; RFC 6531 obsoletes RFC 5336; RFC 6532 obsoletes RFC 5335 and updates RFC 2045; RFC 6533 obsoletes RFC 5337 and updates RFCs 3461, 3464, 3798, and 6522; RFC 6530 obsoletes RFCs 4952, 5504, and 5825. RFC 2183 Erratum 5330 remains reported and questions the token/quoted-string filename guidance; follow the grammar and updates rather than the proposed correction until resolved. RFC 2231 Errata 476, 477, 478, 590, and 7326 are verified; 477/478/7326 correct ABNF and 478 restores the RFC 2047 encoding component. Erratum 3269 is held and clarifies that parameter continuations must not alter critical boundary/charset values; reported Erratum 5701 questions regular parameter names with section syntax. Preserve interoperability and do not adopt proposed errata without status changes. RFC 2049 Erratum 3933 corrects a cross-reference; held Erratum 5470 clarifies that unknown transfer encodings apply to a MIME entity. RFC 6531 requires server support for and advertisement of 8BITMIME; its SMTPUTF8 semantics are documented in the SMTP section. RFC 6532 Erratum 3153 corrects a cross-reference; reported Erratum 6036 questions whether RFC 6532 also extends the RFC 2045 MIME `token` grammar. Do not treat that proposal as adopted. RFC 6533 is full-text reviewed; RFC 6530 is full-text reviewed. Parser/generator profile, MIME nesting and limits, attachment filenames, header encoding, downgrade behavior, SMTPUTF8 negotiation, and DSN internationalization and current message/global/DSN conformance remain open. |
-| SPF, DKIM, DMARC, ARC, auth results | [RFC 7208](https://www.rfc-editor.org/rfc/rfc7208), [RFC 6376](https://www.rfc-editor.org/rfc/rfc6376), [RFC 8301](https://www.rfc-editor.org/rfc/rfc8301), [RFC 8463](https://www.rfc-editor.org/rfc/rfc8463), [RFC 9989](https://www.rfc-editor.org/rfc/rfc9989), [RFC 9990](https://www.rfc-editor.org/rfc/rfc9990), [RFC 9991](https://www.rfc-editor.org/rfc/rfc9991), [RFC 8617](https://www.rfc-editor.org/rfc/rfc8617), [RFC 8601](https://www.rfc-editor.org/rfc/rfc8601) | **Bounded review** only, as detailed below. RFC 6376/7208 plus cited updates and RFC 9989–9991 have been identified, not fully reviewed; RFC 8601/8617 also need full review. Decide verifier/signing roles, algorithms/key rotation, alignment, policy application, report handling, ARC trust, and Authentication-Results trust boundaries. |
+| SPF, DKIM, DMARC, ARC, auth results | [RFC 7208](https://www.rfc-editor.org/rfc/rfc7208), [RFC 6376](https://www.rfc-editor.org/rfc/rfc6376), [RFC 8301](https://www.rfc-editor.org/rfc/rfc8301), [RFC 8463](https://www.rfc-editor.org/rfc/rfc8463), [RFC 8032](https://www.rfc-editor.org/rfc/rfc8032), [RFC 6234](https://www.rfc-editor.org/rfc/rfc6234), [RFC 4086](https://www.rfc-editor.org/rfc/rfc4086), [RFC 9989](https://www.rfc-editor.org/rfc/rfc9989), [RFC 9990](https://www.rfc-editor.org/rfc/rfc9990), [RFC 9991](https://www.rfc-editor.org/rfc/rfc9991), [RFC 8617](https://www.rfc-editor.org/rfc/rfc8617), [RFC 8601](https://www.rfc-editor.org/rfc/rfc8601) | RFCs 6376, 7208, 8301, 8463, 8601, and 8617 have full-text review sections below. RFC 8032's Ed25519 profile sections and security considerations were reviewed; the RFC is Informational and has six verified, four held-for-document-update, and one rejected erratum. RFC 7748 is also Informational; its full text and errata were reviewed (four verified, one held, four rejected). RFC 6234's SHA-256/SHA-512 algorithm and security sections and current errata were reviewed (one verified, two reported, one held); the RFC is Informational. RFC 4086 BCP randomness guidance and current errata were reviewed; RFC 4086 obsoletes RFC 1750 and has three verified, three held, and one rejected erratum. RFC 8301 has no matching errata; RFC 8463 has rejected technical Erratum 7930; RFC 8617 is Experimental and its two reported errata remain unverified. RFCs 6377 and 6652 have full-text findings below; RFC 6377 has verified Erratum 4127 and RFC 6652 has held Erratum 6579. RFCs 8553 and 8616, RFCs 9989–9991, their dependencies, and errata applicability remain open. Decide verifier/signing roles, algorithms/key rotation, alignment, policy application, report handling, and ARC trust. |
 | DNS and outbound transport security | [RFC 4033](https://www.rfc-editor.org/rfc/rfc4033), [RFC 4034](https://www.rfc-editor.org/rfc/rfc4034), [RFC 4035](https://www.rfc-editor.org/rfc/rfc4035), [RFC 4470](https://www.rfc-editor.org/rfc/rfc4470), [RFC 6014](https://www.rfc-editor.org/rfc/rfc6014), [RFC 6840](https://www.rfc-editor.org/rfc/rfc6840), [RFC 6944](https://www.rfc-editor.org/rfc/rfc6944), [RFC 9077](https://www.rfc-editor.org/rfc/rfc9077), [RFC 9157](https://www.rfc-editor.org/rfc/rfc9157), [RFC 9364](https://www.rfc-editor.org/rfc/rfc9364), [RFC 9558](https://www.rfc-editor.org/rfc/rfc9558), [RFC 9824](https://www.rfc-editor.org/rfc/rfc9824), [RFC 9904](https://www.rfc-editor.org/rfc/rfc9904), [RFC 9905](https://www.rfc-editor.org/rfc/rfc9905), [RFC 9906](https://www.rfc-editor.org/rfc/rfc9906), [RFC 5155](https://www.rfc-editor.org/rfc/rfc5155), [RFC 8198](https://www.rfc-editor.org/rfc/rfc8198), [RFC 9276](https://www.rfc-editor.org/rfc/rfc9276), [RFC 6698](https://www.rfc-editor.org/rfc/rfc6698), [RFC 7671](https://www.rfc-editor.org/rfc/rfc7671), [RFC 7672](https://www.rfc-editor.org/rfc/rfc7672), [RFC 7673](https://www.rfc-editor.org/rfc/rfc7673), [RFC 8461](https://www.rfc-editor.org/rfc/rfc8461), [RFC 8460](https://www.rfc-editor.org/rfc/rfc8460) | RFCs 4033, 4034, 4035, 4470, 5155, 6014, 6840, 6944, 8198, 9077, 9157, 9276, 9364, 9558, 6698, 7671, 7672, 7673, 8460, 8461, 9824, 9904, 9905, and 9906 are **full-text reviewed**; the rest of this row remains **pending or bounded review** (details below). RFC 4033 is updated by RFCs 6014 and 6840. RFC 4034 is updated by RFCs 4470, 6014, 6840, 6944, 9077, 9824, and 9905. RFC 4035 is updated by RFCs 4470, 6014, 6840, 8198, 9077, 9520, and 9824. RFC 4470 updates RFCs 4034 and 4035. RFC 5155 is updated by RFCs 6840, 6944, 9077, 9157, 9276, and 9905. RFC 8198 updates RFC 4035 and is updated by RFC 9077. RFC 9077 updates RFCs 4034, 4035, 5155, and 8198. RFC 6840 is updated by RFC 8749. RFC 6014 is updated by RFC 9157. RFC 9157 is updated by RFC 9904, which obsoletes RFC 8624. Current algorithm guidance must use the live IANA registries and the SHA-1 and GOST deprecations in RFCs 9905 and 9906. Decide DNSSEC trust model, DANE/MTA-STS precedence, authenticated TLS failure behavior, policy caching/expiry, reporting, and DNS error/resource limits. |
 | TLS base and email TLS policy | [RFC 8446](https://www.rfc-editor.org/rfc/rfc8446), [RFC 8996](https://www.rfc-editor.org/rfc/rfc8996), [RFC 9325](https://www.rfc-editor.org/rfc/rfc9325), [RFC 5280](https://www.rfc-editor.org/rfc/rfc5280), [RFC 9525](https://www.rfc-editor.org/rfc/rfc9525), [RFC 7301](https://www.rfc-editor.org/rfc/rfc7301), [RFC 8314](https://www.rfc-editor.org/rfc/rfc8314), [RFC 7817](https://www.rfc-editor.org/rfc/rfc7817), [RFC 8997](https://www.rfc-editor.org/rfc/rfc8997) | RFCs 8446, 5280, and 9525 are **full-text reviewed** for the HTTP proxy; RFC 8997 is **full-text reviewed** for its email TLS update; RFCs 8996 and 9325 are **full-text reviewed** for TLS deprecation and general secure-use guidance. RFC 7301 and the email-specific application of RFCs 8446, 8996, 8997, and 9325 remain **pending**. Define distinct per-listener implicit TLS/STARTTLS/plaintext rules, TLS floor/ciphers, certificate identity, revocation, and fallback policy. |
 | Spam feedback and deterministic learning | [RFC 5965](https://www.rfc-editor.org/rfc/rfc5965), [RFC 6591](https://www.rfc-editor.org/rfc/rfc6591), [RFC 6651](https://www.rfc-editor.org/rfc/rfc6651), [RFC 6647](https://www.rfc-editor.org/rfc/rfc6647) | **Pending**. These describe report formats/guidance, not a learning algorithm. Specify deterministic explainable features, duplicate/poisoning protections, user/org training isolation, unlearning, retention, model versions, and operational failure behavior. |
 | Malware scanning and quarantine | RFC-level protocol candidates include [RFC 3507](https://www.rfc-editor.org/rfc/rfc3507) (ICAP); ClamAV and other scanner interfaces require their versioned vendor primary documentation. | **Pending**. Decide whether ICAP is used or scanning is an internal API; define signature updates, quarantine, timeout/failure policy, and guarantee that failures never silently lose accepted mail. No RFC defines antivirus efficacy or signature lifecycle. |
 | Groupware, calendar, contacts, mobile sync | [RFC 4918](https://www.rfc-editor.org/rfc/rfc4918), [RFC 4791](https://www.rfc-editor.org/rfc/rfc4791), [RFC 5545](https://www.rfc-editor.org/rfc/rfc5545), [RFC 5546](https://www.rfc-editor.org/rfc/rfc5546), [RFC 6047](https://www.rfc-editor.org/rfc/rfc6047), [RFC 6638](https://www.rfc-editor.org/rfc/rfc6638), [RFC 6350](https://www.rfc-editor.org/rfc/rfc6350), [RFC 6352](https://www.rfc-editor.org/rfc/rfc6352), [RFC 8620](https://www.rfc-editor.org/rfc/rfc8620), [RFC 8621](https://www.rfc-editor.org/rfc/rfc8621) | **Pending**. Evaluate WebDAV/CalDAV/CardDAV, iCalendar scheduling/iTIP/iMIP, vCard, and JMAP as separate profiles. ActiveSync, EWS, and MAPI are vendor-specific compatibility targets, not IETF RFC protocols; state required versions and licensing/interop constraints separately. Decide calendars, contacts, delegation, shared mailboxes, sync, identity, retention, discovery, and audit scope. |
-| Migration/import compatibility | RFCs above define target wire formats where applicable; Postfix, Sendmail, Dovecot, Procmail, SpamAssassin/Rspamd, OpenDMARC/OpenDKIM, Postgrey, and ClamAV imports require vendor/project primary docs and fixtures. | **Pending**. A bounded review of Debian trixie's [`procmailrc(5)`](https://manpages.debian.org/trixie/procmail/procmailrc.5.en.html) confirms recipe conditions default to header matching and case-insensitive matching, while `D` requests case sensitivity. RFC 5228 full-text review confirms Sieve's `i;ascii-casemap` default and case-sensitive `i;octet` comparator. The preview maps those semantics for supported literal conditions; the versioned source-format matrix and safe conversion rules for config, identities, credentials/keys, aliases, Sieve/Procmail rules, mailboxes/messages, training data, quarantine/state, dry-run, resumability, validation, cutover, and rollback remain pending. Imported shell actions must never execute. |
+| Migration/import compatibility | RFCs above define target wire formats where applicable; Postfix, Sendmail, Dovecot, Procmail, SpamAssassin/Rspamd, OpenDMARC/OpenDKIM, Postgrey, and ClamAV imports require vendor/project primary docs and fixtures. | **Pending**. A bounded review of Debian trixie's [`procmailrc(5)`](https://manpages.debian.org/trixie/procmail/procmailrc.5.en.html) confirms recipe conditions default to header matching and case-insensitive matching, while `D` requests case sensitivity. RFC 5228 full-text review confirms Sieve's `i;ascii-casemap` default and case-sensitive `i;octet` comparator. The preview covers the checked-in production-style Amavis alert, SpamAssassin status/flag/level, and subject recipes, including the operator warning that `[SPAM]` matches any listed character; broad source-format research and safe conversion rules for config, identities, credentials/keys, aliases, Sieve/Procmail rules, mailboxes/messages, training data, quarantine/state, dry-run, resumability, validation, cutover, and rollback remain pending. Imported shell actions must never execute. |
 | HTTP(S) reverse proxy | [RFC 9110](https://www.rfc-editor.org/rfc/rfc9110), [RFC 9112](https://www.rfc-editor.org/rfc/rfc9112), [RFC 9113](https://www.rfc-editor.org/rfc/rfc9113), [RFC 7239](https://www.rfc-editor.org/rfc/rfc7239) | Bounded protocol reviews are recorded below; TLS dependencies are only partly reviewed. Finish dependency/errata and implementation conformance before claiming proxy conformance. |
 | URI syntax and resolution | [RFC 3986](https://www.rfc-editor.org/rfc/rfc3986), [RFC 7405](https://www.rfc-editor.org/rfc/rfc7405), [RFC 5234](https://www.rfc-editor.org/rfc/rfc5234) | RFC 3986, 5234, and 7405 are **full-text reviewed**; RFC 3986's two verified, one reported, seven held, and eight rejected errata were cataloged. RFC 3986 findings below; current applicability of its reported/held errata and HTTP-specific request-target behavior remain open. |
 | Grammar and normative language | [RFC 5234](https://www.rfc-editor.org/rfc/rfc5234), [RFC 7405](https://www.rfc-editor.org/rfc/rfc7405), [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119), [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174) | RFCs 5234, 7405, 2119, and 8174 are **full-text reviewed**. RFC 5234 errata: 2968 and 3076 are verified technical changes to the ABNF meta-grammar; held reports 2820, 2914, 6172, and 6173 are not adopted; six reports are rejected. RFC 7405 updates RFC 5234 and has one rejected erratum. See ABNF findings below; ABNF is notation, not a protocol conformance claim. |
+
+## Full-text RFC 1870 Message Size Declaration review
+
+[RFC 1870](https://www.rfc-editor.org/rfc/rfc1870) is Standards Track STD 10
+and obsoletes RFC 1653. RFC 5321 cites it as a normative SMTP extension.
+The complete RFC text was reviewed. The RFC Editor errata search returned no
+entries on 2026-12-16.
+
+RFC 1870 defines `SIZE` as an EHLO keyword with an optional decimal fixed
+maximum and as an optional single `SIZE` parameter on `MAIL FROM`. The
+parameter syntax is one through twenty decimal digits. The declared size
+counts octets after the server's `354` response, including CRLF pairs, while
+excluding the terminating DATA dot and dot-stuffing. A declared size above a
+fixed maximum may be rejected with `552`; a temporary storage shortage may be
+rejected with `452`. A successful `MAIL FROM` response does not guarantee that
+the later transfer will succeed. If the server advertises `SIZE` without a
+numeric fixed limit, it must check resources before accepting a declared
+size, and should reserve enough stable storage where possible.
+
+The Agent SMTP listener uses `go-smtp` v0.26.0's `SIZE` implementation and
+advertises its fixed maximum. Because the Agent prepends a required `Received`
+field, its advertised client-message limit reserves the maximum permitted
+trace-field length within the 25 MiB stored-message cap. The regression test
+checks the advertised maximum and verifies that an over-limit declaration is
+rejected at `MAIL FROM`, before message transfer. The current test gate must
+confirm these checks before this behavior is considered verified.
+
+The direct RFC 1870 references include RFCs 821, 822, 1521, 1522, 1869, and
+974. These older protocol references are superseded or updated by current
+SMTP, message-format, MIME, and DNS standards already tracked in the register;
+their dependency closure and the current SMTP extension registry remain open.
 
 ## Full-text POP3 interoperability review
 
@@ -89,19 +121,275 @@ claim.
 
 | Area | Current RFC set and status | Findings and remaining review |
 |---|---|---|
-| SPF | [RFC 7208](https://www.rfc-editor.org/rfc/rfc7208.html) (Standards Track; obsoletes RFC 4408); [RFC 7372](https://www.rfc-editor.org/rfc/rfc7372.html) updates related SMTP enhanced status codes. | Evaluate the applicable SMTP identity and preserve the distinct result states. DNS lookup limits and temporary/permanent DNS errors are security and performance constraints; exceeding limits must not become a pass. Full algorithm, dependency, errata, and conformance review remains open. |
-| DKIM | [RFC 6376](https://www.rfc-editor.org/rfc/rfc6376.html) (Internet Standard; obsoletes RFCs 4871 and 5672); [RFC 8301](https://www.rfc-editor.org/rfc/rfc8301.html), [RFC 8463](https://www.rfc-editor.org/rfc/rfc8463.html), [RFC 8553](https://www.rfc-editor.org/rfc/rfc8553.html), and [RFC 8616](https://www.rfc-editor.org/rfc/rfc8616.html) update it; [RFC 6651](https://www.rfc-editor.org/rfc/rfc6651.html) defines failure reporting; [RFC 6377](https://www.rfc-editor.org/rfc/rfc6377.html) is BCP usage guidance. | RFC 6376 full text and the RFC Editor errata catalog were reviewed on 2026-12-16. The catalog listed verified errata 3192, 4287, 4810, 4926, 5070, 5137, 5252, 5839, 6076, and 8998; reported errata 6674, 7001, and 9038; held errata 3017, 4875, 6254, and 6769; and rejected errata 3758, 3759, 5260, 5551, 5713, and 7862. Apply current algorithm restrictions rather than RFC 6376-era defaults. A valid signature supports integrity for signed content under a signing domain; it does not establish that a message is safe or trusted. RFCs 8301, 8463, 8553, and 8616, their dependencies, the errata's applicability, and signing, verification, key lifecycle, and conformance remain open. |
+| SPF | [RFC 7208](https://www.rfc-editor.org/rfc/rfc7208.html) (Standards Track; obsoletes RFC 4408); [RFC 7372](https://www.rfc-editor.org/rfc/rfc7372.html), [RFC 8553](https://www.rfc-editor.org/rfc/rfc8553.html), and [RFC 8616](https://www.rfc-editor.org/rfc/rfc8616.html) update related status codes, DNS names, and internationalized-domain handling. | RFC 7208 full text, appendices, normative references, current RFC Editor record, and errata were reviewed on 2026-12-17; RFCs 7372 and 8553 were reviewed previously. The errata catalog listed verified 5436 and 6721; reported 4751, 4841, 5227, 5228, 5550, 5843, 6216, 6433, 6595, and 8596; held for document update 4001 and 4453; and rejected 4081, 4082, and 6432. Only verified errata are corrections; applicability of all entries still needs disposition. |
+| DKIM | [RFC 6376](https://www.rfc-editor.org/rfc/rfc6376.html) (Internet Standard; obsoletes RFCs 4871 and 5672); [RFC 8301](https://www.rfc-editor.org/rfc/rfc8301.html), [RFC 8463](https://www.rfc-editor.org/rfc/rfc8463.html), [RFC 8553](https://www.rfc-editor.org/rfc/rfc8553.html), and [RFC 8616](https://www.rfc-editor.org/rfc/rfc8616.html) update it; [RFC 6651](https://www.rfc-editor.org/rfc/rfc6651.html) defines failure reporting; [RFC 6377](https://www.rfc-editor.org/rfc/rfc6377.html) is BCP usage guidance. | RFC 6376 full text and the RFC Editor errata catalog were reviewed on 2026-12-16. The catalog listed verified errata 3192, 4287, 4810, 4926, 5070, 5137, 5252, 5839, 6076, and 8998; reported errata 6674, 7001, and 9038; held errata 3017, 4875, 6254, and 6769; and rejected errata 3758, 3759, 5260, 5551, 5713, and 7862. RFC 8301 and its errata were reviewed on 2026-12-17; no matching errata were listed. It requires rsa-sha256, prohibits rsa-sha1, requires signer RSA keys of at least 1024 bits (2048 SHOULD), and requires verifiers to support 1024–4096-bit keys while rejecting keys below 1024 bits. RFC 8463 and its errata were reviewed on 2026-12-17; Erratum 7930 is rejected. It adds Ed25519-SHA256, which signers SHOULD and verifiers MUST implement. Apply current algorithm restrictions rather than RFC 6376-era defaults. A valid signature supports integrity for signed content under a signing domain; it does not establish that a message is safe or trusted. RFCs 8553 and 8616, their dependencies, errata applicability, and signing, verification, key lifecycle, and conformance remain open. |
 | DMARC | [RFC 9989](https://www.rfc-editor.org/rfc/rfc9989.html) (Standards Track; obsoletes RFCs 7489 and 9091); [RFC 9990](https://www.rfc-editor.org/rfc/rfc9990.html) and [RFC 9991](https://www.rfc-editor.org/rfc/rfc9991.html) cover aggregate and failure reporting. | RFC 9989 is the current policy baseline. Evaluation combines SPF/DKIM results with identifier alignment; a published `p=reject` policy is not by itself a requirement to reject every message. The full RFC 9989/9990/9991 texts, normative dependencies, errata applicability, and reporting behavior remain open. |
 | DNSSEC and DANE for SMTP | [RFCs 4033](https://www.rfc-editor.org/rfc/rfc4033.html), [4034](https://www.rfc-editor.org/rfc/rfc4034.html), [4035](https://www.rfc-editor.org/rfc/rfc4035.html), and [6840](https://www.rfc-editor.org/rfc/rfc6840.html); [RFC 6698](https://www.rfc-editor.org/rfc/rfc6698.html), [RFC 7671](https://www.rfc-editor.org/rfc/rfc7671.html), and [RFC 7672](https://www.rfc-editor.org/rfc/rfc7672.html). | RFCs 6698, 7671, and 7672 full texts and errata were reviewed. Preserve secure, insecure, bogus, indeterminate, and lookup-error states. RFC 7672 requires skipping a destination on relevant DNS errors; a secure usable TLSA set requires authenticated TLS, secure unusable data still requires encryption, and secure/insecure absence permits pre-DANE opportunistic TLS. A failed DANE handshake cannot downgrade. Verified erratum 5395 corrects RFC 4035 to RFC 4033; held erratum 6283 clarifies additional DANE-TA reference identifiers for MX/CNAME cases. |
 | MTA-STS and TLS reporting | [RFC 8461](https://www.rfc-editor.org/rfc/rfc8461.html) and [RFC 8460](https://www.rfc-editor.org/rfc/rfc8460.html). | RFCs 8460 and 8461 full texts and errata catalogs were reviewed. MTA-STS and DANE are complementary mechanisms with different trust roots; MTA-STS MUST NOT override failed DANE validation. Enforced policy failures remain temporary until policy refresh is checked. TLS reports are operational telemetry, not sender authentication. Errata applicability, policy tests, and report processing remain open. |
-| ARC and authentication results | [RFC 8617](https://www.rfc-editor.org/rfc/rfc8617.html) is Experimental; [RFC 8601](https://www.rfc-editor.org/rfc/rfc8601.html) (Standards Track) obsoletes RFC 7601. | ARC is not an automatic DMARC pass or independent trust anchor; local policy must decide whether a sealer is trusted. Authentication-Results fields are trustworthy only within the identified administrative boundary. Full chain, header-trust, and interoperability review remains open. |
-| Abuse feedback and greylisting | [RFC 5965](https://www.rfc-editor.org/rfc/rfc5965.html), [RFC 6651](https://www.rfc-editor.org/rfc/rfc6651.html), and [RFC 6647](https://www.rfc-editor.org/rfc/rfc6647.html) (Informational). | Feedback is an untrusted operational input and needs validation, deduplication, privacy controls, and poisoning resistance. Greylisting is not an authentication mechanism and can delay legitimate mail. Report formats, retention, training boundaries, and operational failure behavior remain open. |
+| ARC and authentication results | [RFC 8617](https://www.rfc-editor.org/rfc/rfc8617.html) is Experimental; [RFC 8601](https://www.rfc-editor.org/rfc/rfc8601.html) (Standards Track) obsoletes RFC 7601. | RFCs 8601 and 8617 full texts, appendices, normative references, current RFC Editor records, and errata were reviewed on 2026-12-17. RFC 8601 has three reported technical errata (6026, 6027, 6790); RFC 8617 has two reported technical errata (7910, 8357); all remain unverified. ARC implementation, Authentication-Results parsing/production, trust policy, and conformance remain open. |
+| Abuse feedback and greylisting | [RFC 5965](https://www.rfc-editor.org/rfc/rfc5965.html), [RFC 6651](https://www.rfc-editor.org/rfc/rfc6651.html), [RFC 6652](https://www.rfc-editor.org/rfc/rfc6652.html), and [RFC 6647](https://www.rfc-editor.org/rfc/rfc6647.html). | RFC 6652 is Standards Track, updates RFC 4408, and has held erratum 6579. RFC 9991 references it as one method for requesting SPF failure reports. Feedback is an untrusted operational input and needs validation, deduplication, privacy controls, and poisoning resistance. Greylisting is not an authentication mechanism and can delay legitimate mail. Report formats, retention, training boundaries, and operational failure behavior remain open. |
 
 RFC Editor errata searches found entries of differing states for several of
 these RFCs. The applicable effect of each entry has not been determined;
 errata presence alone is not treated as an implementation change. The complete
 current RFC set, full-text review, normative dependencies, and test vectors
 remain open for every selected protocol.
+
+### Full-text review: SPF (RFC 7208)
+
+RFC 7208 defines SPF evaluation for the SMTP `HELO` and `MAIL FROM` identities;
+it does not authenticate RFC 5322 `From`. Check `HELO` first when useful and
+check `MAIL FROM` as specified, using `postmaster@HELO` for a null reverse-path.
+The protocol result (`none`, `neutral`, `pass`, `fail`, `softfail`,
+`temperror`, or `permerror`) must remain distinct from local disposition.
+In particular, `neutral` is equivalent to no authorization assertion,
+`softfail` alone should not cause rejection, and exceeding DNS limits must not
+turn into success. Where evaluation happens after an Agent handoff, the server
+must receive authenticated, integrity-protected original peer IP, HELO, and
+envelope data; SMTP-time evaluation and acceptance/DSN consequences remain an
+architecture conformance item.
+
+The reviewed algorithm covers TXT-only SPF discovery, multiple-record
+`permerror`, left-to-right mechanisms and qualifiers, `include`, `a`, `mx`,
+`ptr`, `ip4`, `ip6`, `exists`, `all`, `redirect`, and `exp`. It specifies a
+maximum of ten DNS-querying terms, a maximum of ten address records per MX
+lookup, and recommends limiting void lookups to two. PTR and `%{p}` remain
+protocol features despite the RFC's advice against publishing them. Macro
+expansion, delimiter splitting, reversal, URL escaping, and domain limits must
+follow the ABNF and algorithm; unknown modifiers are ignored. DNS timeout and
+limit handling, syntax validation, query amplification controls, and the
+20-second minimum evaluation-time guidance need explicit implementation and
+conformance tests.
+
+RFC 8616 requires converting U-label domains to A-labels before SPF DNS
+processing, including macro-expanded names; SPF records and SMTP `HELO`
+domains use A-labels. Non-ASCII local parts in `%{s}`/`%{l}` cannot match DNS
+labels. Authentication results and `Received-SPF` must be generated and
+sanitized within the receiver's trust boundary; SPF pass must not bypass spam,
+malware, DKIM, or DMARC policy. RFC 7208 leaves disposition to local policy
+and cautions against backscatter after acceptance. The precise Agent metadata
+contract, evaluator behavior, result storage, local policy, full dependency
+closure, errata applicability, and implementation conformance remain open.
+
+### Full-text review: Authentication-Results (RFC 8601)
+
+RFC 8601 is Standards Track and obsoletes RFC 7601. Its full text, including
+ABNF, method/result definitions, IANA actions, security considerations,
+appendices, and normative references, was reviewed with the RFC Editor record
+and errata search on 2026-12-17. The errata page lists three reported,
+unverified technical reports: 6026 (property-list grammar), 6027 (SPF
+`smtp.mailfrom` examples), and 6790 (DKIM reference). They are not normative
+corrections unless verified; retain the published ABNF and avoid the questioned
+examples until the reports are resolved.
+
+`Authentication-Results` reports assertions; its presence does not make them
+valid. Trust depends on the producer, consumer, transfer path, and an explicit
+administrative trust boundary. An ingress MTA MUST remove or obscure fields
+claiming its own authserv-id unless they came directly from a trusted MTA; it
+may strip all such fields at the border. A producer MUST prepend the field,
+MUST NOT add results to an existing field, and SHOULD place it above its own
+trace fields. Consumers SHOULD interpret fields only when specifically
+configured for a trusted authserv-id; unknown methods, results, or property
+types MUST NOT drive handling decisions. Unsupported versions cannot safely
+be interpreted. Header order is useful trace evidence, not a standalone trust
+proof.
+
+SPF is reported as `spf` with `smtp.mailfrom` or `smtp.helo`, and only the
+identity that yielded the result is included. Do not expose an SPF local-part
+in the property unless the policy actually authenticates it. SPF authorization,
+DKIM integrity, and SMTP AUTH identity are different assertions; a pass does
+not establish message safety or reputation. Local policy may report an SPF
+`policy` result, but disposition remains local. Where policy rejects at the
+border, reject during SMTP rather than accepting and later generating a DSN to
+a potentially forged sender. Parsing must tolerate malformed and oversized
+untrusted fields; embedded `message/rfc822` instances are not current-message
+results. The RFC explicitly treats `iprev` as weak and cautions against using
+it as authentication. The authenticated Agent handoff metadata and the
+server's forged-field scrubbing, trace ordering, bounded parser, trusted
+authserv-id policy, and end-to-end conformance remain unimplemented/open.
+
+### Full-text review: DKIM cryptographic algorithm and key usage (RFC 8301)
+
+RFC 8301 is Standards Track and updates RFC 6376 §§3.3 and 3.3.3. Its full
+text, including requirements, security considerations, IANA action, and
+references, and the current RFC Editor errata search were reviewed on
+2026-12-17; no matching errata were listed. Signers MUST use `rsa-sha256`,
+and verifiers MUST support it. `rsa-sha1` MUST NOT be used to sign or verify;
+signatures with historic algorithms fail evaluation. Signers MUST use RSA
+keys of at least 1024 bits and SHOULD use at least 2048 bits. Verifiers MUST
+validate 1024–4096-bit keys, MAY support larger keys, and MUST reject keys
+below 1024 bits. The RFC leaves verifier acceptability policy for key length
+to local policy. A 2048-bit signing default is a sensible product decision,
+subject to DNS TXT size and interoperability tests; it is not an RFC MUST.
+
+The signing and verification algorithms, key generation/storage/rotation,
+DNS publication and rollover, key-size policy, legacy-signature disposition,
+and conformance remain unimplemented. Review RFC 8017's relevant RSA
+requirements and confirm the current DKIM algorithm registry before selecting
+any additional algorithm. RFC 8301's
+references to RFCs 2119, 6376, 8017, and 8174, and the complete DKIM
+dependency and errata applicability analysis, remain open.
+
+### Full-text review: Ed25519-SHA256 for DKIM (RFC 8463)
+
+RFC 8463 is Standards Track and updates RFC 6376's algorithm and key syntax.
+Its full text, including algorithm, ABNF changes, transition guidance, security
+considerations, IANA action, example, and references, and the RFC Editor
+errata record were reviewed on 2026-12-17. Erratum 7930 is a rejected
+technical report: the RFC Editor notes that the RFC example is correct and
+the reported calculation deviated from DKIM's algorithm. Ed25519-SHA256 hashes
+the RFC 6376 DKIM input using SHA-256, then applies PureEdDSA Ed25519 as
+specified by RFC 8032 §5.1. Signers SHOULD implement the algorithm and
+verifiers MUST implement it. The signature algorithm tag is
+`a=ed25519-sha256`; the DNS key record uses `k=ed25519` and a base64-encoded
+256-bit public key (44 octets). For backward compatibility, signers may emit
+both RSA-SHA256 and Ed25519-SHA256 signatures, using different selectors.
+
+RFC 8463 does not supersede RFC 8301's RSA-SHA256 signer requirement; dual
+signing is the documented transition path. The RFC 8032 implementation and
+security guidance, DKIM canonicalization and key handling, DNS key lifecycle,
+algorithm negotiation/fallback, and interoperability/conformance remain open.
+The native profile must support Ed25519 verification and must decide whether
+to enable Ed25519 signing, including dual-signature behavior and selector
+rollover. Its normative references include RFCs 2119, 5234, 6376, 8017, 8032,
+and 8174; RFC 8032 and its cryptographic dependency closure need review.
+
+#### Ed25519 implementation dependency: RFC 8032
+
+RFC 8032 is an IRTF Informational RFC, not an Internet Standards Track
+specification. The Ed25519-specific algorithm, parameterization, encoding,
+key-generation, signing, verification, test-vector, and security sections were
+reviewed on 2026-12-17. RFC Editor errata show six verified (5519, 5930,
+5968, 6348, 6851, 8197), four held for document update (5758, 5759, 6306,
+7031), and one rejected (5757). Their applicability to a selected library and
+test suite remains to be checked. RFC 8463 selects Ed25519, not Ed25519ctx or
+Ed25519ph: use the empty context and pure Ed25519 variant, with the DKIM
+protocol's own SHA-256 message hash as defined in RFC 8463. Ed25519 uses
+32-octet private seeds/public keys and 64-octet signatures. Verification must
+reject undecodable points and scalars `S >= L`; implementations must avoid
+data-dependent private-key operations. Key generation requires secure random
+input even though signatures are deterministic. Do not process a message as
+trusted before signature verification; verification needs the complete
+message or enough data to reconstruct it. RFC 8032's Ed448 profile and its
+full cryptographic dependency closure are outside this selected DKIM profile
+and remain unreviewed; RFC 4086 still needs review for key-generation
+randomness requirements.
+
+#### Ed25519 curve dependency: RFC 7748
+
+RFC 7748 is an IRTF Informational RFC, not an Internet Standards Track
+specification. Its full text and current RFC Editor errata record were
+reviewed on 2026-12-17. The record lists verified errata 4730, 5028, 7095,
+and 7625; held erratum 7096; and rejected errata 5568, 5651, 7824, and 7879.
+Erratum 4730 changes the Montgomery base-point `V(P)` sign so its map agrees
+with the Ed25519 base point; RFC 8032 §5.1 supplies the Edwards coordinates
+used by Ed25519. Erratum 5028 is an X448 test-vector label, 7095 corrects
+Appendix A's Montgomery-curve notation, 7625 clarifies XOR in the X25519/X448
+ladder pseudocode, and held erratum 7096 concerns Appendix A Sage code. Those
+do not change RFC 8032's Ed25519 signing parameters; the rejected reports do
+not change the published text. RFC 7748 defines `edwards25519` as
+birationally equivalent to Curve25519 over `p = 2^255 - 19`, with
+`d = -121665/121666`, prime subgroup
+order `2^252 + 27742317777372353535851937790883648493`, cofactor 8, and the
+base point coordinates reproduced in RFC 8032 §5.1. This is the curve
+definition used by Ed25519. RFC 7748's X25519 Diffie-Hellman wire operation is
+not the Ed25519 signature algorithm; do not substitute X25519 for Ed25519 or
+apply its input-masking rules to Ed25519 point encodings. The curve targets
+approximately 128-bit classical security; the RFC notes sufficiently capable
+quantum computers break it. The Ed25519 mapping, scalar operations, and
+constant-time behavior must follow RFC 8032 and the selected cryptographic
+library's current requirements.
+
+#### SHA-2 algorithm dependency: RFC 6234
+
+RFC 6234 is an Informational RFC; it obsoletes RFC 4634 and updates RFC 3174.
+Its SHA-256/SHA-512 algorithm and security sections and current RFC Editor
+errata record were reviewed on 2026-12-17. The record lists verified
+editorial erratum 5179, reported editorial errata 5240 and 6523, and held
+editorial erratum 5238. Erratum 5179 corrects a sample-code comment from RFC
+4869 to RFC 5869; 5240 discusses SHA-224 initialization; 6523 proposes an
+indentation correction in the SHA-512 procedure; and 5238 corrects the case
+of a variable in the general rotate-left notation. None is a verified change
+to the SHA-256 or SHA-512 algorithm. The RFC's C sample code is not the
+selected implementation; use a maintained platform cryptographic library
+and test it against current known-answer vectors.
+
+SHA-256 accepts messages shorter than 2^64 bits, processes 512-bit blocks,
+and produces a 256-bit digest. SHA-512 accepts messages shorter than 2^128
+bits, processes 1024-bit blocks, and produces a 512-bit digest. RFC 6376's
+DKIM `rsa-sha256` hashes the canonicalized message inputs with SHA-256;
+RFC 8463's Ed25519-SHA256 profile also uses SHA-256 for DKIM input, while
+PureEdDSA Ed25519 internally uses SHA-512 as defined in RFC 8032. RFC 6234
+only points to RFCs 2104 and 5869 for HMAC and HKDF; those definitions must
+be reviewed separately if used. RFC 6234 cites FIPS 180-3; NIST's [FIPS 180-4 page](https://csrc.nist.gov/pubs/fips/180-4/upd1/final)
+(published August 2015) has a March 2023 planning note that NIST
+will revise it. Confirm the revision status and applicable FIPS errata before
+locking the native crypto profile. The selected SHA library, algorithm
+policy, error handling, and conformance vectors remain to be verified.
+
+#### Cryptographic randomness dependency: RFC 4086
+
+RFC 4086 is Best Current Practice 106; the current RFC Index lists it as
+obsoleting RFC 1750, with no update relationship. The randomness guidance,
+cryptographically strong sequence discussion, key-strength examples, and
+current RFC Editor errata record were reviewed on 2026-12-17. Errata are
+4960 (verified technical; corrects historical brute-force estimates), 5386
+(verified editorial; fixes a reference date), and 8625 (verified editorial;
+corrects a typo); 3105 (held technical; concerns an unused Blum Blum Shub
+claim), 3426 and 3427 (held editorial); and 3106 (rejected technical; proposes
+removing an unrelated de-skewing section). None changes the selected
+Ed25519 key-generation requirements. RFC 4086 warns that statistical tests,
+clock values, serial numbers, or complex transformations of a low-entropy seed
+do not make it unpredictable. Use the platform cryptographic random source
+for key seeds and secret values; do not build a project PRNG or infer entropy
+from its output length. Fail key generation closed if the platform source
+fails. The RFC's historical `/dev/random`, Windows API, and hardware-source
+examples are not a current cross-platform implementation profile. Verify the
+selected runtime's CSPRNG behavior on all eight targets, including startup and
+failure handling, before claiming cross-platform conformance.
+
+### Full-text review: Authenticated Received Chain (RFC 8617)
+
+RFC 8617 is Experimental, not an Internet Standards Track specification. Its
+full text, protocol and validation algorithms, privacy/security sections,
+IANA actions, experimental considerations, examples, normative references, and
+current RFC Editor record and errata search were reviewed on 2026-12-17. Two
+technical errata are reported but unverified: 7910 questions the AMS grammar's
+`CFWS` versus `FWS`, and 8357 asks for an SMTP RFC citation in Section 5.2.2.
+Neither report changes the published requirements unless verified.
+
+An ARC set consists of an AAR, AMS, and AS with the same instance; for a given
+instance and signing algorithm there must be exactly one of each. Instances
+start at 1, increase contiguously, and are limited to 50. Multiple-signing-
+algorithm handling is a separate extension. AAR carries the combined local
+Authentication-Results payload. AMS follows DKIM with ARC
+differences: no `v` tag, the instance tag replaces `i`, Authentication-Results
+and ARC fields must be excluded from its signed-header list, and existing
+DKIM-Signature fields should be included. Apply message modifications before
+sealing. AS signs ARC-set fields in increasing instance order and, per set,
+AAR, AMS, then AS; it has no body hash, uses relaxed header canonicalization,
+and permits only the specified tags. A failed chain may only be sealed over
+the new set, and a broken chain cannot be restarted or continued.
+
+Validation fails for more than 50 sets, duplicate/missing fields, noncontiguous
+instances, or invalid `cv` ordering (`none` for instance 1, `pass` thereafter).
+The newest AMS and every AS are validated; older AMS checks are optional and
+produce `oldest-pass`. Any validation error, including DNS errors, is a
+permanent ARC `fail`; the message must then be treated as if no ARC existed.
+SMTP rejection with 5.7.29 or 5.7.26 is optional. ARC pass can inform local
+DMARC policy only when the operator trusts the sealing ADMD; ARC does not
+define that trust framework or assert message safety. ARC keys can require up
+to two DNS queries per set, plus redirection, so caching and bounded work are
+needed. ARC exposes handler domains and origin IPs and increases header size.
+
+The RFC's normative set includes RFCs 2119, 5234, 5322, 5598, 6376, 6377,
+6532, 7208, 7405, 8174, 8601, and 8616. Many have separate full-text records
+in this document; current cryptographic restrictions, EAI behavior, DNS
+handling, and the DMARC baseline must use their current specifications and
+updates. RFC 8617's references to RFC 7489 are historical context; current
+DMARC behavior follows RFCs 9989–9991. No ARC implementation or conformance is
+claimed. Signing, verification, key management, trusted-sealer policy,
+DMARC interaction, parser limits, and operational evidence remain open.
 
 ## Agent ingress design and initial SMTP findings
 
@@ -179,6 +467,23 @@ MUST NOT reject a message solely because its published policy is `p=reject`.
 This is an initial section review, not a complete RFC 9989 compliance review;
 RFCs 9990 and 9991 and all normative references still require full review.
 
+## DKIM mailing-list guidance and SPF failure reporting
+
+RFC 6377 is BCP 167 and provides DKIM mailing-list usage guidance. Its full
+text and current errata were reviewed. Verified technical Erratum 4127 corrects
+the DKIM Subject-field section reference from Section 5.5 to Section 5.4.1; it
+does not change protocol requirements. The remaining normative dependencies
+and applicability to Postelyra's migration and signing behavior remain open.
+
+RFC 6652 is a Standards Track specification that updates RFC 4408 and defines
+on-demand SPF authentication-failure reports using ARF. Its full text and
+current errata were reviewed. Erratum 6579 is held for document update, not a
+verified protocol correction. RFC 9991 references RFC 6652 as one method for
+requesting SPF failure reports. Applicability to Postelyra's reporting policy
+and the complete ARF/SPF profile remain open before implementation. These
+report formats do not define spam scoring or deterministic user-feedback
+learning.
+
 ## Reviewed finding from RFC 7504
 
 RFC 7504 updates RFC 5321 with SMTP replies 521 and 556. Reply 521 is for a
@@ -220,11 +525,12 @@ specific known defect because even valid modifications can break DKIM, PGP, or
 S/MIME signatures.
 
 RFC 6409 normatively references RFC 2119, RFC 4954, and RFC 5321, and
-obsoletes RFC 4409. RFC 2119/8174 and RFC 5321 have been reviewed; RFC 4954,
-the current status and errata of RFC 6409, and the current SMTP extension
-registry still need review. Its 2011 extension table is not treated as a
-current capability list. This records a standards review, not a compliance
-claim.
+obsoletes RFC 4409. RFC 2119/8174, RFC 5321, and RFC 4954 have been reviewed;
+the RFC 6409 publication status and errata records have also been checked.
+Implementation-specific applicability of verified errata and the current
+SMTP extension registry still need review. Its 2011 extension table is not
+treated as a current capability list. This records a standards review, not a
+compliance claim.
 
 ## Reviewed findings from RFC 4954
 
@@ -254,10 +560,11 @@ the narrowly specified one-round-trip initial-response case.
 
 RFC 4954 normatively references older editions of RFC 2821, RFC 4409, RFC
 3207, RFC 4234, RFC 4422, RFC 4013, RFC 3454, RFC 3848, RFC 4616, RFC 3280,
-and other documents; current replacements, updates, errata, SASL mechanism
-registrations, and RFC Editor status/errata still need review. RFC 2119/8174
-and RFC 5321 have been reviewed. This records a standards review, not a
-compliance claim.
+and other documents. RFC Editor status and errata records have been checked;
+current replacements and update relationships, SASL mechanism registrations,
+and implementation-specific applicability of verified errata remain open.
+RFC 2119/8174 and RFC 5321 have been reviewed. This records a standards
+review, not a compliance claim.
 
 ## Reviewed findings from RFC 8314
 
@@ -350,6 +657,16 @@ response text, sequence-set examples, SUBSCRIBE idempotence, and large partial
 fetch offsets. RFC 2683 is recommended implementation guidance. Full review
 of RFC 9051's normative dependencies and selected extensions remains open;
 the review does not establish implementation compliance.
+
+RFC 9051 §6.3.13 incorporates IDLE into IMAP4rev2. RFC 2177 remains relevant
+if IMAP4rev1 client compatibility is selected; its IDLE capability must then
+be advertised and implemented as specified for that protocol version. RFC
+9051 §6.1.1 also states that registered IMAP4rev1 extensions remain valid for
+IMAP4rev2 unless an extension says otherwise. RFC 7162 therefore applies to
+IMAP4rev2 by default; verify its dependencies and extension-specific
+exceptions before advertising CONDSTORE or QRESYNC. Its verified Erratum 5055
+corrects a response-code example. The final IMAP version and extension profile
+remain open.
 
 Conformance tests must cover parser/state validity, literals and framing,
 authentication/TLS capability changes, UIDVALIDITY and UIDNEXT through
@@ -671,9 +988,11 @@ and update states. `DELE` marks a message for deletion; deletion is committed
 only by a successful `QUIT` that enters the update state. A failed or
 aborted session must leave the mailbox unchanged. `RETR` uses CRLF lines and
 dot-stuffing, and its declared octet count must match the transmitted message
-representation. UIDL values must remain stable for a message while it remains
-in the mailbox. RFC 2449 adds `CAPA` and capability-negotiation rules,
-including command-state constraints and ordering around pipelining.
+representation. UIDL values must remain stable for each message and must not
+be reused within a maildrop for as long as that maildrop exists, as required
+by verified technical [RFC 1939 Erratum 529](https://www.rfc-editor.org/errata/eid529).
+RFC 2449 adds `CAPA` and capability-negotiation rules, including command-state
+constraints and ordering around pipelining.
 
 RFC 1939 has verified errata 529 and 8627; errata 1088 is held for document
 update and 4852 is rejected. RFC 2449 has no listed errata. This inventory
@@ -682,7 +1001,8 @@ TLS requirements, RFC 6186 discovery, and MIME parsing remain dependencies
 for the selected service profile.
 
 Conformance tests must cover the state transitions and deletion commit rule,
-mailbox locking and concurrent sessions, stable UIDL, exact `LIST`/`RETR`
+mailbox locking and concurrent sessions, UIDL stability and non-reuse across
+message deletion for the lifetime of the maildrop, exact `LIST`/`RETR`
 octet counts, CRLF normalization, dot-stuffing, multiline response framing,
 CAPA availability and state, pipelining order, LOGIN-DELAY, EXPIRE,
 RESP-CODES, and disconnects during update. Test fixtures must include
@@ -876,6 +1196,13 @@ one verified editorial erratum, 5579, correcting the example suffix from
 5429, 6785, and 9042; those extensions and their current dependencies still
 need individual review before selection.
 
+RFC 5228's normative references include RFC 4234 for ABNF, RFC 2822 for
+message format, and RFC 2821 for SMTP. Their current successors are RFC 5234,
+RFC 5322, and RFC 5321, respectively; interpret requirement keywords using
+BCP 14 as clarified by RFC 8174. Comparator behavior additionally depends on
+RFC 4790 and its registered collation profile, which remains part of the
+selected-extension dependency review.
+
 RFC 5228 section 5.7 specifies the Sieve `header` test as `header
 [COMPARATOR] [MATCH-TYPE]`; the comparator tag precedes the match-type tag.
 The Procmail preview emits `:comparator` before `:is` or `:contains` and has
@@ -905,6 +1232,547 @@ implicit keep behavior is preserved. This is not yet a complete Sieve or
 ManageSieve conformance profile: extension selection, updated RFCs, MIME and
 message syntax dependencies, IANA capability inventory, error mapping, and
 test evidence remain open.
+
+## Sieve variables extension findings from RFC 5229
+
+The full text of [RFC 5229](https://www.rfc-editor.org/rfc/rfc5229) and its
+RFC Editor record were reviewed. RFC 5229 updates RFC 5228; RFC 5173 updates
+RFC 5229. Verified technical erratum 5015 corrects `fileinfo` to `fileinto`
+in an example. Implementations must use the defined RFC 5228 `fileinto`
+action.
+
+RFC 5229 adds the `variables` capability, variable expansion in strings, the
+`set` action, and match-variable behavior for `:matches`. Expansion is a
+single pass; variable names are case-insensitive, unknown references expand
+to the empty string, and match variables are populated only by a successful
+matching test. Wildcard captures are non-greedy, `${0}` is the complete
+matched value, and skipped short-circuit tests must not change captures.
+Backslash and encoded-character processing precede substitution. `set`
+names are literal script-local names and cannot overwrite match variables;
+setting a variable does not alter implicit keep. Modifier precedence and
+duplicate modifiers follow the RFC's defined rules.
+
+An implementation claiming this capability must support at least 128
+distinct variables, 32-character names, and 4000-character values; it must
+support `${1}` through `${9}` and treat unsupported larger capture indices
+as syntax errors. Case conversion is ASCII-only and `:length` counts
+characters. Variable contents may originate in hostile messages and must
+not be treated as trusted authorization data. The extension has not been
+selected or implemented; these findings do not establish Sieve conformance.
+
+## Sieve rejection extensions findings from RFC 5429
+
+The full text of [RFC 5429](https://www.rfc-editor.org/rfc/rfc5429) and its
+current RFC Editor errata record were reviewed. RFC 5429 updates RFC 5228
+with the `reject` and `ereject` capabilities. Its one erratum, 5159, remains
+held for document update; it corrects `non-US-ACSII` to `non-US-ASCII`. Do
+not treat a held erratum as an adopted change.
+
+Both actions cancel implicit keep and may execute at most once in a script;
+they are incompatible with `vacation`, and combinations with delivery
+actions are not recommended. `ereject` requires protocol refusal when
+possible, preferring SMTP/LMTP 5xx, then a DSN only when a non-empty,
+plausibly valid return path is available. SMTP with mixed accepted and
+refused recipients must accept the message and generate per-recipient DSNs;
+LMTP can reject per recipient. `reject` preserves its UTF-8 reason and
+typically uses an MDN, but protocol refusal is allowed only under RFC 5429's
+ASCII/UTF-8-negotiation and recipient-count conditions. Never silently
+upgrade a stored `reject` script to `ereject`. Rejection reports must obey
+DSN/MDN standards and avoid backscatter to forged or empty return paths.
+
+Protocol replies must be valid multiline SMTP/LMTP responses within line
+limits, and use Enhanced Status Codes when supported. The RFC recommends
+5.7.1 (or 5.7.0) and permits a temporary 4xx on the first attempt to defer
+disclosing rejection details. Normative dependencies include RFCs 2033,
+2034, 2119, 3462, 3464, 3629, 3798, 5228, 5230, and 5321; their current
+updates and errata must be reviewed for a selected implementation profile.
+Neither capability has been selected or implemented; these findings do not
+establish Sieve, SMTP, LMTP, DSN, or MDN conformance.
+
+## IMAP event processing through Sieve from RFC 6785
+
+The full text of [RFC 6785](https://www.rfc-editor.org/rfc/rfc6785) and its
+RFC Editor errata search were reviewed; no matching errata were found. RFC
+6785 updates RFC 5228 and defines the `imapsieve` IMAP and Sieve
+capabilities. Advertising the IMAP capability claims conformance to the
+specification. It requires IMAP Metadata (RFC 5464), Sieve Environment
+(RFC 5183), IMAP4flags (RFC 5232), and ManageSieve (RFC 5804).
+
+Applicable APPEND, COPY, and message-flag changes invoke one Sieve
+execution per affected message. Flag changes made by a flag-triggered
+script must not create an execution loop; script actions themselves are not
+new IMAP events. Mailbox metadata selects a single script, preferring the
+mailbox entry over the server-wide entry; an empty or unusable selected
+mailbox script does not fall back to the server script. IMAP events alter
+Sieve action semantics: messages are immutable; `fileinto` creates a
+separate copy, and envelope tests, `reject`, `ereject`, and `vacation` are
+not applicable and must fail at runtime. `imap.cause`, `imap.mailbox`,
+`imap.changedflags`, `imap.user`, and `imap.email` must expose the event
+context as specified. Redirecting user-appended or flag-changed content can
+send drafts or other unexpected content off-site, so user controls and
+script review must make these side effects clear.
+
+RFC 6785 is written against IMAP4rev1 (RFC 3501); compatibility with the
+selected IMAP4rev2 profile and current updates to its normative dependencies
+is still unverified. The extension is not selected or implemented. These
+findings do not establish IMAP, Sieve, metadata, or ManageSieve conformance.
+
+## Stable mailbox targets in Sieve from RFC 9042
+
+The full text of [RFC 9042](https://www.rfc-editor.org/rfc/rfc9042) and its
+RFC Editor errata search were reviewed; no matching errata were found. RFC
+9042 updates RFC 5228. It adds the required `mailboxid` capability, the
+`:mailboxid` argument to `fileinto` and FCC, and the `mailboxidexists`
+test, using the stable OBJECTID defined by RFC 8474.
+
+`:mailboxid` selects a matching mailbox in the user's personal namespace;
+if no mailbox matches, `fileinto` uses its ordinary mailbox-name behavior.
+With `:create`, creation uses the name argument and the server generates a
+new ID; Sieve must never create a mailbox with a caller-specified ID. The
+test succeeds only when every supplied ID exists and the script user may
+deliver to it; it does not promise quota capacity or successful delivery.
+`:mailboxid` cannot be combined with `:specialuse`, including on FCC.
+Variable expansion in IDs is allowed only when RFC 5229 is enabled. The
+feature depends on coherent server-generated mailbox IDs, namespace and
+authorization semantics, and the related FCC, mailbox, special-use, and
+ACL extensions.
+
+Normative references include RFCs 2119, 2342, 5228, 5234, 8174, 8474, and
+8580; the specification also relies on RFCs 3501 and 4314 for fallback
+mailbox access semantics and interacts with RFCs 5490 and 8579. Their
+current applicability and updates must be reviewed for the selected IMAP
+profile. The capability is not selected or implemented; these findings do
+not establish Sieve, IMAP OBJECTID, FCC, ACL, or mailbox conformance.
+
+## Automatic email responses and Auto-Submitted from RFC 3834
+
+The full text of [RFC 3834](https://www.rfc-editor.org/rfc/rfc3834) and its
+RFC Editor errata record were reviewed on 2026-12-17. Verified technical
+erratum 223 corrects `>From` to `From` in Section 4. RFC 5436 updates RFC
+3834; its `auto-notified` keyword is the Sieve notification-specific
+extension.
+
+An automatic responder must not answer every received message blindly.
+Suppress responses to messages with `Auto-Submitted` other than `no`, avoid
+spam, malware, null senders/recipients, loops, amplification, and disclosure
+of personal information, and rate-limit repeated responses. Personal and
+group responders should answer at most one address per message and should
+send brief plain-text content without significant original-message content.
+After delivery, personal/group responses target the message's Return-Path,
+not From, Sender, or Reply-To; a missing Return-Path is a delivery-system
+error, not a reason to guess. Responses should identify an accountable
+operator, use a current Date, and use an appropriate envelope sender (often
+null) with `NOTIFY=NEVER` when DSN is supported. Use DSNs for transport
+delivery status and MDNs for post-delivery disposition instead of inventing
+an automatic-response format for those cases.
+
+`Auto-Submitted` occurs at most once. `auto-generated` SHOULD identify
+periodic or automatic messages that are not direct responses; it MUST NOT
+label a direct response, a manually generated message, or a DSN/MDN. Direct
+automatic responses SHOULD use `auto-replied`; it MUST NOT label manual or
+periodic non-response messages, and MAY label DSNs/MDNs. RFC-defined
+extensions may add other registered keywords, including RFC 5436's
+`auto-notified` for Sieve mail notifications. AI.md line 38936 requires
+`auto-generated` on every notification and system email, which conflicts
+with these distinct RFC-defined cases and must be resolved in the template.
+
+Normative references include RFCs 2119, 2045, 2047, 2231, 2234, 2434,
+2822, and 3461; use their current successors where applicable, including
+RFC 5322 for message format, RFC 5234 for ABNF, and RFC 5226 for IANA
+policy. RFC 3834 is guidance for automatic responders, not a replacement
+for DSN, MDN, SMTP, or message-format specifications. The end-to-end
+responder profile remains unimplemented and unverified.
+
+## Sieve vacation responses from RFC 5230
+
+The full text of [RFC 5230](https://www.rfc-editor.org/rfc/rfc5230) and its
+current RFC Editor errata record were reviewed. Verified technical erratum
+2035 adds guidance to choose the recipient address visible in To/Cc when the
+script owner has multiple addresses; erratum 6294 adds the missing semicolon
+to the `:mime` example. RFC 5230 has no `Updates` header; its RFC 2821/2822
+references must be read with current SMTP and message-format standards.
+
+The `vacation` action may execute only once per script and must leave
+implicit keep in effect. Response suppression is keyed by recipient and
+response identity, where identity is `:handle` or the action parameters;
+with `variables`, variable expansion must not alter this tracking key. A
+site may bound the response interval, but its minimum must be positive and
+its maximum (if set) must exceed seven days and should exceed 30 days;
+the default is seven days or the site's larger minimum. Retained tracking
+must accommodate at least
+1000 prior responses and should evict oldest entries first.
+
+Do not answer messages unless the recipient is addressed in To/Cc/Bcc or
+Resent-* fields, using known, envelope, or explicitly listed user addresses
+to establish ownership. Implementations must suppress responses to
+implementation-defined daemon addresses and should suppress replies to
+mailing-list headers and messages with Auto-Submitted other than `no`.
+Vacation replies target the original envelope sender. A generated reply
+SHOULD use null MAIL FROM and `NOTIFY=NEVER` when DSN is available; apply
+RFC 3834 anti-loop and address-validity guidance before sending. Generated
+responses SHOULD include `Auto-Submitted: auto-replied`, `In-Reply-To`, and
+an updated `References`, with a default
+`Auto: ` subject and valid RFC 2047 encoding for non-ASCII subjects.
+`:mime` bodies must be valid MIME and 8-bit header material should be
+rejected. Normative dependencies include RFCs 2045, 2047, 2119, 2822,
+3461, 3834, 5228, and 5229; current message-format and SMTP replacements
+must be applied. The capability is not selected or implemented; these
+findings do not establish Sieve, SMTP, MIME, or autoresponder conformance.
+
+## Sieve relational comparisons from RFC 5231
+
+The full text of [RFC 5231](https://www.rfc-editor.org/rfc/rfc5231) and its
+RFC Editor errata search were reviewed; no matching errata were found. RFC
+5231 obsoletes RFC 3431 and defines the `relational` capability with `:value`
+and `:count` match types. It has no `Updates` header.
+
+`:value` performs relational string comparisons only with comparators that
+return sort information; where multiple message values and keys exist, any
+matching pair makes the test true. `:count` counts parsed mailbox entities
+for address tests, address elements for envelope tests, and header-field
+instances for header tests; multiple named fields are summed. The envelope
+`to` count must reveal only the current user's delivery, and the envelope
+`from` count is zero for an empty reverse path and one otherwise. Implement
+` :count` SHOULD be used with numeric comparators; the extension requires
+`i;ascii-numeric` support for at least 32-bit unsigned integers. It does not
+change implicit keep or message actions.
+
+The RFC cites RFC 4234 for ABNF; RFC 5234 supersedes that grammar reference.
+It also cites RFC 2822, superseded by RFC 5322, RFC 4790 for comparator
+collation, and RFC 5228. Verify current collation-registry behavior and
+message address parsing when defining the selected Sieve profile. The
+capability is not selected or implemented; these findings do not establish
+Sieve or comparator conformance.
+
+## IMAP flag handling in Sieve from RFC 5232
+
+The full text of [RFC 5232](https://www.rfc-editor.org/rfc/rfc5232) and its
+RFC Editor errata record were reviewed. Verified editorial errata 4952 and
+4953 correct the extended example: remove an invalid single-test `anyof`
+and use `removeflag` instead of an undefined `remove` action. RFC 5232 has
+no `Updates` header and defines the `imap4flags` capability; conformant
+implementations must implement `setflag`, `addflag`, `removeflag`, `hasflag`,
+and the `:flags` argument for `keep` and `fileinto`.
+
+Flag lists are case-insensitive sets. Empty entries are ignored; space-
+delimited strings accept repeated spaces and trim surrounding spaces.
+Implementations should validate names against the current IMAP flag grammar;
+invalid or non-settable system flags (including `\Recent`) must be ignored.
+Actions mutate either a script-local named variable (only when RFC 5229
+`variables` is required) or the internal default flag set. `setflag` replaces
+the set, `addflag` unions it, and `removeflag` removes all matching values;
+ordering and case preservation are unspecified. The internal set applies to
+implicit keep, while explicit `:flags` overrides it; where duplicate
+elimination applies across multiple keep/fileinto actions, the last flag set
+wins. A store that cannot persist a requested flag must ignore it without
+failing the Sieve action.
+
+`hasflag` defaults to case-insensitive `:is` matching. With RFC 5231
+`relational`, `:count` counts distinct flags (summing counts across named
+variables). These actions may affect only the message currently processed;
+they must never mutate unrelated messages in the store. RFC 5232 is defined
+against IMAP4rev1 RFC 3501; assess the current IMAP4rev2 flag model and
+applicable updates before selecting it. The extension is not selected or
+implemented; these findings do not establish Sieve or IMAP conformance.
+
+## Sieve subaddress comparisons from RFC 5233
+
+The full text of [RFC 5233](https://www.rfc-editor.org/rfc/rfc5233) and its
+current RFC Editor errata record were reviewed. RFC 5233 obsoletes RFC 3598.
+Verified editorial erratum 3079 corrects the diagram's syntactic address
+part from `:local-part` to `:localpart`; rejected erratum 1331 proposes that
+same spelling change in prose, but `:localpart` is the defined RFC 5228
+keyword. The capability is `subaddress`; the RFC has no `Updates` header.
+
+Address-only tests may use `:user` to select the local-part user component
+and `:detail` for the site-specific detail component. Without a detail
+component, `:user` means the whole local part and `:detail` does not match;
+an explicitly empty detail is a valid empty value. The delimiter and split
+rules must match the enclosing mail system. If the separator occurs more
+than once, splitting is implementation-defined and depends on that format.
+The extension warns that envelope `to` is generally the reliable target
+address for routing to a recipient, while examining foreign addresses can
+produce inconsistent or incorrect results. Do not invent a universal
+separator or apply this parsing to addresses unless it matches Postelyra's
+configured address semantics.
+
+RFC 5233 normatively references RFCs 2119, 2822, and 5228; RFC 2822 is
+obsoleted by RFC 5322. Current address syntax and the Sieve base address
+parts must be used. The extension is not selected or implemented; these
+findings do not establish Sieve or email-address conformance.
+
+## Portable spam and virus scores in Sieve from RFC 5235
+
+The full text of [RFC 5235](https://www.rfc-editor.org/rfc/rfc5235) and its
+RFC Editor errata search were reviewed; no matching errata were found. RFC
+5235 obsoletes RFC 3685 and defines `spamtest`, `spamtestplus`, and
+`virustest`; it has no `Updates` header. These tests expose normalized,
+implementation-specific scanner results through portable Sieve comparisons.
+They do not define spam classification, virus detection, scanner quality,
+training, or a learning algorithm.
+
+`spamtest` uses scores 0 through 10: zero means not tested or unknown, one
+means clear, two through nine indicate increasing likelihood, and ten means
+definitely spam. With `spamtest :percent`, the scale is 0 through 100; zero
+represents clear, untested, or unknown, and 100 means definitely spam. The
+`:percent` tag requires the `spamtestplus` capability. `virustest` uses
+zero through five: zero is untested/unknown, one has no known virus, two
+means the virus was replaced with harmless content, three means cured, four
+means possibly infected, and five means definitely contains a known virus.
+Numeric threshold comparisons require RFC 5231 `relational` support; the
+`:count` match type distinguishes a test result from an unperformed or
+unknown test. Optional descriptive score text is implementation-specific
+and breaks script portability when relied upon.
+
+Implementations SHOULD ensure that scores only reflect legitimate checks;
+private result headers must be protected against sender/intermediary
+spoofing. Keep virus signatures current, and do not present `virustest` as
+a guarantee that all malware is detected or removed. Normative dependencies
+are RFCs 2119, 4790, 5228, and 5231. The capability and its score mappings
+are not selected or implemented; these findings do not establish Sieve,
+scanner, or malware-detection conformance.
+
+## Date and repeated-field tests in Sieve from RFC 5260
+
+The full text of [RFC 5260](https://www.rfc-editor.org/rfc/rfc5260) and its
+current RFC Editor errata record were reviewed. Verified technical erratum
+1836 corrects the Appendix A routines to calculate Modified Julian Dates;
+erratum 6349 removes a stray comma from the index example. RFC 5260 defines
+the `date` and `index` capabilities and has no `Updates` header.
+
+`date` parses a date-time from a named message header and returns false for
+missing, syntactically invalid, or calendar-invalid dates. Implementations
+MUST extract a value that occupies the entire field or follows a semicolon;
+when multiple values are present, the last one SHOULD be used. By default,
+only the first matching field is considered. `:zone` shifts to a numeric
+UTC offset in RFC 2822 `+HHMM`/`-HHMM` form, `:originalzone` retains the
+parsed offset, and omitting both uses the server's local zone. Combining
+`:zone` and `:originalzone` is an error. Supported date parts include
+calendar fields, Modified Julian Day, time, restricted ISO 8601, `std11`,
+zone, and weekday; comparator choice depends on the part. A relational
+`:count` is one only for an existing, valid date field.
+
+`currentdate` tests the execution time, and every such test in one script
+MUST use the same instant. The `index` capability adds `:index` and `:last`
+to header, address, and date tests. Indexing counts separate header fields,
+not addresses within one field; `:last` without `:index` is an error. When
+multiple field names are supplied, occurrences are counted in the specified
+name order. Date and address headers can be forged; trust locally inserted
+Received fields more than sender-supplied Date fields. `currentdate` also
+makes rule behavior time-dependent and harder to analyze.
+
+Normative references include RFCs 2119, 2822, 3339, 5228, 5231, and 5234;
+RFC 2822 is obsoleted by RFC 5322, and RFC 5234 has update RFC 7405. Check
+current calendar, message syntax, comparator, and grammar dependencies for
+the selected profile. Neither capability is selected or implemented; these
+findings do not establish Sieve date parsing or header conformance.
+
+## IMAP LIST-EXTENDED from RFC 5258
+
+The full text of [RFC 5258](https://www.rfc-editor.org/rfc/rfc5258) and its
+RFC Editor errata search were reviewed on 2026-12-17; the current search
+reports no matching errata. RFC 5258 obsoletes RFC 3348 and updates RFC 2193.
+It defines the `LIST-EXTENDED` capability, extended LIST syntax for multiple
+patterns, selection and return options, and extended LIST response data.
+Clients must not send options the server has not advertised; unknown options
+receive `BAD`. Servers return at most one LIST response per matching mailbox
+name, process all ordinary selection options conjunctively, and must not let
+return options add mailbox names.
+
+The base options include `SUBSCRIBED`, `REMOTE`, `RECURSIVEMATCH`, and
+`CHILDREN`; `RECURSIVEMATCH` requires a base selection option. Servers must
+support `CHILDREN`, accurately compute `\NonExistent` and `\Subscribed`
+where required, and account for the implied attributes `\NoSelect` and
+`\HasNoChildren`. `CHILDINFO` is returned only when requested through
+`RECURSIVEMATCH`. Clients must ignore unknown response attributes and
+extended fields. Selection and response grammar, multiple patterns,
+nonexistent subscribed names, and recursive parent results need dedicated
+interoperability coverage.
+
+RFC 6154's `SPECIAL-USE` selection/return options extend this protocol and
+require capability negotiation; RFC 6154 separately defines optional
+`CREATE-SPECIAL-USE`. RFC 5258's legacy normative base is RFC 3501; its
+current use with IMAP4rev2 (RFC 9051), including LIST response grammar and
+extension negotiation, remains to be established. It also normatively
+references RFCs 2193, 5234, 5255, and ACAP RFC 2244. This is research only;
+LIST-EXTENDED behavior and its extensions are not claimed implemented or
+conformant.
+
+## IMAP special-use mailboxes from RFC 6154
+
+The full text of [RFC 6154](https://www.rfc-editor.org/rfc/rfc6154) and its
+RFC Editor errata record were reviewed on 2026-12-17. Erratum 8601, which
+proposed an `Updates: 3501` header, is rejected; RFC authors confirmed that
+RFC 6154 does not update RFC 3501. The document defines IMAP SPECIAL-USE
+mailbox attributes, the optional CREATE-SPECIAL-USE capability, LIST
+selection/return options, and the `/private/specialuse` metadata entry.
+
+The standard attributes are `\All`, `\Archive`, `\Drafts`, `\Flagged`,
+`\Junk`, `\Sent`, and `\Trash`. Servers may support any subset. A server
+supporting LIST-EXTENDED special-use selection/return must advertise
+`SPECIAL-USE`; CREATE with a `USE` parameter is optional and must be advertised
+separately as `CREATE-SPECIAL-USE`. Clients must not send `USE` unless that
+capability is advertised. If a special-use CREATE cannot be honored, the
+server must fail the CREATE without creating the mailbox and should return
+`USEATTR` when the attribute is unsupported or invalid. If metadata can
+change special-use values, the server must validate changes consistently
+with CREATE and internal assignment rules rather than blindly accepting
+client values. Multiple mailboxes may share an attribute; uniqueness must not
+be assumed.
+
+Special-use assignments can trigger automatic delivery or expose private
+messages. Shared/public mailbox assignment therefore needs explicit access
+and privacy controls. RFC 6154's normative base is RFC 3501, while the current
+IMAP profile is RFC 9051; it also depends on RFC 5258 LIST-EXTENDED and RFC
+5464 METADATA. Compatibility with IMAP4rev2 and the current LIST extension
+profile remains unverified. This is protocol research, not evidence that
+Postelyra implements SPECIAL-USE or CREATE-SPECIAL-USE.
+
+## Sieve special-use mailboxes from RFC 8579
+
+The full text of [RFC 8579](https://www.rfc-editor.org/rfc/rfc8579) and its
+RFC Editor errata record were reviewed on 2026-12-17. Verified technical
+erratum 5877 corrects the final example: it must use `:matches`, rather than
+`:contains`, to populate a match variable. RFC 8579 defines the
+`special-use` capability, `specialuse_exists`, and the `:specialuse` argument
+to `fileinto`; it has no `Updates` header.
+
+`specialuse_exists` succeeds only when every requested special-use attribute
+is assigned to an eligible mailbox, and the executing user may deliver to
+that mailbox. Without a named mailbox it searches only the user's personal
+namespace. `fileinto :specialuse` first looks there for the requested
+attribute and otherwise uses the positional mailbox name. If several
+mailboxes match, prefer the positional mailbox when it is among them;
+otherwise selection is implementation-defined but should remain stable while
+assignments do not change. A failure delivering to the selected special-use
+mailbox must not trigger fallback delivery to the positional mailbox. When
+`:create` creates that default mailbox, the implementation should assign the
+requested special-use attribute if its IMAP store supports CREATE-SPECIAL-USE.
+The `special-use` Sieve capability is advertised only when both the test and
+the `fileinto :specialuse` argument are implemented.
+
+The personal-namespace restriction prevents expensive global mailbox scans
+and avoids sending messages unexpectedly to shared/public special-use
+mailboxes. The RFC's normative dependencies include RFC 6154 (IMAP SPECIAL-
+USE), RFC 5490 (Sieve mailbox status/metadata), RFC 2342 (IMAP NAMESPACE),
+RFC 5229 (variables), and RFC 5228. RFC 6154 is now full-text reviewed; current IMAP4rev2 compatibility and
+the selected mailbox/permission implementation semantics remain open. This extension is not
+selected or implemented; these findings do not establish Sieve, IMAP, or
+mailbox-delivery conformance.
+
+## Sieve generated-message filing from RFC 8580
+
+The full text of [RFC 8580](https://www.rfc-editor.org/rfc/rfc8580) and its
+RFC Editor errata search were reviewed on 2026-12-17; the current search
+reports no matching errata. RFC 8580 defines the `fcc` capability and the
+`:fcc` tagged argument, and updates RFCs 5230 and 5435. It allows copies of
+generated vacation and notification messages to be filed to a mailbox, with
+optional compatible IMAP flags, mailbox creation, and special-use behavior.
+For non-mailto notification methods, the filed copy must be MIME-encapsulated
+and include the relevant `:message` argument; the method may report whether
+FCC is supported through the `fcc` notification capability.
+
+The extension must reject `:fcc` on `reject` and `ereject`, and on actions
+that do not generate additional messages. Mailbox existence, naming, and
+creation follow the `fileinto` rules; quota failures, storage exhaustion,
+and privacy exposure through shared mailboxes need explicit handling. The
+RFC's normative dependency RFC 8579 (special-use mailboxes) and the remaining
+current dependency/interop matrix need review. FCC is not selected or
+implemented, and this does not establish Sieve or mailbox-storage
+conformance.
+
+## The mailto URI scheme from RFC 6068
+
+The full text of [RFC 6068](https://www.rfc-editor.org/rfc/rfc6068) and its
+RFC Editor errata record were reviewed on 2026-12-17. RFC 6068 obsoletes RFC
+2368. Verified technical erratum 7919 removes the blanket requirement to
+percent-encode sub-delimiters in addr-specs; encode delimiters when they
+actually delimit URI components. Verified editorial erratum 4020 corrects
+`obs-NO-WS-CTL`. Held errata 4706, 3265, and 8588 are not adopted; rejected
+technical erratum 3491 is not adopted.
+
+A `mailto` URI carries an addr-spec list and optional header fields. Its
+address syntax excludes comments, obsolete local-parts, obsolete controls,
+and whitespace with no operational meaning. Percent-decode exactly once;
+encode required URI-reserved characters before splitting components. For
+non-ASCII domain or header values, use UTF-8 octets and percent-encoding;
+IDNA conversion applies to domain labels when composing the message.
+Repeated header names and duplicate recipients have variable client
+behavior and should be avoided. Never emit duplicate singleton fields.
+
+The `body` pseudo-header is for a short first `text/plain` body part, not a
+general MIME body; encode line breaks as `%0D%0A`. Percent-decode before
+message composition and apply the correct MIME/header encoding afterward.
+Ignore originator, date, routing, trace, and MIME fields from the URI. For
+Sieve's server-side notification method, also enforce RFC 5436's explicit
+unsafe-field list; do not inherit an interactive MUA's permissive behavior.
+Validate parsed addresses and fields, reject CR/LF/header injection, constrain
+recipient count and message size, and do not let message-controlled variables
+choose arbitrary notification destinations. RFC 6068's user-approval
+recommendation applies to interactive URI resolution; the RFC 5436 server
+method is a separate automated use and must apply its own anti-abuse rules.
+
+RFC 6068 normatively references RFCs 2045, 2047, 2119, 3864, 3987, 5322,
+5890, 5891, 3629, 3986, and 5234. Apply current message, ABNF, URI, IDNA,
+and internationalized-email requirements; these dependencies and the
+server-side parser conformance profile remain open. This review does not
+establish a compliant mailto parser or notification implementation.
+
+## Sieve mailto notifications from RFC 5436
+
+The full text of [RFC 5436](https://www.rfc-editor.org/rfc/rfc5436) and its
+RFC Editor errata search were reviewed on 2026-12-17; the current search
+reports no matching errata. RFC 5436 defines the mandatory `mailto` method
+for RFC 5435's `enotify` extension and updates RFC 3834. It uses the mailto
+URI scheme defined by RFC 2368, which RFC 6068 later obsoleted; review RFC
+6068 and RFC 3834 before choosing current URI and automatic-response
+behavior.
+
+The method creates a new notification message. It must prevent notification
+loops, include `Auto-Submitted: auto-notified` with at least one required
+`owner-email` or `owner-token` parameter, ignore unsafe URI headers such as
+`from`, `received`, `auto-submitted`, `date`, and `message-id`, and generate
+fresh message identity and date fields. Empty-envelope trigger messages must
+produce notifications with empty envelope senders. Once initially submitted,
+a notification must not be resubmitted; normal SMTP submission retries may
+occur before that point. Avoid duplicate notifications and provide operators
+with controls to respond to abuse and disable problematic scripts. The body,
+subject, and recipients are derived according to the method's mailto
+semantics, with confidentiality and unsolicited-recipient risks requiring
+careful limits.
+
+AI.md currently mandates `Auto-Submitted: auto-generated` for every system
+and notification email (line 38936), which conflicts with RFC 5436's required
+`auto-notified` value. RFC 5436 also requires owner identification parameters;
+resolve this policy in the template before claiming standards conformance.
+The method is not selected or implemented; these findings do not establish
+Sieve notification conformance.
+
+## Sieve notifications from RFC 5435
+
+The full text of [RFC 5435](https://www.rfc-editor.org/rfc/rfc5435) and the
+RFC Editor errata search were reviewed on 2026-12-17; the current search
+reports no matching errata. The RFC defines `enotify`, `notify`,
+`valid_notify_method`, `notify_method_capability`, and the `:encodeurl`
+modifier for Sieve `set`. Its mandatory `mailto` notification method is
+specified separately by RFC 5436, and the RFC Editor record says RFC 8580
+updates RFC 5435; both dependencies remain to be reviewed before selecting
+notification behavior.
+
+The base action accepts a notification-method URI, optional author,
+importance, options, and message. Implementations must validate supported
+method URIs, prevent unauthorized `:from` forgery, restrict abuse, detect
+loops, log use, correctly percent-encode internally constructed URIs, and
+not allow attacker-controlled message data to choose arbitrary notification
+destinations. Methods need an origin/tracking mechanism and must define retry,
+throttling, duplicate-suppression, URI-parameter, and capability behavior.
+RFC 5435 does not define a specific transport beyond requiring `mailto`;
+adding other transports requires reviewing their method specifications and
+their own security and privacy constraints. Notification methods may not add
+new Sieve tags. `notify` does not cancel implicit keep, and failures should
+not cause indefinite retries. The extension, its dependencies, and its
+security controls are not selected or implemented; these findings do not
+establish Sieve notification conformance.
 
 ## ManageSieve remote administration findings
 
@@ -1450,8 +2318,32 @@ or I2P requires normal account authentication. Agents have `satellite` and
 headers, signing, delivery, and DSNs. An Agent stores message and envelope
 durably before returning `250`, retains accepted mail through retryable
 failures, and releases it only after durable server acceptance or server-owned
-permanent-failure/DSN handoff. The exact EHLO extension set and per-listener
-TLS behavior remain undecided and must be fixed before implementation claims.
+permanent-failure/DSN handoff. RFC 5321 Section 4.4 defines the MTA-generated
+`ID` clause in `Received`, which can carry the Agent's stable queue identifier
+without adding a private SMTP command or message header. A server may use that
+identifier for retry deduplication only when the immediate SMTP peer is
+verified as an Agent; untrusted message-supplied trace fields are not an
+identity source. RFC 3461 Section 4.4 defines `ENVID` for correlating a DSN
+with the sender's transaction and explicitly assigns it no meaning to the
+mail system, so it must not be repurposed as an idempotency key. RFC 5321
+Section 4.5.4.1 also requires receiver SMTP to minimize delay before the final
+DATA reply to reduce duplicates after timeouts. The product requires an
+explicit Agent identity mechanism for trusted-IP mode because the current
+contract requires deduplication by Agent identity and queue ID. IDEA.md now
+defines this mechanism: the identity is exactly the enrolled `agents.id` UUID and
+the Agent queue ID is carried with it in the Agent-generated `Received` `ID`
+Atom. The server accepts this pair for Agent handoff only after resolving an
+authorized direct peer to exactly one enrolled Agent, or authenticating that
+Agent over TLS when IP resolution is absent or ambiguous. It also verifies
+that the peer is currently authorized for the recipient's verified mail
+domain. Ordinary trusted-IP MX delivery does not assert Agent identity. An
+untrusted message `Received` field and RFC 3461 `ENVID` never establish Agent
+identity or deduplication. The UUID plus queue ID is the idempotency key, and
+the original SMTP peer IP, HELO, and envelope must remain authenticated
+metadata for server-side SPF and policy checks. This resolves the product
+identity decision; SMTP implementation and interoperability evidence remain
+open. The exact EHLO extension set and per-listener TLS behavior also remain
+undecided.
 
 ### Full-text review: RFC 6530 EAI framework
 
@@ -1672,9 +2564,10 @@ complete current SMTP profile still depends on additional work:
   list alone does not define the complete advertised surface.
 - Review RFC 5322 and MIME RFCs 2045, 2046, and 2049 for DSN message syntax;
   review RFCs 6531–6533 before enabling SMTPUTF8 or internationalized DSNs.
-- Review RFC 3848 for trace clauses and RFC 1870 before advertising SIZE.
-  DNS/MX routing, DANE, MTA-STS, and certificate lifecycle are separate
-  conformance areas already tracked in this register.
+- RFC 1870 is now full-text reviewed and the Agent's bounded `SIZE` behavior
+  has regression coverage. Review RFC 3848 for SMTP trace clauses. DNS/MX
+  routing, DANE, MTA-STS, and certificate lifecycle are separate conformance
+  areas already tracked in this register.
 
 Before claiming conformance, tests must cover SMTP state transitions and
 limits; CRLF/dot handling; spool-full and crash behavior before and after

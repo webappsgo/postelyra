@@ -55,12 +55,15 @@ also use only that Organization's verified mail domains.
 
 ## Headless mail-ingress Agent
 
-The following describes the required native Agent contract. The current
-runtime still configures Postfix and has no native SMTP listener or
-forwarding worker; its SMTP configuration and encrypted spool primitives are
-not yet connected to mail ingress.
+The Agent now starts a native SMTP ingress listener, durably encrypts accepted
+messages in its local spool, and retries forwarding after transient failures.
+The current forwarding path uses a scoped HTTPS API handoff. IDEA.md requires
+Agent-to-server SMTP forwarding with verified trusted-IP or per-Agent SMTP
+authentication, so the HTTPS handoff is transitional and the Agent is not yet
+contract-complete. Postfix remains available only through the explicit legacy
+compatibility path.
 
-The planned native Agent is a small, headless SMTP ingress and store-and-forward service,
+The native Agent is a small, headless SMTP ingress and store-and-forward service,
 controlled by the Postelyra server or cluster. It has no WebUI and targets
 Linux, Darwin, Windows, and FreeBSD on amd64 and arm64. It accepts mail only
 for assigned verified domains and forwards it to the active Postelyra
@@ -89,7 +92,9 @@ claim exactly-once final SMTP delivery beyond the server queue.
 Agents remove queue entries only after validating that acknowledgement; they
 attempt forwarding immediately after acceptance and on new-primary discovery.
 After transient failure, the normal retry interval is no shorter than RFC
-5321's 30-minute guidance; configurable bounded exponential backoff and jitter
+5321's 30-minute guidance; `mail.retry_interval` defaults to `30m`,
+`mail.retry_max_interval` defaults to `24h`, and `mail.retry_jitter_percent`
+defaults to `20` (range 0–50). Bounded exponential backoff and positive jitter
 apply, and accepted mail does not expire. Spool exhaustion rejects new mail
 before SMTP `250`. Cluster durability,
 fencing, promotion, split-brain prevention, and failback must be verified
@@ -116,8 +121,14 @@ Server Admins can preview recipe conversions at
 `/server/{admin_path}/mail/migrations/procmail` or through the corresponding
 versioned API preview endpoint. The current converter accepts recipes with no
 lock file, no flag or the case-sensitive `D` flag, anchored literal header
-matches and simple `.*literal` header-substring matches, and one literal
-redirect destination. Procmail's default
+matches, simple `.*literal` header-substring matches, and simple positive
+alphanumeric character classes such as `.*[SPAM]` when the pattern is
+otherwise anchored to a header. It also accepts ordered sequences of `.*`
+wildcards and literal text in supported header patterns. Character classes
+become a Sieve string list with the same literal matching semantics and a
+warning because `[SPAM]` matches any one listed character rather than the word
+`SPAM`. The importer accepts one literal redirect destination and the exact
+`~` action target, which maps to the Sieve mailbox named `~`. Procmail's default
 case-insensitive matching maps to Sieve's `i;ascii-casemap`; `D` maps to the
 case-sensitive `i;octet` comparator. Static `MAILDIR`, `DEFAULT`, `JUNKDIR`,
 and `VIRUSDIR` paths are resolved without shell expansion; `$DEFAULT` maps to

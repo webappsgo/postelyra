@@ -143,7 +143,9 @@ Each write is CSRF-protected. The matching JSON API uses
 | `/server/{admin_path}/domains/audit` | Review domain verification and lifecycle events. |
 | `/server/{admin_path}/domains/{domain}` | Inspect a custom domain, verification state, and certificate status. |
 | `/server/{admin_path}/ssl` | Review TLS status, configure ACME, and renew an app-managed certificate. Renewal rejects system- or user-managed certificates and requires a CSRF-protected POST. |
-| `/server/{admin_path}/proxy/routes` | Configure routes from active, verified custom domains to private HTTP(S) upstreams. Enabled routes forward HTTPS requests by exact hostname through a DNS-pinned private transport; suspended domains and expired or unavailable certificates are not served. Cluster nodes read route state from the shared server database. Local SQLite backups include `server.db`; Postelyra backups exclude remote database contents, which rely on provider-managed backup and restore. Multi-node verification, health checks, and remaining proxy conformance work are tracked separately. |
+| `/server/{admin_path}/logs/security/fail2ban` | Copy or download the generated Fail2ban filter and jail files when the security log format is configured as Fail2ban. Postelyra does not install or configure Fail2ban. |
+| `/server/{admin_path}/proxy/routes` | List routes and create routes from active, verified custom domains to private HTTP(S) upstreams. Enabled routes forward HTTPS requests by exact hostname through a DNS-pinned private transport; suspended domains and expired or unavailable certificates are not served. Cluster nodes read route state from the shared server database. Local SQLite backups include `server.db`; Postelyra backups exclude remote database contents, which rely on provider-managed backup and restore. Multi-node verification, health checks, and remaining proxy conformance work are tracked separately. |
+| `/server/{admin_path}/proxy/routes/{id}` | Review and update a route's private upstream URL or enabled state. The page includes a separate confirmed removal action. |
 | `/server/{admin_path}/security/encryption` | Review the current at-rest encryption key version. Rotation is unavailable until safe re-encryption and cluster propagation are implemented. |
 | `/server/{admin_path}/mail/domains` | Manage organization mail domains. |
 | `/server/{admin_path}/mail/domains/{id}/dkim` | Generate and review DKIM keys and DNS records. |
@@ -153,7 +155,7 @@ Each write is CSRF-protected. The matching JSON API uses
 | `/server/{admin_path}/mail/logs` | Review delivery and service logs. |
 | `/server/{admin_path}/mail/stats` | Review delivery and rejection statistics. |
 | `/server/{admin_path}/mail/aliases` | Manage application-owned system aliases; edits do not create operating-system accounts. |
-| `/server/{admin_path}/mail/migrations/procmail` | Preview a limited Procmail-to-Sieve conversion. Literal anchored header matches with one literal redirect are eligible; only no-flag and case-sensitive `D` forms are supported, with no lock files. Commands, file delivery, variables, and other unsupported syntax are reported. No source is executed, saved, or activated. |
+| `/server/{admin_path}/mail/migrations/procmail` | Preview a limited Procmail-to-Sieve conversion. Literal anchored header matches, simple `.*literal` matches, ordered sequences of `.*` wildcards around literals, simple positive alphanumeric character classes such as `.*[SPAM]`, one literal redirect, and the exact `~` mailbox target are eligible; `~` maps to the Sieve mailbox named `~`, and character classes produce a warning because they match any listed character. Only no-flag and case-sensitive `D` forms are supported, with no lock files. Shell commands, pipes, other file targets, dynamic variable expansion, and other unsupported syntax are reported. No source is executed, saved, or activated. |
 | `/server/{admin_path}/mail/graphs` | Review seven-day hourly delivery outcome, spam, malware, and byte counts. Native transactional events currently populate sent, delivered, rejected, bounced, and deferred counts plus accepted message bytes; inbound, spam/malware, and historical queue metrics still lack native writers. |
 | `/server/{admin_path}/mail/reports` | Review stored body-free daily totals and configure the schedule and recipients. Reports aggregate hourly buckets over the prior local day and are sent by the server scheduler through configured SMTP; defaults are enabled daily at 01:00 server time to the `administrator` alias. Native transactional events populate sent, delivered, rejected, bounced, and deferred counts plus accepted message bytes; inbound, spam/malware, and queue totals may remain zero until their native sources are implemented. |
 | `/server/{admin_path}/mail/diagnostics` | Run bounded public DNS checks for a mail domain and review the retained redacted result. |
@@ -311,9 +313,11 @@ Agents inherit the user's Organization scope. Backup mode accepts public SMTP
 only for assigned verified domains. Satellite mode accepts RFC1918 IPv4 and
 IPv6 ULA sources plus configured trusted sources. The server signs desired
 settings and sends them to enrolled Agents, overriding local `agent.yml`. The
-current Agent applies these settings through the Postfix compatibility
-integration; the first-party native mail server remains an unfinished
-migration item. Agents forward mail to the active server/cluster. The
+Agent applies these settings to its SMTP ingress policy and encrypted local
+spool; it does not control host Postfix or another mail service. Agents forward
+mail to the active server/cluster. Agent-to-server delivery still uses an
+intermediate HTTPS handoff and requires replacement with the specified SMTP
+contract. The
 configured token is stored hashed by the server. Do not copy it into URLs,
 logs, or command-line arguments on the remote host.
 The update page also stores an Agent minimum version. `/api/autodiscover`

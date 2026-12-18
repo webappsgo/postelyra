@@ -26,16 +26,15 @@ amd64 and arm64. Its release asset names use the form
 
 ### Managed-node Agent
 
-The planned native Agent is a small, headless server process controlled by the
+The native Agent is a small, headless server process controlled by the
 Postelyra server or cluster. Its target matrix is Linux, Darwin, Windows, and
-FreeBSD on amd64 and arm64. The current compatibility Agent receives signed,
-typed configuration and reports operational health, but still configures
-Postfix; it has no native SMTP listener or forwarding worker. Its local mail
-configuration now defines `mail.mode` (`satellite` by default), trusted source
-IP/CIDR values, and the SMTP listener defaults. Encrypted local spool,
-idempotent enqueue, capacity, retry, and acknowledgement primitives exist but
-are not connected to ingress or handoff. A standalone release Agent binary is
-not published. Do not treat the CLI or server binary as an Agent.
+FreeBSD on amd64 and arm64. It receives signed, typed configuration, reports
+operational health, starts a native SMTP listener, and encrypts accepted mail
+in a local durable spool. Its current server handoff uses HTTPS and does not
+meet IDEA.md's required SMTP forwarding with verified trusted-IP or per-Agent
+SMTP authentication. The Agent does not manage host Postfix or another mail
+service. A standalone release Agent binary is not published. Do not treat the
+CLI or server binary as an Agent.
 
 The native Agent target accepts mail only for assigned verified domains and
 forwards it to the active server/cluster. `satellite` mode accepts RFC1918

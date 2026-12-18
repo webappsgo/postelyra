@@ -389,6 +389,23 @@ operators and must not silently report a message as delivered.
   change them in the server WebUI. After enrollment, the signed server/cluster
   desired setting takes precedence over the local file. The initial local
   configuration applies before server policy is received.
+- Agent identity is exactly the enrolled `agents.id` UUID defined by AI.md;
+  hostname, display name, and source IP are not alternate identities. SMTP
+  handoff carries that UUID and the immutable Agent queue ID together in the
+  Agent-generated RFC 5321 `Received` `ID` Atom, for example
+  `postelyra_<agent-uuid>_<queue-id>`. The receiving server trusts this pair
+  only for a recognized Agent and an authorized immediate peer: either the
+  authenticated Agent SMTP credential over TLS identifies that UUID, or the
+  direct peer IP uniquely matches that Agent's authenticated control-plane
+  address and is currently authorized for the recipient's verified mail
+  domain. If the peer maps to multiple enrolled Agents, the Agent must use
+  SMTP authentication. Trusted-IP SMTP delivery that is not an enrolled
+  Agent remains ordinary server-to-server delivery and does not assert an
+  Agent identity. Never infer identity from a message-supplied `Received`
+  field, an RFC 3461 `ENVID`, hostname, or an ambiguous IP match. Deduplicate
+  authenticated Agent handoff by `agents.id` plus queue ID; preserve the
+  original peer IP, HELO, and envelope as authenticated handoff metadata for
+  server-side SPF and policy evaluation.
 - Multiple Agents can provide ingress availability while following the
   active server-cluster primary. The Agent durably spools before SMTP `250`
   and retains each accepted message until the server/cluster durably accepts
@@ -486,11 +503,13 @@ operators and must not silently report a message as delivered.
   the desired value and sends it through a signed instruction; that accepted
   server setting overrides the local file. A local file value supplies the
   initial mode before the Agent receives server policy.
-- **SMTP listener:** The Agent listens on standard SMTP port 25 by default,
-  enabled because SMTP ingress is its core function. `smtp.enabled`,
-  `smtp.address` (default `[::]`), and `smtp.port` are local `agent.yml`
-  settings. The privileged listener is bound before dropping to the Agent
-  service identity. `smtp.tls.cert_file` and
+- **SMTP listener:** The Agent always listens on standard SMTP port 25 by
+  default because SMTP ingress is its core function. `smtp.address` (default
+  `[::]`) and `smtp.port` are local `agent.yml` settings; `--address` and
+  `--port` override the listener address and port, and `SMTP_PORT` overrides
+  the configured port. Legacy `smtp.enabled: false` is invalid and never
+  switches the Agent to host mail software. The privileged listener is
+  bound before dropping to the Agent service identity. `smtp.tls.cert_file` and
   `smtp.tls.key_file` point to locally provisioned certificate files and are
   never distributed by the control plane. The listener advertises STARTTLS
   only when the configured certificate is valid. It does not offer SMTP AUTH
@@ -499,6 +518,12 @@ operators and must not silently report a message as delivered.
   and defaults to 1 GiB. When the limit would be exceeded, the Agent rejects
   new SMTP messages before returning `250`; accepted queue entries never
   expire or get discarded to make room.
+- **Forwarding retries:** `mail.retry_interval` defaults to `30m` and cannot
+  be lower than 30 minutes. `mail.retry_max_interval` defaults to `24h` and
+  bounds exponential backoff. `mail.retry_jitter_percent` defaults to `20`
+  and accepts values from 0 through 50; jitter only lengthens the scheduled
+  interval, so the 30-minute minimum is preserved. Retry timing never expires
+  an accepted spool entry.
 - **Forwarding authentication:** Agent-to-server SMTP forwarding uses an
   Organization-verified trusted source IP by default. The verified mail
   domain's current A/AAAA records must include the exact observed source IP;
@@ -767,7 +792,7 @@ standard API error body defined by AI.md PART 14.
 | GET | `/api/{api_version}/mail/stats?period={period}` | operator token | Return sent/received/delivered/rejected/bounced/deferred and byte totals, current native queue size, and spam/virus counts for `24h`, `7d`, or `30d`; the default period is `24h`. |
 | GET | `/api/{api_version}/mail/stats/spam?period={period}` | operator token | Return spam and virus counts for `24h`, `7d`, or `30d`; the default period is `24h`. |
 | GET, PUT | `/api/{api_version}/server/{admin_path}/mail/aliases` | Server Admin account token | Read or update native system aliases; `administrator` remains bound to the configured primary-admin contact unless explicitly changed, and `postmaster` cannot be disabled. |
-| POST | `/api/{api_version}/server/{admin_path}/mail/migrations/procmail/preview` | Server Admin account token | Accept `{"source":"..."}` with at most 1 MiB of Procmail source; preview a conservative Sieve conversion and return `can_apply`, a Sieve script only when every rule is representable, line-numbered unsupported findings, and line-numbered warnings for recognized settings that are not imported. The operation never executes, saves, or activates source. |
+| POST | `/api/{api_version}/server/{admin_path}/mail/migrations/procmail/preview` | Server Admin account token | Accept `{"source":"..."}` with at most 1 MiB of Procmail source; preview a conservative Sieve conversion and return `can_apply`, a Sieve script only when every rule is representable, line-numbered unsupported findings, and line-numbered warnings for recognized settings that are not imported and simple character-class conversions whose matching may be broader than an intended text tag. The operation never executes, saves, or activates source. |
 | GET | `/api/{api_version}/server/{admin_path}/mail/reports` | Server Admin account token | List stored daily report metadata and summaries by date, without message bodies. |
 | GET | `/api/{api_version}/server/{admin_path}/mail/reports/{date}` | Server Admin account token | Read the daily report summary for a date. |
 | GET, PUT | `/api/{api_version}/server/{admin_path}/mail/reports/settings` | Server Admin account token | Read or update the local-time schedule and authorized report recipients. |
