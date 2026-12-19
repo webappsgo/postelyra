@@ -506,7 +506,10 @@ operators and must not silently report a message as delivered.
   holds, and deletion under explicit authorization and audit controls.
 - Mail Graphs: Provide native, historical graphs for inbound/outbound volume,
   queue depth and delay, delivery outcomes, spam, and malware detections without
-  a Postfix log parser or external mailgraph service.
+  a Postfix log parser or external mailgraph service. Sample queue depth, queued
+  bytes, and oldest queued-message age once per UTC minute; make queue-sample
+  retention configurable from 30 to 3650 days, defaulting to 365 days. Retain
+  daily reports independently when older source samples are pruned.
 - Daily Mail Report: Generate a deterministic summary of the prior day and
   send it to the `administrator` alias at 01:00 in the server's configured
   timezone by default. Include queue and delivery outcomes, spam/malware
