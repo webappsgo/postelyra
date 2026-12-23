@@ -793,8 +793,9 @@ operators and must not silently report a message as delivered.
 
 Project API routes are versioned under `/api/{api_version}`. Server Admin access
 uses an operator Bearer token; tenant operations use a user or organization
-Bearer token and are restricted to its tenant. List requests accept `limit`,
-`offset`, `sort`, `order`, and resource-specific filters where applicable.
+Bearer token and are restricted to its tenant. List requests accept `page` and
+`limit` pagination, plus `sort`, `order`, and resource-specific filters where
+applicable, as defined by AI.md PART 14.
 Success responses contain the requested resource or collection; failures use the
 standard API error body defined by AI.md PART 14.
 
@@ -808,7 +809,7 @@ standard API error body defined by AI.md PART 14.
 | GET, PUT, DELETE | `/api/{api_version}/mail/users/{id}` | user, org, or operator token | Read, update, or delete one mailbox in the caller's permitted tenant scope; update accepts mailbox fields and returns the credential-free mailbox. |
 | POST | `/api/{api_version}/mail/users/import` | operator token | Import mailbox rows from CSV; returns per-row results and counts. |
 | GET | `/api/{api_version}/mail/users/export` | operator token | Export credential-free mailbox data as CSV. |
-| GET, POST | `/api/{api_version}/mail/domains` | user, org, or operator token | List domains in scope with `limit`, `offset`, `sort` (`id` or `domain`), and `order` (`asc` or `desc`) pagination, or create a domain with organization, domain name, and description; list responses include pagination metadata. User tokens select an organization with `org_id`; organization tokens are fixed to their organization. |
+| GET, POST | `/api/{api_version}/mail/domains` | user, org, or operator token | List domains in scope with `page`, `limit`, `sort` (`id` or `domain`), and `order` (`asc` or `desc`) pagination, or create a domain with organization, domain name, and description; list responses include pagination metadata. User tokens select an organization with `org_id`; organization tokens are fixed to their organization. |
 | GET, PUT, DELETE | `/api/{api_version}/mail/domains/{id}` | user, org, or operator token | Read, update, or delete a scoped mail domain; requests include `org_id` for user/operator tokens and update accepts domain name and description. Changing its name resets TXT verification and requires a new challenge. Deletion returns a conflict while mailboxes, aliases, DKIM, SPF, DMARC, or transport records still refer to the domain. |
 | GET, POST | `/api/{api_version}/orgs/{slug}/mail/relay-ips` | organization owner or admin token | List trusted relay IPs or add one with a verified Organization mail domain; the domain's A/AAAA records must resolve to the exact IP. |
 | GET, DELETE | `/api/{api_version}/orgs/{slug}/mail/relay-ips/{id}` | organization owner or admin token | Read or revoke one Organization-scoped trusted relay IP. |
