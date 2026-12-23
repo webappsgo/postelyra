@@ -109,6 +109,7 @@ This software includes the following third-party libraries. Each entry links to 
 | [github.com/coreos/go-oidc/v3](https://github.com/coreos/go-oidc/blob/v3.21.0/LICENSE) | v3.21.0 | Apache-2.0 | Copyright 2014 CoreOS, Inc. |
 | [github.com/dnsimple/dnsimple-go/v10](https://github.com/dnsimple/dnsimple-go/blob/v10.0.0/LICENSE.txt) | v10.0.0 | MIT | Copyright (c) 2014-2026 DNSimple Corporation; Copyright (c) 2014-2026 DNSimple Corporation. This is Free Software distributed under the [MIT License](LICENSE.txt). |
 | [github.com/dustin/go-humanize](https://github.com/dustin/go-humanize/blob/v1.0.1/LICENSE) | v1.0.1 | MIT | Copyright (c) 2005-2008 Dustin Sallings <dustin@spy.net> |
+| [github.com/emersion/go-smtp](https://github.com/emersion/go-smtp/blob/v0.26.0/LICENSE) | v0.26.0 | MIT | Copyright (c) 2010 The Go Authors; Copyright (c) 2014 Gleez Technologies; Copyright (c) 2016 emersion; Copyright (c) 2016 Proton Technologies AG. |
 | [github.com/exoscale/egoscale/v3](https://github.com/exoscale/egoscale/blob/v3.1.63/v3/LICENSE) | v3.1.63 | Apache-2.0 | Copyright 2014 exoscale(tm) |
 | [github.com/fatih/structs](https://github.com/fatih/structs/blob/v1.1.0/LICENSE) | v1.1.0 | MIT | Copyright (c) 2014 Fatih Arslan |
 | [github.com/felixge/httpsnoop](https://github.com/felixge/httpsnoop/blob/v1.1.0/LICENSE.txt) | v1.1.0 | MIT | Copyright (c) 2016 Felix Geisendörfer (felix@debuggable.com) |
