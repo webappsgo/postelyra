@@ -231,7 +231,7 @@ disabled. The browser form uses corresponding dotted names such as
 | GET | `/api/{api_version}/mail/users?org_id={id}` | Admin, user, or organization Bearer token | List safe mailbox metadata in the authorized organization |
 | POST | `/api/{api_version}/mail/users/import` | Operator Bearer token | Import `text/csv` with `org_id,domain_id,email,password,name,quota_mb,enabled` columns; returns per-row success or error codes and aggregate counts. The upload is limited to 1 MiB and 5,000 rows; passwords are never echoed. |
 | GET | `/api/{api_version}/mail/users/export` | Operator Bearer token | Download credential-free mailbox metadata as CSV; spreadsheet formula-leading values are neutralized. |
-| GET, POST | `/api/{api_version}/mail/domains` | Admin, user, or organization Bearer token | List mail domains in scope with `limit`, `offset`, `sort` (`id` or `domain`), and `order` (`asc` or `desc`) pagination, or create one with `org_id`, `domain`, and optional `description`; list responses include pagination metadata and user tokens must choose an organization |
+| GET, POST | `/api/{api_version}/mail/domains` | Admin, user, or organization Bearer token | List mail domains in scope with `page` (default 1), `limit` (1–100, default 50), `sort` (`id` or `domain`), and `order` (`asc` or `desc`) pagination, or create one with `org_id`, `domain`, and optional `description`; list responses include `page`, `limit`, `total`, and `pages`, and user tokens must choose an organization |
 | GET, PUT, DELETE | `/api/{api_version}/mail/domains/{id}` | Admin, user, or organization Bearer token | Read, update, or delete a mail domain in the selected organization; GET and DELETE use the `org_id` query parameter, while PUT accepts `org_id`, `domain`, and `description` in JSON. DELETE returns `409 CONFLICT` while mailboxes, aliases, DKIM, SPF, DMARC, or transport rows depend on the domain |
 | POST | `/api/{api_version}/mail/domains/{id}/dkim/keys` | Operator Bearer token | Generate a 2048-bit DKIM signing key for the domain selected by `org_id`; the private key is encrypted at rest and never returned. Accepts a selector and returns the public key and DNS name |
 | GET | `/api/{api_version}/mail/domains/{id}/dkim/dns` | Admin, user, or organization Bearer token | Return the active DKIM TXT record for the domain selected by `org_id`; an unconfigured key is reported as `null` |
@@ -278,7 +278,7 @@ Regular-user moderation actions require a Server Admin Bearer token:
 | POST | `/api/{api_version}/server/{admin_path}/moderation/orgs/{slug}/enable` | Server Admin Bearer token | Re-enable a disabled organization; idempotent |
 | DELETE | `/api/{api_version}/server/{admin_path}/moderation/orgs/{slug}` | Server Admin Bearer token | Schedule permanent removal with `{ "confirm": true, "reason": "10 to 500 characters" }`; returns `202` and a purge time 30 days later while preserving audit snapshots |
 
-| GET, POST | `/api/{api_version}/orgs/{slug}/mail/domains` | Organization member or operator Bearer token | List mail domains with pagination or create one for the organization in the path; the path supplies the tenant scope |
+| GET, POST | `/api/{api_version}/orgs/{slug}/mail/domains` | Organization member or operator Bearer token | List mail domains with `page` (default 1), `limit` (1–100, default 50), `sort` (`id` or `domain`), and `order` (`asc` or `desc`), or create one for the organization in the path; the path supplies the tenant scope |
 | GET, PUT, DELETE | `/api/{api_version}/orgs/{slug}/mail/domains/{id}` | Organization member or operator Bearer token | Read, update, or delete one mail domain in the organization; conflicting dependencies prevent deletion |
 | GET, POST | `/api/{api_version}/users/aliases` | User Bearer token | List caller-owned privacy aliases or create one with `label` and a verified `relay_domain_id`; creation returns the generated address |
 | GET, PATCH, DELETE | `/api/{api_version}/users/aliases/{id}` | User Bearer token | Read, relabel, enable/disable, or delete a caller-owned privacy alias |
@@ -323,19 +323,19 @@ delivery. Network errors, destination rejection, redirects, and non-2xx
 responses retry with exponential backoff for at most ten attempts within less
 than 24 hours; redirects are never followed. Webhook payloads contain delivery
 metadata, never message bodies.
-| GET, POST | `/api/{api_version}/orgs/{slug}/aliases` | Organization member or operator Bearer token | List or create aliases for the organization in the path |
+| GET, POST | `/api/{api_version}/orgs/{slug}/aliases` | Organization member or operator Bearer token | List aliases with `page` (default 1) and `limit` (1–100, default 50), or create an alias; list responses include `page`, `limit`, `total`, and `pages` |
 | GET, PUT, DELETE | `/api/{api_version}/orgs/{slug}/aliases/{id}` | Organization member or operator Bearer token | Read, update, or delete one alias; writes require an appropriate token scope |
-| GET, POST | `/api/{api_version}/orgs/{slug}/mailboxes` | Organization member or operator Bearer token | List or create mailboxes for the organization in the path |
-| GET, PUT, DELETE | `/api/{api_version}/orgs/{slug}/mailboxes/{id}` | Organization member or operator Bearer token | Read, update, or delete one mailbox; password hashes are never returned |
+| GET, POST | `/api/{api_version}/orgs/{slug}/mailboxes` | Organization member or operator Bearer token | List mailboxes with `page` (default 1) and `limit` (1–250, default 250), or create a mailbox; responses return credential-free mailbox fields |
+| GET, PUT, DELETE | `/api/{api_version}/orgs/{slug}/mailboxes/{id}` | Organization member or operator Bearer token | Read, update, or delete one mailbox; create and update responses never include password material |
 | POST | `/api/{api_version}/mail/users` | Admin, user, or organization Bearer token with write scope | Create a mailbox account |
 | GET | `/api/{api_version}/mail/users/{id}?org_id={id}` | Admin, user, or organization Bearer token | Read safe metadata for one mailbox |
 | PUT | `/api/{api_version}/mail/users/{id}` | Admin, user, or organization Bearer token with write scope | Update mailbox metadata and optionally its password |
 | DELETE | `/api/{api_version}/mail/users/{id}?org_id={id}` | Admin, user, or organization Bearer token with global scope | Delete a mailbox |
-| GET | `/api/{api_version}/mail/aliases?org_id={id}&domain_id={id}` | Admin, user, or organization Bearer token | List aliases in the authorized organization and optional domain |
+| GET | `/api/{api_version}/mail/aliases?org_id={id}&domain_id={id}` | Admin, user, or organization Bearer token | List aliases in the authorized organization and optional domain with `page` (default 1) and `limit` (1–100, default 50); pagination metadata is included |
 | POST | `/api/{api_version}/mail/aliases` | Admin, user, or organization Bearer token with `read-write` or `global` scope | Create an alias |
 | GET, PUT | `/api/{api_version}/mail/aliases/{id}` | Admin, user, or organization Bearer token with `read` or `read-write` scope | Read or update one alias |
 | DELETE | `/api/{api_version}/mail/aliases/{id}?org_id={id}` | Admin, user, or organization Bearer token with `global` scope | Delete an alias |
-| GET, POST | `/api/{api_version}/mail/forwards` | Admin, user, or organization Bearer token | List forwarding rules with `limit` (1–100, default 50), `offset`, `sort` (`id` or `source`), and `order` (`asc` or `desc`), or create a rule with `org_id`, `mailbox_id`, `destinations`, `keep_local`, and `enabled` |
+| GET, POST | `/api/{api_version}/mail/forwards` | Admin, user, or organization Bearer token | List forwarding rules with `page` (default 1), `limit` (1–100, default 50), `sort` (`id` or `source`), and `order` (`asc` or `desc`), or create a rule with `org_id`, `mailbox_id`, `destinations`, `keep_local`, and `enabled`; list responses include `page`, `limit`, `total`, and `pages` |
 | PUT | `/api/{api_version}/mail/forwards/{id}` | Admin, user, or organization Bearer token with write scope | Update a rule using the same fields |
 | DELETE | `/api/{api_version}/mail/forwards/{id}?org_id={id}` | Admin, user, or organization Bearer token with write scope | Delete an organization-scoped forwarding rule |
 | GET, POST | `/api/{api_version}/mail/transports` | Server Admin Bearer token | List transport rules or create one with `domain`, `transport`, `next_hop`, optional username/password, and active state; passwords are encrypted at rest and never returned |

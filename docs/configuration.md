@@ -140,7 +140,7 @@ Organization creation uses `server.orgs.creation.mode` in `server.d/accounts.yml
 | `server.scheduler.catch_up_window` | Maximum age of a missed task that runs after startup | `1h` |
 | `server.port` | One port, or quoted `HTTP,HTTPS` ports such as `"80,443"` | Random available port when omitted/invalid |
 | `server.address` | Listen address | `[::]` |
-| `server.fqdn` | Detected host name kept for operator reference; it does not determine public URLs | Empty until configured |
+| `server.fqdn` | Host name used in security reporting endpoints; public application URLs use `server.public_origin` and trusted proxy resolution | Empty until configured |
 | `server.public_origin` | Fixed origin for activation links; an empty value uses `DOMAIN` and the resolved scheme | Empty |
 | `server.url_detection.learning` | Learn hosts from trusted-proxy requests | `true` |
 | `server.url_detection.min_samples` | Trusted-proxy samples required before a learned host counts | `3` |
@@ -176,6 +176,20 @@ valid.
 Password changes and session revocations also send the header. The `cookies`
 directive is never used, so the consent choice and remaining session cookies
 are preserved.
+
+### HSTS and Network Error Logging
+
+| Key | Purpose | Default behavior |
+|---|---|---|
+| `web.hsts.include_subdomains` | Add `includeSubDomains` to HSTS | `true` |
+| `web.hsts.preload` | Add `preload` when subdomains are included and max age is at least one year | `true` |
+| `web.headers.nel_enabled` | Emit the Network Error Logging policy | `true` |
+| `web.headers.nel_max_age_seconds` | NEL policy lifetime in seconds | `2592000` |
+| `web.headers.nel_include_subdomains` | Apply NEL to subdomains | `true` |
+| `web.headers.nel_sample_rate` | Fraction of failed requests reported, from `0.0` through `1.0` | `1.0` |
+
+HSTS is sent only on TLS responses. Security reporting endpoint headers are
+emitted on all responses and use `server.fqdn` with the configured API version.
 
 Scheduler task overrides live under `server.scheduler.tasks.<task_id>`. Each
 task accepts `enabled`, `schedule`, `retry_on_fail`, `retry_delay`, and
