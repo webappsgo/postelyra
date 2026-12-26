@@ -296,12 +296,13 @@ This software includes the following third-party libraries. Each entry links to 
 | [go.yaml.in/yaml/v3](https://github.com/yaml/go-yaml/blob/v3.0.6/LICENSE) | v3.0.6 | MIT | copyright staring in 2011 when the project was ported over:; Copyright (c) 2006-2010 Kirill Simonov |
 | [golang.org/x/crypto](https://cs.opensource.google/go/x/crypto/+/v0.59.0:LICENSE) | v0.59.0 | BSD-3-Clause | Copyright 2009 The Go Authors. |
 | [golang.org/x/exp](https://cs.opensource.google/go/x/exp/+/746e56fc:LICENSE) | v0.0.0-20260410095643-746e56fc9e2f | BSD-3-Clause | Copyright 2009 The Go Authors. |
+| [golang.org/x/image](https://cs.opensource.google/go/x/image/+/v0.49.0:LICENSE) | v0.49.0 | BSD-3-Clause | Copyright 2009 The Go Authors. |
 | [golang.org/x/net](https://cs.opensource.google/go/x/net/+/v0.63.0:LICENSE) | v0.63.0 | BSD-3-Clause | Copyright 2009 The Go Authors. |
 | [golang.org/x/oauth2](https://cs.opensource.google/go/x/oauth2/+/v0.38.0:LICENSE) | v0.38.0 | BSD-3-Clause | Copyright 2009 The Go Authors. |
 | [golang.org/x/sync](https://cs.opensource.google/go/x/sync/+/v0.25.0:LICENSE) | v0.25.0 | BSD-3-Clause | Copyright 2009 The Go Authors. |
-| [golang.org/x/sys](https://cs.opensource.google/go/x/sys/+/v0.50.0:LICENSE) | v0.50.0 | BSD-3-Clause | Copyright 2009 The Go Authors. |
+| [golang.org/x/sys](https://cs.opensource.google/go/x/sys/+/v0.51.0:LICENSE) | v0.51.0 | BSD-3-Clause | Copyright 2009 The Go Authors. |
 | [golang.org/x/term](https://cs.opensource.google/go/x/term/+/v0.48.0:LICENSE) | v0.48.0 | BSD-3-Clause | Copyright 2009 The Go Authors. |
-| [golang.org/x/text](https://cs.opensource.google/go/x/text/+/v0.44.0:LICENSE) | v0.44.0 | BSD-3-Clause | Copyright 2009 The Go Authors. |
+| [golang.org/x/text](https://cs.opensource.google/go/x/text/+/v0.45.0:LICENSE) | v0.45.0 | BSD-3-Clause | Copyright 2009 The Go Authors. |
 | [golang.org/x/time](https://cs.opensource.google/go/x/time/+/v0.16.0:LICENSE) | v0.16.0 | BSD-3-Clause | Copyright 2009 The Go Authors. |
 | [google.golang.org/api](https://github.com/googleapis/google-api-go-client/blob/v0.316.0/LICENSE) | v0.316.0 | BSD-3-Clause | Copyright (c) 2011 Google Inc. All rights reserved. |
 | [google.golang.org/api](https://github.com/googleapis/google-api-go-client/blob/v0.316.0/internal/third_party/uritemplates/LICENSE) | v0.316.0 | BSD-3-Clause | Copyright (c) 2011 Google Inc. All rights reserved. |
