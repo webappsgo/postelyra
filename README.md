@@ -2,7 +2,7 @@
 
 [![Build](https://img.shields.io/github/actions/workflow/status/webappsgo/postelyra/ci.yml?branch=main)](https://github.com/webappsgo/postelyra/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/webappsgo/postelyra)](https://github.com/webappsgo/postelyra/releases)
-[![License](https://img.shields.io/github/license/webappsgo/postelyra)](LICENSE.md)
+[![License](https://img.shields.io/badge/license-MIT%20source%20%7C%20GPL--3.0%20binaries-blue.svg)](LICENSE.md)
 [![Docs](https://readthedocs.org/projects/webappsgo-postelyra/badge/?version=latest)](https://webappsgo-postelyra.readthedocs.io)
 
 ## About
@@ -149,4 +149,4 @@ By using this software, you acknowledge that you have read and understood this d
 
 ## License
 
-MIT — see [LICENSE.md](LICENSE.md).
+Source: MIT. Binaries: GPL-3.0-or-later. See [LICENSE.md](LICENSE.md).

@@ -895,3 +895,17 @@ the default destination of the `administrator` system alias and daily mail
 report. Operators then configure verified mail domains and the native mail
 services; spam and malware protection are built-in product behavior, not
 optional external components.
+
+### JavaScript features
+
+| File | Page or component | User action | Why HTML, CSS, and the server cannot do it |
+|------|------------------|-------------|--------------------------------------------|
+| `src/server/static/js/components/webauthn.js` | Login, email settings, privacy, and admin reauthentication controls | Choose a passkey to complete an account login or prove identity for a protected change. | The browser WebAuthn API must create an assertion from the server challenge after the user's gesture. |
+| `src/server/static/js/components/passkey-manager.js` | User passkeys page | Register a passkey and acknowledge the one-time recovery-key display. | The browser WebAuthn API must create a credential from the server challenge after the user's gesture. |
+| `src/server/static/js/components/setup-token.js` | Initial setup page | Enter a setup token and receive immediate server-verification status. | HTML validation cannot verify a token against the server; the ordinary setup form remains available without JavaScript. |
+| `src/server/static/js/components/contact-captcha.js` | Contact form | Load the configured CAPTCHA challenge when the form is displayed. | The configured CAPTCHA provider renders and validates its interactive challenge through its browser API. |
+| `src/server/static/js/components/offline-recovery.js` | Shared site shell | Recover after a failed page boot by clearing stale service-worker/cache state and reloading. | HTML and CSS cannot inspect browser cache/service-worker state or unregister stale workers. |
+| `src/server/static/js/components/component-gallery.js` | Component gallery | Open and close the gallery's interactive dialog examples. | HTML and CSS alone cannot invoke the native modal dialog API or record the example's close transition. |
+| `src/server/static/js/components/notification-channel.js` | Admin notification channel | Receive unread-count changes and new notifications while the admin shell is open. | A live server push requires the browser WebSocket API; the server-rendered notification pages remain available without JavaScript. |
+| `src/server/static/js/components/navigation-drawer.js` | Public and admin navigation drawers | Open the drawer and navigate it with keyboard focus kept inside until it closes. | CSS can show the checkbox-controlled drawer but cannot move, trap, and restore browser focus or make the background inert. |
+| `src/server/static/js/app.js` | Shared site shell | Retry safe reads during a transient server outage and apply an available service-worker update after protecting dirty forms. | HTML and CSS cannot inspect fetch responses, abort stalled requests, or coordinate the browser service-worker lifecycle. |
