@@ -77,9 +77,9 @@ The RFC Editor records currently list verified errata for RFCs 4918, 4791,
 5545, 5546, 6047, 6350, 6352, 8620, and 8984; the records checked for RFCs
 6638, 8621, 9610, and 9670 listed no errata. These records must be reviewed
 for applicability, along with updates and normative dependencies, before the
-profile is frozen. The RFC 4918 example in the AI.md template that describes
-“9 required methods” conflates WebDAV Class 1 behavior with optional Class 2
-locking; that template contradiction is tracked in `TODO.SERVER.md`.
+profile is frozen. AI.md PART 14 distinguishes the required WebDAV Class 1
+methods from optional Class 2 locking. The implementation and conformance plan
+must preserve that distinction.
 
 Conformance planning must include protocol discovery, conditional writes,
 resource isolation, recurrence and time-zone fixtures, scheduling transitions,
