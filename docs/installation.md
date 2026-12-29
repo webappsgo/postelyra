@@ -33,8 +33,8 @@ operational health, starts a native SMTP listener, and encrypts accepted mail
 in a local durable spool. Its current server handoff uses HTTPS and does not
 meet IDEA.md's required SMTP forwarding with verified trusted-IP or per-Agent
 SMTP authentication. The Agent does not manage host Postfix or another mail
-service. A standalone release Agent binary is not published. Do not treat the
-CLI or server binary as an Agent.
+service. Release assets include a standalone Agent binary for each supported
+OS and architecture. Do not treat the CLI or server binary as an Agent.
 
 The native Agent target accepts mail only for assigned verified domains and
 forwards it to the active server/cluster. `satellite` mode accepts RFC1918
@@ -46,13 +46,15 @@ until durable server acceptance or a server-owned permanent-failure/DSN
 handoff. Cluster durability, promotion, fencing, recovery, and failback still
 need implementation and verification before HA guarantees can be claimed.
 
-The server does not build or download Agent binaries. The operator, image, or
-package provisions `{project_name}-agent-{os}-{arch}` files, one shared
-`version.txt`, and a standard `sha256.txt` manifest under `{data_dir}/agent/`.
-The server validates each binary against the version and manifest, then serves
-only valid assets through the authenticated scoped Agent binary route. The
-Agent target matrix is Linux, Darwin, Windows, and FreeBSD on amd64 and arm64;
-no standalone Agent release binary is currently published.
+The server does not build or download Agent binaries. Agent binaries are
+published separately with the server and CLI release assets; the server does
+not automatically copy those release files into its runtime update directory.
+The operator, image, or package provisions `{project_name}-agent-{os}-{arch}`
+files, one shared `version.txt`, and a standard `sha256.txt` manifest under
+`{data_dir}/agent/`. The server validates each binary against the version and
+manifest, then serves only valid assets through the authenticated scoped Agent
+binary route. Supported targets are Linux, Darwin, Windows, and FreeBSD on
+amd64 and arm64.
 
 ## Systemd Service
 

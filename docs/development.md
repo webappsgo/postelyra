@@ -22,14 +22,24 @@ Public OpenAPI operations are exercised without an `Authorization` header. For e
 
 `./tests/incus.sh` runs the Docker binary suite, then exercises installation, stop/start, restart, reboot persistence, disable, reinstall, and uninstall under Debian/systemd and Alpine/OpenRC. It checks API content types and server-rendered pages, renamed binary behavior, operator-token authorization, and Tor and I2P health, persistence, and behavior when their provider binaries are unavailable. The overlay checks apply test settings through top-level `tor.*` and `i2p.*` configuration keys. Pass `systemd` or `openrc` to select one init system; the default is both. The script requires Docker, Incus, and access to the configured Incus images. `INCUS_OP_TIMEOUT`, `INCUS_SERVICE_TIMEOUT`, `INCUS_INSTALL_TIMEOUT`, `INCUS_ALPINE_STABLE`, `INCUS_CPUS`, `INCUS_MEM`, and `INCUS_CPU_PRIORITY` configure operation and service-restart timeouts, the Alpine image, and container resources. Service restarts default to 120 seconds to cover OpenRC's 90-second graceful-stop window. `TOR_WAIT` and `I2P_WAIT` set overlay bootstrap waits; `REQUIRE_OVERLAY=1` makes failure to reach healthy status fail the suite. `PROJECT_TMP_DIR` and `BINDIR` can override the project-scoped run and binary directories. Cleanup removes only its uniquely named Incus containers, any preserved Docker build directory, and its own run directory.
 
-The database Year 2038 round-trip test always exercises SQLite and local
-libSQL. To also exercise remote drivers, provide `POSTELYRA_TEST_LIBSQL_DSN`
-(and its separate `POSTELYRA_TEST_LIBSQL_TOKEN` when authentication is
-required), `POSTELYRA_TEST_PGX_DSN`, `POSTELYRA_TEST_MYSQL_DSN`, and
-`POSTELYRA_TEST_SQLSERVER_DSN`. Set `POSTELYRA_REQUIRE_REMOTE_DB_MATRIX=1` to
-fail when any remote DSN is missing. The test writes and reads 2040 and 9999
-epoch and timestamp values using the same schema migration path as the
-application.
+The regular Year 2038 regression test covers SQLite and local libSQL without
+external services. It checks Unix seconds `2147483647`, `2147483648`,
+`2208988800`, and `253402300799`, mapped SQL timestamp types, and RFC 3339 UTC
+text timestamps. Run `./tests/database_compatibility.sh` for the separate
+disposable local HTTP libSQL, PostgreSQL, MariaDB, MySQL, MSSQL, SQLite, and
+file-based libSQL matrix. It launches local databases in uniquely named Docker
+containers, generates only a disposable MSSQL password, and removes the containers and its run directory
+when it finishes. Alongside the Year 2038 round trips, the matrix creates and
+uses the logical `app_secrets` table through the measured SQL connection, then
+checks the physical `srv_app_secrets` name on each remote provider. It also
+exercises the server's encrypted `delivery_views` store and consume path through
+two Server instances, checks owner isolation and replay rejection, and verifies
+the physical `srv_delivery_views` name on cluster-capable providers. It does not
+use hosted database credentials. The CI
+providers with scheduled workflows run this matrix on their scheduled
+pipeline; run the script manually when changing database drivers, schema, or
+date/time mappings. This suite is intentionally outside `make test` and
+ordinary push and pull request gates.
 
 The Docker suite starts the test server with diagnostics enabled and checks `/debug/config` with no token, a wrong token, the real token, and a token supplied in the query string; it also verifies the authenticated `/debug/error500` response. The Incus suite applies a private debug-mode config drop-in to each disposable system container and repeats the same operator-token checks against the service runtime. Test code reads the token from `secrets.yml` inside the test environment and does not print it.
 

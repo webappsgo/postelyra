@@ -146,7 +146,12 @@ Each write is CSRF-protected. The matching JSON API uses
 | `/server/{admin_path}/logs/security/fail2ban` | Copy or download the generated Fail2ban filter and jail files when the security log format is configured as Fail2ban. Postelyra does not install or configure Fail2ban. |
 | `/server/{admin_path}/proxy/routes` | List routes and create routes from active, verified custom domains to private HTTP(S) upstreams. Enabled routes forward HTTPS requests by exact hostname through a DNS-pinned private transport; suspended domains and expired or unavailable certificates are not served. Cluster nodes read route state from the shared server database. Local SQLite backups include `server.db`; Postelyra backups exclude remote database contents, which rely on provider-managed backup and restore. Multi-node verification, health checks, and remaining proxy conformance work are tracked separately. |
 | `/server/{admin_path}/proxy/routes/{id}` | Review and update a route's private upstream URL or enabled state. The page includes a separate confirmed removal action. |
-| `/server/{admin_path}/security/encryption` | Review the current at-rest encryption key version. Rotation is unavailable until safe re-encryption and cluster propagation are implemented. |
+| `/server/{admin_path}/security/encryption` | Review the current at-rest encryption key version and rotate it through a password re-prompt, typed `ROTATE` confirmation, and a 10–500 character reason. Rotation eagerly re-encrypts dependent data in batches, keeps the previous key wrapped under the new key for 30-day recovery, and propagates key versions across cluster nodes. |
+| `/server/{admin_path}/nodes` | Review registered cluster nodes and set, replace, or remove the global cluster API key. Key changes require the exact typed confirmation, a 10–500 character reason, the current administrator password, and any required second factor; the key is never shown again. These pages remain available in standalone mode. |
+| `/server/{admin_path}/nodes/add` | Generate a one-use node join token or join this server to an existing cluster. |
+| `/server/{admin_path}/nodes/settings` | Configure this node's display name and public URL, and its ID before the first cluster join. |
+| `/server/{admin_path}/nodes/remove` | Remove this node from its cluster after typing `LEAVE`. |
+| `/server/{admin_path}/nodes/{node}` | Review one node's identity and latest heartbeat metrics. |
 | `/server/{admin_path}/mail/domains` | Manage organization mail domains. |
 | `/server/{admin_path}/mail/domains/{id}/dkim` | Generate and review DKIM keys and DNS records. |
 | `/server/{admin_path}/mail/domains/aliases` | Manage mail-domain aliases. |

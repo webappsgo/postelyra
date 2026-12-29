@@ -3,11 +3,11 @@
 [![Build](https://img.shields.io/github/actions/workflow/status/webappsgo/postelyra/ci.yml?branch=main)](https://github.com/webappsgo/postelyra/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/webappsgo/postelyra)](https://github.com/webappsgo/postelyra/releases)
 [![License](https://img.shields.io/badge/license-MIT%20source%20%7C%20GPL--3.0%20binaries-blue.svg)](LICENSE.md)
-[![Docs](https://readthedocs.org/projects/webappsgo-postelyra/badge/?version=latest)](https://webappsgo-postelyra.readthedocs.io)
+[![Docs](https://img.shields.io/badge/docs-repository-blue)](https://github.com/webappsgo/postelyra/tree/main/docs)
 
 ## About
 
-Postelyra is a self-hosted mail platform. The current runtime administers an existing mail stack; the product goal is a first-party mail application that replaces it, provides enterprise and groupware features, and supports full migration of configuration, accounts, keys, mailbox data, training data, and service state. Standards coverage and migration research are tracked in the [native mail platform research plan](docs/native-mail-standards.md). Server Admins manage infrastructure, while Organizations manage mail domains, mailboxes, aliases, transactional sending, and delivery webhooks.
+Postelyra is a self-hosted mail platform. The current runtime administers an existing mail stack; the product goal is a first-party mail application that replaces it, provides enterprise and groupware features, and supports full migration of configuration, accounts, keys, mailbox data, training data, and service state. Standards coverage and migration research are tracked in the [native mail platform research plan](https://github.com/webappsgo/postelyra/blob/main/docs/native-mail-standards.md). Server Admins manage infrastructure, while Organizations manage mail domains, mailboxes, aliases, transactional sending, and delivery webhooks.
 
 ## Features
 
@@ -19,7 +19,7 @@ Postelyra is a self-hosted mail platform. The current runtime administers an exi
 - The native headless Agent provides `backup` and `satellite` ingress modes (Satellite by default), has no WebUI, and builds for all eight platforms. It accepts mail for assigned verified domains, encrypts its durable spool, and forwards to the active server/cluster. Its current forwarding uses a scoped HTTPS handoff; IDEA.md requires SMTP forwarding with trusted-IP or per-Agent SMTP authentication, so the Agent is not yet contract-complete. Mode is configurable in `agent.yml` or the server WebUI; after enrollment, signed server policy wins.
 - Operate the server through a server-rendered browser panel, companion CLI, interactive TUI, REST API, and read-only GraphQL queries.
 - Use OIDC, SAML, and LDAP identity providers, plus optional Tor and I2P listeners.
-- The native mail replacement is incomplete. Durable transactional intake and queue controls, system-alias management/import, mail graphs, daily report pages, and basic diagnostics exist, but inbound and outbound delivery, mailbox protocols/storage, spam and malware processing, groupware, full-stack migration, native event collectors, and `sendmail`/`mailx` compatibility remain unfinished. See the [native mail platform research plan](docs/native-mail-standards.md) and `TODO.md` for current scope.
+- The native mail replacement is incomplete. Durable transactional intake and queue controls, system-alias management/import, mail graphs, daily report pages, and basic diagnostics exist, but inbound and outbound delivery, mailbox protocols/storage, spam and malware processing, groupware, full-stack migration, native event collectors, and `sendmail`/`mailx` compatibility remain unfinished. See the [native mail platform research plan](https://github.com/webappsgo/postelyra/blob/main/docs/native-mail-standards.md) and `TODO.md` / `TODO.AI.md` for the open native-platform and AI.md alignment work.
 
 ## Production
 
@@ -60,7 +60,7 @@ curl -q -LSsf "https://github.com/webappsgo/postelyra/releases/latest/download/p
   -o /usr/local/bin/postelyra && chmod +x /usr/local/bin/postelyra
 ```
 
-For FreeBSD, replace `postelyra-linux` in the download URL with `postelyra-freebsd`. The [installation guide](https://webappsgo-postelyra.readthedocs.io/en/latest/installation/) covers service setup, first-run configuration, and setup-token handling.
+For FreeBSD, replace `postelyra-linux` in the download URL with `postelyra-freebsd`. The [installation guide](https://github.com/webappsgo/postelyra/blob/main/docs/installation.md) covers service setup, first-run configuration, and setup-token handling.
 
 ### systemd
 
@@ -71,7 +71,7 @@ sudo /usr/local/bin/postelyra --service --install
 sudo systemctl status postelyra.service
 ```
 
-The installer creates a dedicated service account and directories, then starts the service. It drops privileges before serving requests. OpenRC and other supported service managers use the same `postelyra --service` command family; see the [installation guide](https://webappsgo-postelyra.readthedocs.io/en/latest/installation/).
+The installer creates a dedicated service account and directories, then starts the service. It drops privileges before serving requests. OpenRC and other supported service managers use the same `postelyra --service` command family; see the [installation guide](https://github.com/webappsgo/postelyra/blob/main/docs/installation.md).
 
 On first start, the generated Admin token is printed once. The separate single-use setup token is displayed only with an interactive operator terminal; use `postelyra --maintenance setup-token` from an interactive root terminal to rotate and display a pending token.
 
@@ -84,11 +84,11 @@ postelyra-cli --server https://YOUR_SERVER status
 postelyra-cli login
 ```
 
-See the [CLI and TUI guide](https://webappsgo-postelyra.readthedocs.io/en/latest/cli/) for authentication, commands, shell integration, output formats, and cluster failover. Screen-reader users should use CLI commands; the full-screen TUI redraws the screen and is not the screen-reader path.
+See the [CLI and TUI guide](https://github.com/webappsgo/postelyra/blob/main/docs/cli.md) for authentication, commands, shell integration, output formats, and cluster failover. Screen-reader users should use CLI commands; the full-screen TUI redraws the screen and is not the screen-reader path.
 
 ## Configuration
 
-The server reads `server.yml`, ordered `server.d/*.yml` and `server.d/*.yaml` drop-ins, and `secrets.yml`. YAML values support `${VARIABLE}` environment expansion. Defaults are generated on first run. See the [configuration reference](https://webappsgo-postelyra.readthedocs.io/en/latest/configuration/) for file precedence, permissions, secret handling, and all settings.
+The server reads `server.yml`, ordered `server.d/*.yml` and `server.d/*.yaml` drop-ins, and `secrets.yml`. YAML values support `${VARIABLE}` environment expansion. Defaults are generated on first run. See the [configuration reference](https://github.com/webappsgo/postelyra/blob/main/docs/configuration.md) for file precedence, permissions, secret handling, and all settings.
 
 Rate limits are always enabled. The admin form uses canonical `limit.*` keys, including `limit.read.requests`, `limit.auth_failures.prefix_requests`, `limit.file_upload.window`, and `limit.global_burst`; these are stored beneath `limit` in `server.d/security.yml`. Server terminal output uses `server.output.color` and `server.output.emoji`, with `POSTELYRA_OUTPUT_COLOR` and `POSTELYRA_OUTPUT_EMOJI` overrides. ANSI colors and emojis are emitted only to a TTY; a non-empty `NO_COLOR` disables automatic decoration. Audit logging is enabled by default and writes a hash-chained JSON Lines file; its filename, rotation, and retention use `log.audit.*` settings.
 
@@ -111,7 +111,7 @@ curl -q -LSsf -H "Authorization: Bearer TOKEN" \
   https://YOUR_SERVER/api/{api_version}/resource
 ```
 
-The OpenAPI and GraphQL pages load bundled local assets and their CSP permits same-origin scripts and styles; the browser pages do not fetch a third-party CDN. GraphQL is query-only. Public discovery and protocol integrations, including privacy aliases, webhooks, identity providers, and supported `/.well-known/` resources, are described in the [API](https://webappsgo-postelyra.readthedocs.io/en/latest/api/) and [integrations](https://webappsgo-postelyra.readthedocs.io/en/latest/integrations/) guides.
+The OpenAPI and GraphQL pages load bundled local assets and their CSP permits same-origin scripts and styles; the browser pages do not fetch a third-party CDN. GraphQL is query-only. Public discovery and protocol integrations, including privacy aliases, webhooks, identity providers, and supported `/.well-known/` resources, are described in the [API](https://github.com/webappsgo/postelyra/blob/main/docs/api.md) and [integrations](https://github.com/webappsgo/postelyra/blob/main/docs/integrations.md) guides.
 
 ## Other
 
@@ -119,7 +119,7 @@ The OpenAPI and GraphQL pages load bundled local assets and their CSP permits sa
 - The public home page links to sign-in, About, and service health. Product features and benefits are described on the About page.
 - `/robots.txt`, `/sitemap.xml`, `/feed.xml` (Atom 1.0), and `/rss.xml` (RSS 2.0) are public. The feeds are valid and empty because the project has no public content resource.
 - Supported `/.well-known/` resources are `security.txt`, `llms.txt`, and `pgp-key.asc` when a project key is active. Unknown paths return 404 without exposing directory contents.
-- See the [admin guide](https://webappsgo-postelyra.readthedocs.io/en/latest/admin/) and [security guide](https://webappsgo-postelyra.readthedocs.io/en/latest/security/) for operator workflows and security behavior.
+- See the [admin guide](https://github.com/webappsgo/postelyra/blob/main/docs/admin.md) and [security guide](https://github.com/webappsgo/postelyra/blob/main/docs/security.md) for operator workflows and security behavior.
 
 ## Development
 
@@ -134,7 +134,7 @@ The OpenAPI and GraphQL pages load bundled local assets and their CSP permits sa
 | `make clean` | Remove generated build artifacts |
 | `make help` | List available targets |
 
-Run `./tests/e2e.sh` for browser coverage and `./tests/incus.sh` for systemd and OpenRC service lifecycle coverage. The [development guide](https://webappsgo-postelyra.readthedocs.io/en/latest/development/) describes the build environment, SSR, no-JavaScript, accessibility, browser, and service suites.
+Run `./tests/e2e.sh` for browser coverage and `./tests/incus.sh` for systemd and OpenRC service lifecycle coverage. The [development guide](https://github.com/webappsgo/postelyra/blob/main/docs/development.md) describes the build environment, SSR, no-JavaScript, accessibility, browser, and service suites.
 
 ## Disclaimer
 
