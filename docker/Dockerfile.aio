@@ -10,6 +10,7 @@ ARG OFFICIAL_SITE=
 WORKDIR /app
 RUN apk add --no-cache bash git
 COPY go.mod go.sum ./
+COPY third_party/go-smtp/ ./third_party/go-smtp/
 RUN go mod download
 COPY IDEA.md ./IDEA.md
 COPY src/ ./src/

@@ -10,6 +10,7 @@ ARG OFFICIAL_SITE
 WORKDIR /app
 RUN apk add --no-cache git bash
 COPY go.mod go.sum ./
+COPY third_party/go-smtp/ ./third_party/go-smtp/
 RUN go mod download
 COPY . .
 RUN go run ./src/cmd/api-spec --output-dir /tmp/generated-api \
