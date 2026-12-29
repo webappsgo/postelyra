@@ -139,6 +139,8 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: Set devel build information
+        env:
+          REPOSITORY_OWNER: ${{ github.repository_owner }}
         run: |
           {
             echo "IMAGE_NAME=$(echo "$REPOSITORY_OWNER/${{ env.INTERNAL_NAME }}" | tr '[:upper:]' '[:lower:]')"
