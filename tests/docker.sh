@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # shellcheck shell=bash
 # - - - - - - - - - - - - - - - - - - - - - - - - -
-##@Version           :  202612051642-git
+##@Version           :  202612292218-git
 # @@License           :  WTFPL
 # @@File              :  docker.sh
 # @@Description       :  Build and exercise the server and client binaries in Docker.
-# @@Changelog         :  Preserve build output on failure and clean up only created containers.
+# @@Changelog         :  Remove root-owned runtime files through exact temporary-run cleanup.
 # - - - - - - - - - - - - - - - - - - - - - - - - -
 APPNAME="${0##*/}"
-VERSION="202612051642-git"
+VERSION="202612292218-git"
 set -eo pipefail
 umask 077
 
@@ -55,12 +55,21 @@ fi
 FAILURES=0
 
 __cleanup() {
+  local cleanup_container_name
   if [[ "$CONTAINER_CREATED" == true ]]; then
     docker stop --time 10 "$CONTAINER_NAME" >/dev/null 2>&1 || true
     docker rm "$CONTAINER_NAME" >/dev/null 2>&1 || true
   fi
   if [[ "$KEEP_BUILD_DIR" != true && -n "$BUILD_DIR" && -d "$BUILD_DIR" ]]; then
-    rm -r -- "$BUILD_DIR"
+    cleanup_container_name="${PROJECT_NAME}-$(head -c6 /dev/urandom | od -An -tx1 | tr -d ' \n' | cut -c1-8)"
+    # shellcheck disable=SC2016
+    timeout -k 30 "$DOCKER_TIMEOUT" docker run --no-healthcheck --rm \
+      --name "$cleanup_container_name" --memory="$DOCKER_MEM" --cpus="$DOCKER_CPUS" \
+      --cpu-shares="$DOCKER_CPU_SHARES" -v "$PROJECT_TMP_DIR:$PROJECT_TMP_DIR" \
+      -v "$GO_CACHE:/usr/local/share/go/pkg/mod" \
+      -v "$GO_BUILD:/usr/local/share/go/cache" \
+      --user 0:0 --entrypoint sh alpine:latest \
+      -c 'rm -r -- "$1"' sh "$BUILD_DIR"
   fi
 }
 trap __cleanup EXIT INT TERM

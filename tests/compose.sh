@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # shellcheck shell=bash
 # - - - - - - - - - - - - - - - - - - - - - - - - -
-##@Version           :  202612131610-git
+##@Version           :  202612292218-git
 # @@License           :  WTFPL
 # @@File              :  compose.sh
 # @@Description       :  Smoke-test the automated Docker Compose stack.
-# @@Changelog         :  Remove the unused Compose test port retry counter.
+# @@Changelog         :  Remove root-owned Compose data through the test image.
 # - - - - - - - - - - - - - - - - - - - - - - - - -
 APPNAME="${0##*/}"
-VERSION="202612131610-git"
+VERSION="202612292218-git"
 set -eo pipefail
 umask 077
 printf 'Starting %s version %s.\n' "$APPNAME" "$VERSION"
@@ -52,9 +52,18 @@ __cleanup() {
       >"$RUN_DIR/compose-down.log" 2>&1 || true
   fi
   if [[ "$IMAGE_CREATED" == true ]]; then
-    docker image rm "$TEST_IMAGE" >"$RUN_DIR/image-remove.log" 2>&1 || true
-  fi
-  if [[ -d "$RUN_DIR" ]]; then
+    if [[ -n "$RUN_DIR" && -d "$RUN_DIR" ]]; then
+      local cleanup_container_name
+      cleanup_container_name="${PROJECT_NAME}-$(head -c6 /dev/urandom | od -An -tx1 | tr -d ' \n' | cut -c1-8)"
+      # shellcheck disable=SC2016
+      timeout -k 30 "$DOCKER_TIMEOUT" docker run --no-healthcheck --rm \
+        --name "$cleanup_container_name" --user 0:0 \
+        -v "$PROJECT_TMP_DIR:$PROJECT_TMP_DIR" --entrypoint sh "$TEST_IMAGE" \
+        -c 'rm -r -- "$1"' sh "$RUN_DIR"
+      RUN_DIR=
+    fi
+    docker image rm "$TEST_IMAGE" >/dev/null 2>&1 || true
+  elif [[ -n "$RUN_DIR" && -d "$RUN_DIR" ]]; then
     rm -r -- "$RUN_DIR"
   fi
   if [[ "$LOCK_CREATED" == true ]]; then
