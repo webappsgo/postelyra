@@ -1,0 +1,9 @@
+{{ define "site-shell-header" }}
+  <header class="site-header">
+    <a class="site-brand" href="/" aria-label="{{ .BrandTitle }}">{{ if .BrandLogo }}<img src="{{ .BrandLogo }}" alt="{{ .BrandTitle }}">{{ else }}{{ .BrandTitle }}{{ end }}</a>
+    <nav class="nav-links" id="navigation" aria-label="{{ tr .Lang "a11y.primary_navigation" }}">{{ template "site-shell-nav-links" . }}</nav>
+    {{ if and .UsersEnabled (eq .Principal.Kind "guest") }}<label class="nav-toggle" for="nav-toggle" aria-label="{{ tr .Lang "common.menu" }}">☰</label>{{ end }}
+    <div class="site-header-actions">{{ if and (eq .Principal.Kind "user") .UsersEnabled }}{{ template "site-shell-actions-user" . }}{{ else }}{{ template "site-shell-actions-guest" . }}{{ end }}</div>
+    {{ if .CustomHeaderHTML }}{{ .CustomHeaderHTML }}{{ end }}
+  </header>
+{{ end }}

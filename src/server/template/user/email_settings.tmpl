@@ -1,0 +1,42 @@
+{{ define "user-email-settings-content" }}
+<section class="section-card" aria-labelledby="account-email-heading">
+  <h2 id="account-email-heading">{{ tr .Lang "email_settings.account_heading" }}</h2>
+  <dl class="info-list">
+    {{ range .Fields }}<div><dt>{{ .Label }}</dt><dd>{{ .Value }}</dd></div>{{ end }}
+  </dl>
+  <p>{{ tr .Lang "email_settings.change_requires" }}</p>
+  <form method="post" action="{{ .Form.Action }}" class="stack" data-email-account-form data-challenge-url="/users/settings/email/passkey/challenge" data-csrf="{{ .CSRF }}" data-js-unreadable="{{ tr .Lang "email_settings.js_unreadable" }}" data-js-start-failed="{{ tr .Lang "email_settings.js_start_failed" }}" data-js-cancelled="{{ tr .Lang "email_settings.js_cancelled" }}" data-js-unsupported="{{ tr .Lang "email_settings.js_unsupported" }}" data-js-waiting="{{ tr .Lang "email_settings.js_waiting" }}" data-js-confirmed="{{ tr .Lang "email_settings.js_confirmed" }}" data-js-failed="{{ tr .Lang "email_settings.js_failed" }}">
+    <input type="hidden" name="csrf_token" value="{{ .CSRF }}">
+    <input type="hidden" name="operation" value="account">
+    {{ range .Form.Fields }}
+      {{ if eq .Name "email" }}
+        <div class="form-group"><label for="account_email">{{ tr $.Lang "email_settings.new_account_email" }}</label><input class="input" id="account_email" name="email" type="email" value="{{ .Value }}" autocomplete="email" required></div>
+      {{ else if eq .Name "current_password" }}
+        <div class="form-group"><label for="current_password">{{ tr $.Lang "email_settings.current_password" }}</label><input class="input" id="current_password" name="current_password" type="password" autocomplete="current-password" required></div>
+      {{ else if eq .Name "totp_code" }}
+        <div class="form-group"><label for="totp_code">{{ tr $.Lang "email_settings.authenticator" }}</label><input class="input" id="totp_code" name="totp_code" autocomplete="one-time-code" inputmode="numeric"></div>
+      {{ else if eq .Name "recovery_code" }}
+        <div class="form-group"><label for="recovery_code">{{ tr $.Lang "email_settings.recovery_key" }}</label><input class="input" id="recovery_code" name="recovery_code" autocomplete="off"></div>
+      {{ end }}
+    {{ end }}
+    <input type="hidden" name="ceremony_id" value="">
+    <input type="hidden" name="credential" value="">
+    <button class="btn btn-secondary" type="button" data-email-passkey>{{ tr .Lang "email_settings.passkey" }}</button>
+    <p data-email-passkey-status role="status" aria-live="polite"></p>
+    <button class="btn btn-primary" type="submit">{{ tr .Lang "email_settings.change_account" }}</button>
+  </form>
+  <p>{{ tr .Lang "email_settings.account_used_for" }}</p>
+</section>
+<section class="section-card" aria-labelledby="notification-email-heading">
+  <h2 id="notification-email-heading">{{ tr .Lang "email_settings.notification_heading" }}</h2>
+  <p>{{ tr .Lang "email_settings.notification_optional" }}</p>
+  <form method="post" action="{{ .SecondaryForm.Action }}" class="stack">
+    <input type="hidden" name="csrf_token" value="{{ .CSRF }}">
+    <input type="hidden" name="operation" value="notification">
+    {{ range .SecondaryForm.Fields }}<div class="form-group"><label for="notification_email">{{ .Label }}</label><input class="input" id="notification_email" name="notification_email" type="email" value="{{ .Value }}" autocomplete="email"></div>{{ end }}
+    <div class="form-group"><label for="use_account_email"><input id="use_account_email" name="use_account_email" class="check-box" type="checkbox" value="true"{{ if eq (index .Items 0) "true" }} checked{{ end }}> {{ tr .Lang "email_settings.use_account_email" }}</label></div>
+    <button class="btn btn-primary" type="submit">{{ tr .Lang "email_settings.save_notification" }}</button>
+  </form>
+</section>
+<p>{{ tr .Lang "email_settings.verification_policy" }}</p>
+{{ end }}

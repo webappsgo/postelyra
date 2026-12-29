@@ -1,0 +1,9 @@
+{{ define "base" }}{{ template "admin-route-layout" . }}{{ end }}
+{{ define "content" }}<div class="stack">
+  {{ range .Paragraphs }}<p>{{ . }}</p>{{ end }}
+  {{ template "admin-page-fields" . }}{{ template "admin-page-cards" . }}
+  {{ if .Form }}{{ template "admin-route-form" dict "Data" . "Form" .Form "Heading" .SectionTitle "Suffix" "keypair" }}{{ end }}
+  {{ if .SecondaryForm }}{{ template "admin-route-form" dict "Data" . "Form" .SecondaryForm "Suffix" "import" }}{{ end }}
+  {{ if .TertiaryForm }}{{ template "admin-route-form" dict "Data" . "Form" .TertiaryForm "Suffix" "export" }}{{ end }}
+  {{ range $index, $form := .AdditionalForms }}{{ template "admin-route-form" dict "Data" $ "Form" $form "Suffix" (printf "keypair-%d" $index) }}{{ end }}
+</div>{{ end }}

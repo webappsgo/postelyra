@@ -1,0 +1,536 @@
+[
+  {
+    "standard": "gdpr",
+    "label": "Cookie consent",
+    "owner": "server",
+    "requirement": "the consent banner; nothing non-essential runs before the visitor accepts"
+  },
+  {
+    "standard": "gdpr",
+    "label": "Data export",
+    "owner": "server",
+    "requirement": "/users/data/export endpoint enabled"
+  },
+  {
+    "standard": "gdpr",
+    "label": "Data deletion",
+    "owner": "server",
+    "requirement": "/users/data/delete endpoint enabled"
+  },
+  {
+    "standard": "gdpr",
+    "label": "Consent tracking",
+    "owner": "server",
+    "requirement": "every consent change is logged as compliance.consent_updated; consent itself lives in the visitor's cookie_consent cookie"
+  },
+  {
+    "standard": "gdpr",
+    "label": "Data residency",
+    "owner": "operator",
+    "requirement": "Configurable allowed regions (the server has no feature for it)"
+  },
+  {
+    "standard": "gdpr",
+    "label": "Privacy policy",
+    "owner": "server",
+    "requirement": "the /server/privacy page"
+  },
+  {
+    "standard": "gdpr",
+    "label": "DPO contact",
+    "owner": "server",
+    "requirement": "server.contact.dpo.*, shown on /server/dpo and in the privacy policy"
+  },
+  {
+    "standard": "gdpr",
+    "label": "Breach notification",
+    "owner": "operator",
+    "requirement": "72-hour automated alert system; the server supplies the tamper-evident audit log and its security.* events as evidence (the server has no feature for it)"
+  },
+  {
+    "standard": "hipaa",
+    "label": "PHI encryption",
+    "owner": "server",
+    "requirement": "sensitive fields are encrypted at rest as an enc:v1: value (AES-256-GCM under server.security.encryption_key, PART 11 \"Encryption at rest\"); there are no per-record keys"
+  },
+  {
+    "standard": "hipaa",
+    "label": "Audit trail",
+    "owner": "server",
+    "requirement": "the tamper-evident audit log; the strictest enabled standard sets the minimum retention (6 years with HIPAA)"
+  },
+  {
+    "standard": "hipaa",
+    "label": "Access controls",
+    "owner": "server",
+    "requirement": "Role-based with minimum necessary access"
+  },
+  {
+    "standard": "hipaa",
+    "label": "Session timeout",
+    "owner": "server",
+    "requirement": "15 minutes maximum idle"
+  },
+  {
+    "standard": "hipaa",
+    "label": "MFA",
+    "owner": "server",
+    "requirement": "Required for all users"
+  },
+  {
+    "standard": "hipaa",
+    "label": "BAA tracking",
+    "owner": "operator",
+    "requirement": "Business Associate Agreements logged (the server has no feature for it)"
+  },
+  {
+    "standard": "hipaa",
+    "label": "Breach notification",
+    "owner": "operator",
+    "requirement": "60-day notification system; the server supplies the tamper-evident audit log and its security.* events as evidence (the server has no feature for it)"
+  },
+  {
+    "standard": "soc2",
+    "label": "Change management",
+    "owner": "operator",
+    "requirement": "All config changes require approval workflow (the server has no feature for it)"
+  },
+  {
+    "standard": "soc2",
+    "label": "Access reviews",
+    "owner": "operator",
+    "requirement": "Quarterly access review reminders (the server has no feature for it)"
+  },
+  {
+    "standard": "soc2",
+    "label": "Vulnerability management",
+    "owner": "server",
+    "requirement": "the cve_update task keeps the CVE and Trivy data current; acting on findings is the operator's"
+  },
+  {
+    "standard": "soc2",
+    "label": "Incident response",
+    "owner": "operator",
+    "requirement": "Defined escalation paths (the server has no feature for it)"
+  },
+  {
+    "standard": "soc2",
+    "label": "Vendor management",
+    "owner": "operator",
+    "requirement": "Third-party risk tracking (the server has no feature for it)"
+  },
+  {
+    "standard": "soc2",
+    "label": "Availability monitoring",
+    "owner": "server",
+    "requirement": "/server/healthz and /server/metrics; SLA targets and their tracking are the operator's"
+  },
+  {
+    "standard": "pci_dss",
+    "label": "Cardholder data",
+    "owner": "server",
+    "requirement": "never stored and never logged: the product handles no card data"
+  },
+  {
+    "standard": "pci_dss",
+    "label": "Network segmentation",
+    "owner": "operator",
+    "requirement": "Cardholder environment isolated (the server has no feature for it)"
+  },
+  {
+    "standard": "pci_dss",
+    "label": "Password policy",
+    "owner": "server",
+    "requirement": "12+ chars, complexity, 90-day rotation"
+  },
+  {
+    "standard": "pci_dss",
+    "label": "Session timeout",
+    "owner": "server",
+    "requirement": "15 minutes maximum"
+  },
+  {
+    "standard": "pci_dss",
+    "label": "Audit logging",
+    "owner": "server",
+    "requirement": "the tamper-evident audit log (retention from the matrix)"
+  },
+  {
+    "standard": "pci_dss",
+    "label": "Vulnerability scanning",
+    "owner": "operator",
+    "requirement": "Quarterly scans required (the server has no feature for it)"
+  },
+  {
+    "standard": "pci_dss",
+    "label": "Penetration testing",
+    "owner": "operator",
+    "requirement": "Annual requirement tracking (the server has no feature for it)"
+  },
+  {
+    "standard": "ccpa",
+    "label": "Data disclosure",
+    "owner": "server",
+    "requirement": "/users/data/export - what data is collected (we do not sell data)"
+  },
+  {
+    "standard": "ccpa",
+    "label": "Opt-out of sale",
+    "owner": "server",
+    "requirement": "Dynamic: if data.sold=false shows notice; if data.sold=true shows opt-out toggle"
+  },
+  {
+    "standard": "ccpa",
+    "label": "Right to delete",
+    "owner": "server",
+    "requirement": "/users/data/delete endpoint enabled"
+  },
+  {
+    "standard": "ccpa",
+    "label": "Non-discrimination",
+    "owner": "operator",
+    "requirement": "Cannot deny service for exercising rights (the server has no feature for it)"
+  },
+  {
+    "standard": "ccpa",
+    "label": "Privacy notice",
+    "owner": "server",
+    "requirement": "Dynamic based on server.privacy.data.sold setting"
+  },
+  {
+    "standard": "ccpa",
+    "label": "Verification",
+    "owner": "server",
+    "requirement": "Identity verification before data requests"
+  },
+  {
+    "standard": "ccpa",
+    "label": "Response time",
+    "owner": "operator",
+    "requirement": "45 days to fulfill requests (90 with extension) (the server has no feature for it)"
+  },
+  {
+    "standard": "iso27001",
+    "label": "Risk assessment",
+    "owner": "operator",
+    "requirement": "Documented risk register required (the server has no feature for it)"
+  },
+  {
+    "standard": "iso27001",
+    "label": "Asset inventory",
+    "owner": "operator",
+    "requirement": "All data assets tracked (the server has no feature for it)"
+  },
+  {
+    "standard": "iso27001",
+    "label": "Access control",
+    "owner": "server",
+    "requirement": "Role-based, principle of least privilege"
+  },
+  {
+    "standard": "iso27001",
+    "label": "Cryptography",
+    "owner": "server",
+    "requirement": "AES-256-GCM at rest, TLS in transit, SHA-256 token hashes"
+  },
+  {
+    "standard": "iso27001",
+    "label": "Physical security",
+    "owner": "not_applicable",
+    "requirement": "N/A (cloud-native, document controls)"
+  },
+  {
+    "standard": "iso27001",
+    "label": "Operations security",
+    "owner": "operator",
+    "requirement": "Change management, capacity planning (the server has no feature for it)"
+  },
+  {
+    "standard": "iso27001",
+    "label": "Incident management",
+    "owner": "operator",
+    "requirement": "Defined response procedures (the server has no feature for it)"
+  },
+  {
+    "standard": "iso27001",
+    "label": "Business continuity",
+    "owner": "server",
+    "requirement": "--maintenance backup and restore, plus the scheduled backups"
+  },
+  {
+    "standard": "iso27001",
+    "label": "Audit logging",
+    "owner": "server",
+    "requirement": "the tamper-evident audit log; the strictest enabled standard sets the retention (3 years with ISO27001)"
+  },
+  {
+    "standard": "fedramp",
+    "label": "Authorization level",
+    "owner": "operator",
+    "requirement": "Low/Moderate/High impact configurable (the server has no feature for it)"
+  },
+  {
+    "standard": "fedramp",
+    "label": "Continuous monitoring",
+    "owner": "operator",
+    "requirement": "Automated security scanning (the server has no feature for it)"
+  },
+  {
+    "standard": "fedramp",
+    "label": "FIPS 140-2",
+    "owner": "operator",
+    "requirement": "Cryptographic module compliance (the server has no feature for it)"
+  },
+  {
+    "standard": "fedramp",
+    "label": "Data residency",
+    "owner": "operator",
+    "requirement": "US-only data centers required (the server has no feature for it)"
+  },
+  {
+    "standard": "fedramp",
+    "label": "Personnel security",
+    "owner": "operator",
+    "requirement": "Background check tracking (the server has no feature for it)"
+  },
+  {
+    "standard": "fedramp",
+    "label": "Incident response",
+    "owner": "operator",
+    "requirement": "US-CERT notification procedures (the server has no feature for it)"
+  },
+  {
+    "standard": "fedramp",
+    "label": "Vulnerability scanning",
+    "owner": "operator",
+    "requirement": "Monthly automated scans (the server has no feature for it)"
+  },
+  {
+    "standard": "fedramp",
+    "label": "Penetration testing",
+    "owner": "operator",
+    "requirement": "Annual third-party testing (the server has no feature for it)"
+  },
+  {
+    "standard": "fedramp",
+    "label": "POA&M tracking",
+    "owner": "operator",
+    "requirement": "Plan of Action & Milestones dashboard (the server has no feature for it)"
+  },
+  {
+    "standard": "lgpd",
+    "label": "Legal basis",
+    "owner": "operator",
+    "requirement": "Consent or legitimate interest tracking (the server has no feature for it)"
+  },
+  {
+    "standard": "lgpd",
+    "label": "Data subject rights",
+    "owner": "server",
+    "requirement": "access and portability through data export, deletion through data delete; correction is the owner editing their own resources"
+  },
+  {
+    "standard": "lgpd",
+    "label": "DPO requirement",
+    "owner": "server",
+    "requirement": "server.contact.dpo.*, shown on /server/dpo"
+  },
+  {
+    "standard": "lgpd",
+    "label": "International transfer",
+    "owner": "operator",
+    "requirement": "Adequacy or safeguards required (the server has no feature for it)"
+  },
+  {
+    "standard": "lgpd",
+    "label": "Breach notification",
+    "owner": "operator",
+    "requirement": "ANPD notification within reasonable time; the server supplies the tamper-evident audit log and its security.* events as evidence (the server has no feature for it)"
+  },
+  {
+    "standard": "lgpd",
+    "label": "Privacy notice",
+    "owner": "server",
+    "requirement": "the /server/privacy page, localized by the i18n rules"
+  },
+  {
+    "standard": "lgpd",
+    "label": "Consent",
+    "owner": "server",
+    "requirement": "granular categories in the consent banner"
+  },
+  {
+    "standard": "lgpd",
+    "label": "Children's data",
+    "owner": "operator",
+    "requirement": "Parental consent for under 18 (the server has no feature for it)"
+  },
+  {
+    "standard": "pipeda",
+    "label": "Consent",
+    "owner": "server",
+    "requirement": "the consent banner, opt-in for everything non-essential"
+  },
+  {
+    "standard": "pipeda",
+    "label": "Purpose limitation",
+    "owner": "operator",
+    "requirement": "Data used only for stated purposes (the server has no feature for it)"
+  },
+  {
+    "standard": "pipeda",
+    "label": "Access rights",
+    "owner": "server",
+    "requirement": "data export"
+  },
+  {
+    "standard": "pipeda",
+    "label": "Accuracy",
+    "owner": "server",
+    "requirement": "owners edit or delete their own resources with their token"
+  },
+  {
+    "standard": "pipeda",
+    "label": "Retention limits",
+    "owner": "server",
+    "requirement": "the retention periods in the privacy text and the cleanup tasks (token_cleanup, security_cleanup)"
+  },
+  {
+    "standard": "pipeda",
+    "label": "Safeguards",
+    "owner": "server",
+    "requirement": "encryption at rest and in transit, hashed tokens, the audit log"
+  },
+  {
+    "standard": "pipeda",
+    "label": "Openness",
+    "owner": "server",
+    "requirement": "the public /server/privacy page"
+  },
+  {
+    "standard": "pipeda",
+    "label": "Accountability",
+    "owner": "operator",
+    "requirement": "Designated privacy officer (the server has no feature for it)"
+  },
+  {
+    "standard": "pipeda",
+    "label": "Breach notification",
+    "owner": "operator",
+    "requirement": "OPC notification for significant breaches; the server supplies the tamper-evident audit log and its security.* events as evidence (the server has no feature for it)"
+  },
+  {
+    "standard": "appi",
+    "label": "Purpose specification",
+    "owner": "operator",
+    "requirement": "Clear purpose before collection (the server has no feature for it)"
+  },
+  {
+    "standard": "appi",
+    "label": "Use limitation",
+    "owner": "operator",
+    "requirement": "No use beyond specified purpose (the server has no feature for it)"
+  },
+  {
+    "standard": "appi",
+    "label": "Proper acquisition",
+    "owner": "operator",
+    "requirement": "No deceptive collection practices (the server has no feature for it)"
+  },
+  {
+    "standard": "appi",
+    "label": "Accuracy",
+    "owner": "operator",
+    "requirement": "Keep data accurate and up-to-date (the server has no feature for it)"
+  },
+  {
+    "standard": "appi",
+    "label": "Security control",
+    "owner": "server",
+    "requirement": "encryption at rest and in transit, hashed tokens, the audit log"
+  },
+  {
+    "standard": "appi",
+    "label": "Third-party oversight",
+    "owner": "operator",
+    "requirement": "Supervise data handling by processors (the server has no feature for it)"
+  },
+  {
+    "standard": "appi",
+    "label": "Disclosure restrictions",
+    "owner": "server",
+    "requirement": "analytics and any third-party sharing only after the visitor accepts"
+  },
+  {
+    "standard": "appi",
+    "label": "Cross-border transfer",
+    "owner": "operator",
+    "requirement": "Consent or equivalent protection required (the server has no feature for it)"
+  },
+  {
+    "standard": "appi",
+    "label": "Breach notification",
+    "owner": "operator",
+    "requirement": "PPC and affected individuals notified; the server supplies the tamper-evident audit log and its security.* events as evidence (the server has no feature for it)"
+  },
+  {
+    "standard": "pdpa",
+    "label": "Consent",
+    "owner": "server",
+    "requirement": "the consent banner, opt-in for everything non-essential"
+  },
+  {
+    "standard": "pdpa",
+    "label": "Purpose limitation",
+    "owner": "operator",
+    "requirement": "Data used only for notified purposes (the server has no feature for it)"
+  },
+  {
+    "standard": "pdpa",
+    "label": "Notification",
+    "owner": "server",
+    "requirement": "the consent banner and the privacy page state the purposes"
+  },
+  {
+    "standard": "pdpa",
+    "label": "Access and correction",
+    "owner": "server",
+    "requirement": "data export; owners edit their own resources"
+  },
+  {
+    "standard": "pdpa",
+    "label": "Accuracy",
+    "owner": "operator",
+    "requirement": "Reasonable efforts to ensure accuracy (the server has no feature for it)"
+  },
+  {
+    "standard": "pdpa",
+    "label": "Protection",
+    "owner": "server",
+    "requirement": "encryption at rest and in transit, hashed tokens, the audit log"
+  },
+  {
+    "standard": "pdpa",
+    "label": "Retention limitation",
+    "owner": "server",
+    "requirement": "the cleanup tasks and owner deletion"
+  },
+  {
+    "standard": "pdpa",
+    "label": "Transfer limitation",
+    "owner": "operator",
+    "requirement": "Adequate protection for overseas transfers (the server has no feature for it)"
+  },
+  {
+    "standard": "pdpa",
+    "label": "DPO requirement",
+    "owner": "operator",
+    "requirement": "Data Protection Officer for certain orgs (the server has no feature for it)"
+  },
+  {
+    "standard": "pdpa",
+    "label": "Breach notification",
+    "owner": "operator",
+    "requirement": "PDPC notification within 3 days; the server supplies the tamper-evident audit log and its security.* events as evidence (the server has no feature for it)"
+  }
+]

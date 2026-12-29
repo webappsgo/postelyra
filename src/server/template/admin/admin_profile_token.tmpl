@@ -1,0 +1,8 @@
+{{ define "base" }}{{ template "admin-route-layout" . }}{{ end }}
+
+{{ define "content" }}
+<div class="stack">
+  {{ template "admin-page-fields" . }}
+  {{ template "admin-page-cards" . }}
+</div>
+{{ end }}

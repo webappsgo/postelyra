@@ -1,0 +1,173 @@
+@layer pages {
+  .page-public { --stack-gap: var(--space-4); --cluster-gap: var(--space-3); }
+
+  .page-login .btn-secondary {
+    color: var(--color-text);
+    background: var(--color-bg-card);
+    border-color: var(--color-border-strong);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .page-login .btn-secondary {
+    text-decoration: none;
+  }
+
+  body:has(.nav-checkbox) [data-component-gallery] .component-gallery [data-component="navigation"].nav-links,
+  [data-component-gallery] .component-gallery [data-component="navigation"].nav-links {
+    display: flex;
+    flex-basis: auto;
+    flex-direction: row;
+    align-items: center;
+  }
+
+  @media (max-width: 767px) {
+    .site-header-actions {
+      min-width: 0;
+      max-width: 100%;
+      flex: 1 1 100%;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .site-header-actions > * {
+      max-width: 100%;
+    }
+  }
+
+  .org-danger-zone {
+    border: var(--border-width) solid var(--color-error);
+    border-radius: var(--radius-lg);
+    background: var(--color-error-bg);
+    color: var(--color-text);
+    padding: var(--space-4);
+  }
+
+  .org-danger-zone > h2 {
+    color: var(--color-error-text);
+  }
+
+  .org-danger-action {
+    border-block-start: var(--border-width) solid var(--color-error);
+    margin-block-start: var(--space-5);
+    padding-block-start: var(--space-4);
+  }
+
+  .org-danger-confirm {
+    align-items: flex-start;
+    display: flex;
+    gap: var(--space-2);
+    min-height: var(--tap-target);
+  }
+
+  .org-danger-confirm-input {
+    flex: 0 0 auto;
+    margin-block-start: var(--space-1);
+    min-height: var(--space-6);
+    min-width: var(--space-6);
+  }
+
+  .org-danger-zone .btn-danger {
+    min-height: var(--tap-target);
+    width: 100%;
+  }
+
+  .org-email-settings {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .org-email-settings > h2,
+  .org-email-settings > p,
+  .org-email-status-message {
+    margin: 0;
+  }
+
+  .org-email-status,
+  .org-email-notice {
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: var(--space-3);
+  }
+
+  .org-email-status__success {
+    color: var(--color-success-text);
+  }
+
+  .org-email-status__pending,
+  .org-email-notice {
+    color: var(--color-warning-text);
+  }
+
+  .org-email-preferences {
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+    display: grid;
+    gap: var(--space-2);
+    min-width: 0;
+    padding: var(--space-3);
+  }
+
+  .org-email-preferences-legend {
+    font-weight: 700;
+    padding-inline: var(--space-2);
+  }
+
+  .org-email-preference {
+    align-items: center;
+    display: flex;
+    gap: var(--space-3);
+    min-height: var(--tap-target);
+  }
+
+  .org-email-preference .check-box {
+    flex: 0 0 auto;
+    margin: 0;
+    min-height: var(--space-6);
+    min-width: var(--space-6);
+  }
+
+  .org-email-preference-label {
+    align-items: baseline;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    min-height: var(--tap-target);
+    padding-block: var(--space-2);
+  }
+
+  .org-email-preference-locked-note {
+    color: var(--color-muted);
+    font-size: var(--font-size-sm);
+  }
+
+  .org-email-save {
+    min-height: var(--tap-target);
+    width: 100%;
+  }
+
+  @media (min-width: 768px) {
+    .org-danger-zone { padding: var(--space-6); }
+    .org-danger-zone .btn-danger { width: auto; }
+    .org-email-settings { padding: var(--space-6); }
+    .org-email-preferences { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .org-email-preferences-legend { grid-column: 1 / -1; }
+    .org-email-save { width: auto; }
+  }
+
+  /* md */
+  @media (min-width: 768px) {
+    .page-public { --stack-gap: var(--space-6); }
+  }
+  .page-contact-honeypot { position: absolute; inset-inline-start: -10000px; width: 1px; height: 1px; overflow: hidden; }
+}
+
+@layer components {
+  .theme-toggle-form { margin: 0; }
+  .theme-button { min-height: var(--tap-target); }
+  .onion-address,
+  .i2p-address { overflow-wrap: break-word; white-space: normal; word-break: break-all; }
+
+  @media (display-mode: standalone) {
+    .install-card { display: none; }
+  }
+}

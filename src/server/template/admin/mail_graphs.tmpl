@@ -1,0 +1,39 @@
+{{ define "base" }}{{ template "admin-route-layout" . }}{{ end }}
+
+{{ define "content" }}
+<div class="stack page-mail-graphs">
+  {{ $hasEventCharts := false }}
+  {{ range .MailCharts }}{{ if not (hasPrefix .ID "mail-queue-") }}{{ $hasEventCharts = true }}{{ end }}{{ end }}
+  {{ if $hasEventCharts }}
+    {{ range .MailCharts }}{{ if not (hasPrefix .ID "mail-queue-") }}{{ template "admin-mail-chart" dict "Chart" . "Data" $ }}{{ end }}{{ end }}
+  {{ else }}
+    <section class="section-card" aria-labelledby="mail-graphs-empty-heading">
+      <h2 id="mail-graphs-empty-heading">{{ tr .Lang "server_admin.mail_graphs.empty_title" }}</h2>
+      <p class="empty-state">{{ tr .Lang "server_admin.mail_graphs.empty_description" }}</p>
+    </section>
+  {{ end }}
+
+  <section class="section-card section-card--flush" aria-labelledby="mail-graphs-data-heading">
+    <h2 class="page-admin-card-heading" id="mail-graphs-data-heading">{{ tr .Lang "server_admin.mail_graphs.data_title" }}</h2>
+    <p class="page-mail-graphs-note">{{ tr .Lang "server_admin.mail_graphs.data_description" }}</p>
+    {{ if .Rows }}
+      <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="mail-graphs-data-heading">
+        <table class="data-table">
+          <caption class="visually-hidden">{{ tr .Lang "server_admin.mail_graphs.data_description" }}</caption>
+          <thead><tr>{{ range .Headers }}<th scope="col">{{ . }}</th>{{ end }}</tr></thead>
+          <tbody>{{ range .Rows }}<tr>{{ range . }}<td>{{ . }}</td>{{ end }}</tr>{{ end }}</tbody>
+        </table>
+      </div>
+    {{ else }}
+      <p class="empty-state">{{ tr .Lang "server_admin.mail_graphs.data_empty" }}</p>
+    {{ end }}
+  </section>
+
+  <section class="section-card" aria-labelledby="mail-graphs-queue-heading">
+    <h2 id="mail-graphs-queue-heading">{{ tr .Lang "server_admin.mail_graphs.queue_history_title" }}</h2>
+    {{ $hasQueueCharts := false }}
+    {{ range .MailCharts }}{{ if hasPrefix .ID "mail-queue-" }}{{ $hasQueueCharts = true }}{{ template "admin-mail-chart" dict "Chart" . "Data" $ }}{{ end }}{{ end }}
+    {{ if not $hasQueueCharts }}<p>{{ tr .Lang "server_admin.mail_graphs.queue_history_unavailable" }}</p>{{ end }}
+  </section>
+</div>
+{{ end }}

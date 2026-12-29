@@ -1,0 +1,5 @@
+{{ define "base" }}{{ template "admin-route-layout" . }}{{ end }}
+{{ define "content" }}<section class="section-card section-card--flush" aria-labelledby="moderation-users-heading">
+  <h2 id="moderation-users-heading">{{ .SectionTitle }}</h2>
+  {{ if .ModerationUsers }}<div class="table-wrapper" tabindex="0" role="region" aria-labelledby="moderation-users-heading"><table class="data-table"><thead><tr><th scope="col">ID</th><th scope="col">Username</th><th scope="col">Role</th><th scope="col">Status</th><th scope="col">Details</th></tr></thead><tbody>{{ range .ModerationUsers }}<tr><td>{{ .ID }}</td><td>{{ .Username }}</td><td>{{ .Role }}</td><td>{{ .Status }}</td><td><a class="page-admin-table-link" href="{{ internalURL .DetailPath }}">View</a></td></tr>{{ end }}</tbody></table></div>{{ else }}<p class="empty-state">{{ .ListEmpty }}</p>{{ end }}
+</section>{{ end }}

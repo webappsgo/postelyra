@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Documentation and operator support
+    url: https://github.com/webappsgo/postelyra/tree/main/docs
+    about: Review the installation, configuration, and administration guides.
+  - name: Security vulnerability report
+    url: https://github.com/webappsgo/postelyra/security/advisories/new
+    about: Report vulnerabilities privately; do not open a public issue.

@@ -255,9 +255,10 @@ STARTTLS; their private-key bytes are never
 sent in signed control-plane instructions. The listener does not offer SMTP
 AUTH for server-to-server delivery. The listener is required for Agent
 operation; legacy configuration with `smtp.enabled: false` is rejected instead
-of switching to host Postfix management. SMTP handoff currently uses a scoped
-HTTPS endpoint and does not yet implement IDEA.md's required Agent-to-server
-SMTP transport.
+of switching to host Postfix management. The Agent forwards accepted messages
+to the active server or cluster over SMTP. Trusted-IP mode uses the enrolled
+Agent's verified source address; SMTP-auth mode requires per-Agent credentials
+and STARTTLS.
 
 `mail.spool_max_bytes` sets the encrypted durable queue limit and defaults to
 1 GiB. Exhaustion rejects new SMTP messages before `250`; accepted entries

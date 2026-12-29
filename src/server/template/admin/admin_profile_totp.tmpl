@@ -1,0 +1,8 @@
+{{ define "base" }}{{ template "admin-route-layout" . }}{{ end }}
+
+{{ define "content" }}
+<div class="stack">
+  {{ template "admin-mfa-panel" . }}
+  {{ range $index, $form := .AdditionalForms }}{{ template "admin-route-form" dict "Data" $ "Form" $form "Suffix" (printf "passkey-%d" $index) }}{{ end }}
+</div>
+{{ end }}

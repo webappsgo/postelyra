@@ -1,0 +1,6 @@
+{{ define "base" }}{{ template "admin-route-layout" . }}{{ end }}
+{{ define "content" }}<section class="section-card section-card--flush" aria-labelledby="moderation-orgs-heading">
+  <h2 id="moderation-orgs-heading">{{ .SectionTitle }}</h2>
+  {{ if .ModerationOrgs }}<div class="table-wrapper" tabindex="0" role="region" aria-labelledby="moderation-orgs-heading"><table class="data-table"><thead><tr><th scope="col">Organization</th><th scope="col">Slug</th><th scope="col">Visibility</th><th scope="col">Status</th><th scope="col">Members</th><th scope="col">Details</th></tr></thead><tbody>{{ range .ModerationOrgs }}<tr><td>{{ .Name }}</td><td>{{ .Slug }}</td><td>{{ .Visibility }}</td><td>{{ .Status }}</td><td>{{ .MemberCount }}</td><td><a class="page-admin-table-link" href="{{ internalURL .DetailPath }}">View</a></td></tr>{{ end }}</tbody></table></div>{{ else }}<p class="empty-state">{{ .ListEmpty }}</p>{{ end }}
+  {{ template "admin-page-cards" . }}
+</section>{{ end }}

@@ -1,0 +1,3 @@
+name: "breach_admin_alert"
+subject: "[{severity}] Security Breach Detected - {app_name}"
+body: "A security incident requires immediate investigation at {timestamp}.\nSeverity: {severity}\nDetection details: {incident_details}\nAction required: {recommended_actions}\n"

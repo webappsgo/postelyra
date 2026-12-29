@@ -1,0 +1,25 @@
+name: mail_daily_report
+subject: "Postelyra daily mail report for {report_date}"
+body: |
+  Daily mail report for {report_date}
+
+  Messages sent: {mail_sent}
+  Messages received: {mail_received}
+  Delivered: {mail_delivered}
+  Rejected: {mail_rejected}
+  Bounced: {mail_bounced}
+  Deferred: {mail_deferred}
+  Marked as spam: {mail_spam}
+  Malware detections: {mail_malware}
+  Message bytes: {mail_bytes}
+  Queue samples: {mail_queue_samples}
+  Average queue depth: {mail_queue_depth_average}
+  Peak queue depth: {mail_queue_depth_peak}
+  Average queued bytes: {mail_queued_bytes_average}
+  Peak queued bytes: {mail_queued_bytes_peak}
+  Peak oldest-message age (seconds): {mail_oldest_queue_age_peak_seconds}
+  Service health samples: {mail_health_samples}
+  Database error samples: {mail_database_error_samples}
+  Cache error samples: {mail_cache_error_samples}
+  Disk error samples: {mail_disk_error_samples}
+  Scheduler error samples: {mail_scheduler_error_samples}

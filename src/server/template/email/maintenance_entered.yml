@@ -1,0 +1,3 @@
+name: "maintenance_entered"
+subject: "Server Maintenance Mode - {app_name}"
+body: "The server entered read-only maintenance mode at {timestamp}. Cause: {cause}. Review server health and the maintenance dashboard. No credentials are included in this message.\n"

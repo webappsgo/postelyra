@@ -1,0 +1,20 @@
+{{ define "account-layout" }}{{ template "base-public-open" . }}
+  {{ template "site-shell-header" . }}
+  {{ if or (hasPrefix .Path "/users") (hasPrefix .Path "/orgs") }}{{ template "account-subnav" . }}{{ end }}
+  <main id="main-content" class="page-public site-main">
+    <div class="container container-md">
+      <header class="page-header">
+        {{ if .Parent }}<nav class="breadcrumb" aria-label="{{ tr .Lang "a11y.breadcrumb" }}"><a href="{{ .Parent }}">← {{ .ParentLabel }}</a></nav>{{ end }}
+        <h1 class="page-title">{{ .Title }}</h1>
+        {{ if .Tagline }}<p class="page-lead">{{ .Tagline }}</p>{{ end }}
+        {{ if .Lead }}<p class="page-lead">{{ .Lead }}</p>{{ end }}
+      </header>
+      {{ if .Message }}<div class="alert alert-info" role="status">{{ .Message }}</div>{{ end }}
+      {{ if and .OneTimeToken (ne .SectionTitle (tr .Lang "organization_management.mail.secret_section")) }}<section class="section-card" aria-labelledby="one-time-token-heading"><h2 id="one-time-token-heading">{{ tr .Lang "user_tokens.new_token" }}</h2><p>{{ tr .Lang "user_tokens.copy_once" }}</p><label for="one-time-token">{{ tr .Lang "user_tokens.token" }}</label><textarea class="input" id="one-time-token" readonly>{{ .OneTimeToken }}</textarea></section>{{ end }}
+      {{ template "user-notification-center" . }}
+      {{ if .ComponentGallery }}{{ .ComponentGalleryHTML }}{{ else if .ContentTemplate }}{{ renderContent .ContentTemplate . }}{{ else }}{{ template "content" . }}{{ end }}
+    </div>
+  </main>
+  {{ template "site-shell-footer" . }}
+  {{ template "base-public-close" . }}
+{{ end }}

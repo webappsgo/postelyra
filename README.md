@@ -7,19 +7,20 @@
 
 ## About
 
-Postelyra is a self-hosted mail platform. The current runtime administers an existing mail stack; the product goal is a first-party mail application that replaces it, provides enterprise and groupware features, and supports full migration of configuration, accounts, keys, mailbox data, training data, and service state. Standards coverage and migration research are tracked in the [native mail platform research plan](https://github.com/webappsgo/postelyra/blob/main/docs/native-mail-standards.md). Server Admins manage infrastructure, while Organizations manage mail domains, mailboxes, aliases, transactional sending, and delivery webhooks.
+Postelyra is a self-hosted mail platform with native SMTP ingress, authenticated submission, durable encrypted queues, and outbound MX delivery. It also manages compatible external mail services during migration. Server Admins manage infrastructure, while Organizations manage verified mail domains, mailboxes, aliases, transactional sending, and delivery webhooks. Protocol coverage and migration requirements are tracked in the [native mail platform standards and migration plan](https://github.com/webappsgo/postelyra/blob/main/docs/native-mail-standards.md).
 
 ## Features
 
-- Manage Postfix, Dovecot, spam filtering, virus scanning, mail domains, DKIM, mailboxes, aliases, forwarding, queues, delivery statistics, and logs.
+- Accept and submit mail through native SMTP, deliver queued messages to recipient MX hosts with retry handling, and manage compatible Postfix/Dovecot services during migration.
+- Manage verified mail domains, DKIM, mailboxes, aliases, forwarding, queues, delivery statistics, and logs.
 - Separate Server Admin identities from mailbox accounts and scope Organization data to its tenant.
 - Submit transactional email through authenticated API tokens and receive delivery events through signed Organization webhooks.
 - Create privacy aliases that forward to a mailbox and support private replies through an existing mail client.
 - Configure outbound SMTP relay trust using verified source IPs, with SMTP authentication as an alternate.
-- The native headless Agent provides `backup` and `satellite` ingress modes (Satellite by default), has no WebUI, and builds for all eight platforms. It accepts mail for assigned verified domains, encrypts its durable spool, and forwards to the active server/cluster. Its current forwarding uses a scoped HTTPS handoff; IDEA.md requires SMTP forwarding with trusted-IP or per-Agent SMTP authentication, so the Agent is not yet contract-complete. Mode is configurable in `agent.yml` or the server WebUI; after enrollment, signed server policy wins.
+- The native headless Agent provides `backup` and `satellite` ingress modes (Satellite by default), has no WebUI, and builds for all eight platforms. It accepts mail for assigned verified domains, encrypts its durable spool, and forwards to the active server/cluster over SMTP using verified trusted-IP or per-Agent SMTP authentication. Mode is configurable in `agent.yml` or the server WebUI; after enrollment, signed server policy wins.
 - Operate the server through a server-rendered browser panel, companion CLI, interactive TUI, REST API, and read-only GraphQL queries.
 - Use OIDC, SAML, and LDAP identity providers, plus optional Tor and I2P listeners.
-- The native mail replacement is incomplete. Durable transactional intake and queue controls, system-alias management/import, mail graphs, daily report pages, and basic diagnostics exist, but inbound and outbound delivery, mailbox protocols/storage, spam and malware processing, groupware, full-stack migration, native event collectors, and `sendmail`/`mailx` compatibility remain unfinished. See the [native mail platform research plan](https://github.com/webappsgo/postelyra/blob/main/docs/native-mail-standards.md) and `TODO.md` / `TODO.AI.md` for the open native-platform and AI.md alignment work.
+- Native IMAP and POP3, webmail, Sieve, groupware, malware scanning, full-stack migration, and `sendmail`/`mailx` compatibility are not yet shipped. The [native mail platform standards and migration plan](https://github.com/webappsgo/postelyra/blob/main/docs/native-mail-standards.md) records the remaining protocol and migration requirements.
 
 ## Production
 

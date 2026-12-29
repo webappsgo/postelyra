@@ -1,0 +1,67 @@
+{{ define "user-passkeys-content" }}
+<form method="post" action="/server/auth/logout">
+  <input type="hidden" name="csrf_token" value="{{ .CSRF }}">
+  <button class="btn btn-secondary" type="submit">{{ tr .Lang "passkeys.sign_out" }}</button>
+</form>
+<noscript><p class="alert alert-warning">{{ tr .Lang "passkeys.javascript_required" }}</p></noscript>
+<div class="section-card" data-passkey-widget data-setup-url="{{ .SetupPath }}" data-register-url="{{ .RegisterPath }}" data-ack-url="{{ .AckPath }}" data-csrf="{{ .CSRF }}" data-passkey-recovery-title="{{ tr .Lang "passkeys.js.recovery_title" }}" data-passkey-recovery-explanation="{{ tr .Lang "passkeys.js.recovery_explanation" }}" data-passkey-recovery-acknowledgment="{{ tr .Lang "passkeys.js.recovery_acknowledgment" }}" data-passkey-recovery-acknowledgment-submit="{{ tr .Lang "passkeys.js.recovery_acknowledgment_submit" }}" data-passkey-error-unreadable="{{ tr .Lang "passkeys.js.error_unreadable_response" }}" data-passkey-error-failed="{{ tr .Lang "passkeys.js.error_request_failed" }}" data-passkey-registration-unsupported="{{ tr .Lang "passkeys.js.registration_unsupported" }}" data-passkey-registration-fields-required="{{ tr .Lang "passkeys.js.registration_fields_required" }}" data-passkey-waiting-for-authenticator="{{ tr .Lang "passkeys.js.waiting_for_authenticator" }}" data-passkey-operation-cancelled="{{ tr .Lang "passkeys.js.operation_cancelled" }}" data-passkey-registration-success="{{ tr .Lang "passkeys.js.registration_success" }}" data-passkey-registration-failed="{{ tr .Lang "passkeys.js.registration_failed" }}">
+  <form class="stack" method="post" action="{{ .SetupPath }}" data-passkey-register>
+    <input type="hidden" name="csrf_token" value="{{ .CSRF }}">
+    <div class="form-group">
+      <label for="passkey-password">{{ tr .Lang "passkeys.confirm_password" }}</label>
+      <input class="input" id="passkey-password" name="current_password" type="password" autocomplete="current-password" required>
+    </div>
+    <div class="form-group">
+      <label for="passkey-name">{{ tr .Lang "passkeys.name_label" }}</label>
+      <input class="input" id="passkey-name" name="name" maxlength="100" autocomplete="off" required>
+    </div>
+    <button class="btn btn-primary" type="submit">{{ tr .Lang "passkeys.register" }}</button>
+  </form>
+  <p data-passkey-status role="status" aria-live="polite"></p>
+  <template data-passkey-recovery-template>
+    <section class="alert alert-warning" aria-labelledby="passkey-recovery-title">
+      <h2 id="passkey-recovery-title">{{ tr .Lang "passkeys.js.recovery_title" }}</h2>
+      <p>{{ tr .Lang "passkeys.js.recovery_explanation" }}</p>
+      <ol data-passkey-recovery-list></ol>
+      <template data-passkey-recovery-item><li><code></code></li></template>
+      <form method="post" class="stack">
+        <input type="hidden" name="csrf_token" value="">
+        <input type="hidden" name="operation" value="ack">
+        <input type="hidden" name="acknowledgement_id" value="">
+        <div class="form-group"><label><input type="checkbox" name="acknowledged" value="true" required> {{ tr .Lang "passkeys.js.recovery_acknowledgment" }}</label></div>
+        <button class="btn btn-primary" type="submit">{{ tr .Lang "passkeys.js.recovery_acknowledgment_submit" }}</button>
+      </form>
+    </section>
+  </template>
+</div>
+<section class="section-card" aria-labelledby="registered-passkeys">
+  <h2 id="registered-passkeys">{{ tr .Lang "passkeys.registered" }}</h2>
+  {{ if .Passkeys }}
+  <ul class="stack">
+    {{ range .Passkeys }}
+    <li>
+      <p><strong>{{ .Name }}</strong> · {{ tr $.Lang "passkeys.added" }} {{ .CreatedAt }}{{ if .LastUsed }} · {{ tr $.Lang "passkeys.last_used" }} {{ .LastUsed }}{{ end }}</p>
+      <form method="post" action="/users/security/passkeys" class="stack">
+        <input type="hidden" name="csrf_token" value="{{ $.CSRF }}">
+        <input type="hidden" name="operation" value="rename">
+        <input type="hidden" name="passkey_id" value="{{ .ID }}">
+        <div class="form-group">
+          <label for="rename-{{ .ID }}">{{ tr $.Lang "passkeys.rename" }}</label>
+          <input class="input" id="rename-{{ .ID }}" name="name" value="{{ .Name }}" maxlength="100" required>
+        </div>
+        <button class="btn btn-secondary" type="submit">{{ tr $.Lang "passkeys.save_name" }}</button>
+      </form>
+      <form method="post" action="/users/security/passkeys" class="stack">
+        <input type="hidden" name="csrf_token" value="{{ $.CSRF }}">
+        <input type="hidden" name="operation" value="revoke">
+        <input type="hidden" name="passkey_id" value="{{ .ID }}">
+        <button class="btn btn-danger" type="submit">{{ tr $.Lang "passkeys.remove" }}</button>
+      </form>
+    </li>
+    {{ end }}
+  </ul>
+  {{ else }}
+  <p class="empty-state">{{ tr .Lang "passkeys.empty" }}</p>
+  {{ end }}
+</section>
+{{ end }}

@@ -1,0 +1,28 @@
+{{ define "user-activation" }}<!doctype html>
+<html lang="{{ .Lang }}" dir="{{ .Direction }}" class="theme-{{ .Theme }}"{{ if or (eq .Theme "dark") (eq .Theme "light") }} data-theme="{{ .Theme }}"{{ end }}>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="{{ .Accent }}">
+  <title>{{ .Title }} · {{ .BrandTitle }}</title>
+  <link rel="manifest" href="{{ asset "/manifest.json" }}">
+  {{ if .Favicon }}<link rel="icon" href="{{ .Favicon }}">{{ end }}
+  <link rel="stylesheet" href="{{ asset "css/common.css" }}">
+  {{ if .RuntimeCSSURL }}<link rel="stylesheet" href="{{ .RuntimeCSSURL }}">{{ end }}
+  <link rel="stylesheet" href="{{ asset "css/components.css" }}">
+  <link rel="stylesheet" href="{{ asset "css/public.css" }}">
+  {{ if .AccentCSSURL }}<link rel="stylesheet" href="{{ .AccentCSSURL }}">{{ end }}
+  {{ .TrackingMarkup }}
+</head>
+<body>
+  <a class="skip-link" href="#main-content">{{ tr .Lang "a11y.skip_to_content" }}</a>
+  {{ template "site-shell-header" . }}
+  <main id="main-content" class="page-login site-main"><div class="section-card container-sm"><h1 class="page-title">{{ .Title }}</h1><p class="page-lead">{{ .Lead }}</p>{{ if .Message }}{{ if ge .StatusCode 400 }}<div class="alert alert-error" role="alert">{{ .Message }}</div>{{ else }}<div class="alert alert-info" role="status">{{ .Message }}</div>{{ end }}{{ end }}{{ if .Token }}<form method="post" action="{{ .Action }}" class="stack"><input type="hidden" name="csrf_token" value="{{ .CSRF }}"><div class="form-group"><label for="password">{{ tr .Lang "auth.password" }}</label><input class="input" id="password" name="password" type="password" autocomplete="new-password" minlength="8" required></div><button class="btn btn-primary" type="submit">{{ tr .Lang "common.submit" }}</button></form>{{ else }}<p><a class="btn btn-secondary" href="/server/auth/login">{{ tr .Lang "auth.login" }}</a></p>{{ end }}</div></main>
+  {{ template "site-shell-footer" . }}
+  {{ template "site-shell-toast" . }}
+  {{ .TrackingNoscript }}
+  <script defer src="{{ asset "js/app.js" }}"></script>
+</body>
+</html>{{ end }}

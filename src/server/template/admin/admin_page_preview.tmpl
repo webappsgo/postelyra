@@ -1,0 +1,12 @@
+{{ define "base" }}{{ template "admin-route-layout" . }}{{ end }}
+
+{{ define "admin-page-cards" }}{{ range .Cards }}<section class="section-card" aria-labelledby="admin-card-{{ .ID }}"><h2 id="admin-card-{{ .ID }}">{{ if .URL }}<a class="page-admin-card-link" href="{{ internalURL .URL }}">{{ .Title }}</a>{{ else }}{{ .Title }}{{ end }}</h2>{{ range .Body }}<p>{{ . }}</p>{{ end }}{{ if .Fields }}<dl class="info-list">{{ range .Fields }}<div><dt>{{ .Label }}</dt><dd>{{ .Value }}</dd></div>{{ end }}</dl>{{ end }}</section>{{ end }}{{ end }}
+
+{{ define "content" }}
+<div class="stack">
+  {{ if .PreviewHTML }}<section class="section-card" aria-labelledby="admin-content-preview-heading"><h2 id="admin-content-preview-heading">{{ .SectionTitle }}</h2><div>{{ .PreviewHTML }}</div></section>{{ end }}
+  {{ template "admin-page-fields" . }}
+  {{ if .Form }}{{ template "admin-route-form" dict "Data" . "Form" .Form "Heading" (tr .Lang "server_admin.shell.settings") "Suffix" "save" }}{{ end }}
+  {{ if .SecondaryForm }}{{ template "admin-route-form" dict "Data" . "Form" .SecondaryForm "Heading" (tr .Lang "server_admin.shell.settings") "Suffix" "preview" }}{{ end }}
+</div>
+{{ end }}

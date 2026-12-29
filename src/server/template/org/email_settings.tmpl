@@ -1,0 +1,88 @@
+{{ define "organization-email-settings" }}
+<section class="org-email-settings section-card" aria-labelledby="org-email-heading">
+  <h2 id="org-email-heading">{{ tr .Lang "organization_management.email.title" }}</h2>
+  <p>{{ tr .Lang "organization_management.email.description" }} <strong class="long-string">{{ .OrgEmail.OrganizationName }}</strong></p>
+
+  <div class="org-email-status" role="status" aria-live="polite">
+    {{ if .OrgEmail.Verified }}
+      <p class="org-email-status__success org-email-status-message"><strong>{{ tr .Lang "organization_management.email.verified" }}</strong> <span class="long-string">{{ .OrgEmail.Email }}</span></p>
+    {{ else if .OrgEmail.PendingEmail }}
+      <p class="org-email-status__pending org-email-status-message"><strong>{{ tr .Lang "organization_management.email.pending" }}</strong> <span class="long-string">{{ .OrgEmail.PendingEmail }}</span></p>
+    {{ else if .OrgEmail.UsesOwnerEmail }}
+      <p class="org-email-status-message">{{ tr .Lang "organization_management.email.owner_fallback" }}</p>
+    {{ else }}
+      <p class="org-email-status-message">{{ tr .Lang "organization_management.email.no_destination" }}</p>
+    {{ end }}
+  </div>
+
+  {{ if not .OrgEmail.SMTPEnabled }}
+    <p class="org-email-notice" role="note">{{ tr .Lang "organization_management.email.smtp_unavailable" }}</p>
+  {{ end }}
+
+  <form method="post" action="{{ .OrgEmailAction }}" class="stack org-email-form" aria-label="{{ tr .Lang "organization_management.email.address" }}">
+    <input type="hidden" name="csrf_token" value="{{ .CSRF }}">
+    <div class="form-group">
+      <label for="org-notification-email">{{ tr .Lang "organization_management.email.address" }}</label>
+      <input class="input" id="org-notification-email" name="email" type="email" value="{{ .OrgEmail.Email }}" autocomplete="email" aria-describedby="org-email-help">
+      <p class="help-text" id="org-email-help">{{ tr .Lang "organization_management.email.address_help" }}</p>
+    </div>
+    <button class="btn btn-primary org-email-save" type="submit">{{ tr .Lang "organization_management.email.save" }}</button>
+  </form>
+  <form method="post" action="{{ .OrgEmailAction }}" class="stack org-email-form" aria-label="{{ tr .Lang "organization_management.email.title" }}">
+    <input type="hidden" name="csrf_token" value="{{ .CSRF }}">
+    <input type="hidden" name="remove" value="1">
+    <button class="btn btn-secondary org-email-save" type="submit">{{ tr .Lang "common.delete" }}</button>
+  </form>
+
+  <form method="post" action="{{ .OrgEmailAction }}/preferences" class="stack org-email-form" aria-label="{{ tr .Lang "organization_management.email.preferences" }}">
+    <input type="hidden" name="csrf_token" value="{{ .CSRF }}">
+    <fieldset class="org-email-preferences">
+      <legend class="org-email-preferences-legend">{{ tr .Lang "organization_management.email.preferences" }}</legend>
+      <div class="org-email-preference">
+        <input class="check-box" id="org-use-owner-email" name="use_owner_email" type="checkbox" value="true"{{ if .OrgEmail.UsesOwnerEmail }} checked{{ end }}>
+        <label class="org-email-preference-label" for="org-use-owner-email">{{ tr .Lang "organization_management.email.use_owner_email" }}</label>
+      </div>
+      <div class="org-email-preference org-email-preference--locked">
+        <input class="check-box" id="org-notify-security" type="checkbox" checked disabled>
+        <label class="org-email-preference-label" for="org-notify-security">{{ tr .Lang "organization_management.email.security" }} <span class="org-email-preference-locked-note">{{ tr .Lang "organization_management.email.always_on" }}</span></label>
+      </div>
+      <div class="org-email-preference">
+        <input class="check-box" id="org-notify-member-joined" name="notify_new_member" type="checkbox" value="true"{{ if .OrgEmail.MemberJoined }} checked{{ end }}>
+        <label class="org-email-preference-label" for="org-notify-member-joined">{{ tr .Lang "organization_management.email.member_joined" }}</label>
+      </div>
+      <div class="org-email-preference">
+        <input class="check-box" id="org-notify-member-left" name="notify_member_leave" type="checkbox" value="true"{{ if .OrgEmail.MemberLeft }} checked{{ end }}>
+        <label class="org-email-preference-label" for="org-notify-member-left">{{ tr .Lang "organization_management.email.member_left" }}</label>
+      </div>
+      <div class="org-email-preference">
+        <input class="check-box" id="org-notify-role-changed" name="notify_role_change" type="checkbox" value="true"{{ if .OrgEmail.RoleChanged }} checked{{ end }}>
+        <label class="org-email-preference-label" for="org-notify-role-changed">{{ tr .Lang "organization_management.email.role_changed" }}</label>
+      </div>
+      <div class="org-email-preference">
+        <input class="check-box" id="org-notify-token-activity" name="notify_token_activity" type="checkbox" value="true"{{ if .OrgEmail.TokenActivity }} checked{{ end }}>
+        <label class="org-email-preference-label" for="org-notify-token-activity">{{ tr .Lang "organization_management.email.token_activity" }}</label>
+      </div>
+      <div class="org-email-preference">
+        <input class="check-box" id="org-notify-activity-summary" name="notify_activity_summary" type="checkbox" value="true"{{ if .OrgEmail.ActivitySummary }} checked{{ end }}>
+        <label class="org-email-preference-label" for="org-notify-activity-summary">{{ tr .Lang "organization_management.email.activity_summary" }}</label>
+      </div>
+    </fieldset>
+    <button class="btn btn-primary org-email-save" type="submit">{{ tr .Lang "organization_management.email.save" }}</button>
+  </form>
+</section>
+{{ end }}
+
+{{ define "organization-email-verification-content" }}
+<section class="org-email-settings section-card" aria-labelledby="org-email-verification-heading">
+  <h2 id="org-email-verification-heading">{{ tr .Lang "organization_management.email.verify_title" }}</h2>
+  {{ if .Message }}
+    <p role="status">{{ .Message }}</p>
+  {{ else }}
+    <p>{{ tr .Lang "organization_management.email.verify_lead" }}</p>
+    <form method="post" action="{{ .OrgEmailAction }}" class="stack org-email-form">
+      <input type="hidden" name="csrf_token" value="{{ .CSRF }}">
+      <button class="btn btn-primary org-email-save" type="submit">{{ tr .Lang "organization_management.email.verify_confirm" }}</button>
+    </form>
+  {{ end }}
+</section>
+{{ end }}

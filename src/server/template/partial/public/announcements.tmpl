@@ -1,0 +1,3 @@
+{{ define "site-shell-announcements" }}{{ $shell := shellContext . }}{{ $data := $shell.Data }}
+  {{ range $data.Announcements }}<div class="site-banner site-banner-{{ .Type }}" role="{{ if or (eq .Type "warning") (eq .Type "error") }}alert{{ else }}status{{ end }}" data-announcement-id="{{ .ID }}"><span class="site-banner-text"><strong>{{ .Title }}</strong> {{ .Message }}</span>{{ if .Dismissible }}<form method="post" action="/server/announcements/dismiss" class="site-banner-dismiss"><input type="hidden" name="csrf_token" value="{{ $data.CSRF }}"><input type="hidden" name="id" value="{{ .ID }}"><button class="site-banner-close" type="submit" aria-label="{{ tr $data.Lang "common.close" }}">&times;</button></form>{{ end }}</div>{{ end }}
+{{ end }}

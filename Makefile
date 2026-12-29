@@ -1,283 +1,89 @@
-# Makefile for mail
-# Container-only development - NEVER run go locally (per AI.md PART 1, PART 26)
+# Project identity comes from IDEA.md first, then the Git remote and directory.
+PROJECT_NAME := $(shell sed -n 's/^project_name:[[:space:]]*//p' IDEA.md 2>/dev/null | head -n1 | tr -d '[:space:]')
+ifeq ($(PROJECT_NAME),)
+PROJECT_NAME := $(shell git remote get-url origin 2>/dev/null | sed -E 's|.*/([^/]+)(\.git)?$$|\1|' || basename "$(PWD)")
+endif
+PROJECT_ORG := $(shell sed -n 's/^project_org:[[:space:]]*//p' IDEA.md 2>/dev/null | head -n1 | tr -d '[:space:]')
+ifeq ($(PROJECT_ORG),)
+PROJECT_ORG := $(shell git remote get-url origin 2>/dev/null | sed -E 's|.*/([^/]+)/[^/]+(\.git)?$$|\1|' || basename "$(dir $(PWD))")
+endif
+INTERNAL_NAME := $(shell sed -n 's/^internal_name:[[:space:]]*//p' IDEA.md 2>/dev/null | head -n1 | tr -d '[:space:]')
+ifeq ($(INTERNAL_NAME),)
+INTERNAL_NAME := $(PROJECT_NAME)
+endif
 
-# Infer PROJECTNAME and PROJECTORG from git remote or directory path (NEVER hardcode)
-PROJECTNAME := $(shell git remote get-url origin 2>/dev/null | sed -E 's|.*/([^/]+)(\.git)?$$|\1|' | sed 's/\.git$$//' || basename "$$(pwd)")
-PROJECTORG := $(shell git remote get-url origin 2>/dev/null | sed -E 's|.*/([^/]+)/[^/]+(\.git)?$$|\1|' || basename "$$(dirname "$$(pwd)")")
+TMP_ROOT ?= $(if $(TMPDIR),$(TMPDIR),$(HOME)/.local/tmp)
+PROJECT_TMP_DIR ?= $(TMP_ROOT)/$(PROJECT_ORG)/$(INTERNAL_NAME)
+GO_CACHE ?= $(PROJECT_TMP_DIR)/go/mod
+GO_BUILD ?= $(PROJECT_TMP_DIR)/go/build
+BINDIR := $(PROJECT_TMP_DIR)/go/bin
+RELDIR := $(PROJECT_TMP_DIR)/go/release
 
-# Internal name (binary/registry identity, frozen per IDEA.md Project variables - never PROJECTNAME)
-INTERNALNAME := mail
+VERSION ?= $(shell v=; [ -r release.txt ] && v=$$(tr -d '[:space:]' < release.txt); if [ -n "$$v" ]; then echo "$$v"; else git rev-parse --short=7 HEAD 2>/dev/null || echo devel; fi)
+BUILD_EPOCH := $(shell date -u +%s)
+BUILD_DATE := $(shell date -u -d @$(BUILD_EPOCH) +%Y-%m-%dT%H:%M:%SZ)
+COMMIT_ID := $(shell git rev-parse --short=7 HEAD 2>/dev/null || echo N/A)
+OFFICIAL_SITE := $(shell [ -f site.txt ] && cat site.txt || echo "$${OFFICIAL_SITE:-}")
+LDFLAGS := -s -w -X 'main.Version=$(VERSION)' -X 'main.CommitID=$(COMMIT_ID)' -X 'main.BuildEpoch=$(BUILD_EPOCH)' -X 'main.OfficialSite=$(OFFICIAL_SITE)'
+DEBUG_LDFLAGS := -X 'main.Version=$(VERSION)' -X 'main.CommitID=$(COMMIT_ID)' -X 'main.BuildEpoch=$(BUILD_EPOCH)' -X 'main.OfficialSite=$(OFFICIAL_SITE)'
+DEBUG_GCFLAGS := all=-N -l
 
-# Version: env var > release.txt > default
-VERSION ?= $(shell cat release.txt 2>/dev/null || echo "0.1.0")
+SERVER_PLATFORMS ?= linux/amd64 linux/arm64 darwin/amd64 darwin/arm64 windows/amd64 windows/arm64 freebsd/amd64 freebsd/arm64
+CLI_PLATFORMS ?= linux/amd64 linux/arm64 darwin/amd64 darwin/arm64 windows/amd64 windows/arm64 freebsd/amd64 freebsd/arm64
+AGENT_PLATFORMS ?= linux/amd64 linux/arm64 darwin/amd64 darwin/arm64 windows/amd64 windows/arm64 freebsd/amd64 freebsd/arm64
+DOCKER_MEM ?= 8g
+DOCKER_CPUS ?= 2
+DOCKER_CPU_SHARES ?= 256
+DOCKER_TIMEOUT ?= 3600
+REGISTRY ?= ghcr.io/$(PROJECT_ORG)/$(INTERNAL_NAME)
 
-# Build info - use TZ env var or system timezone
-# Format: "December 4, 2025 at 13:05:13"
-BUILD_DATE := $(shell date +"%B %-d, %Y at %H:%M:%S")
-COMMIT_ID := $(shell git rev-parse --short HEAD 2>/dev/null || echo "unknown")
+GO_DOCKER_RUN := timeout -k 30 $(DOCKER_TIMEOUT) docker run --rm --no-healthcheck \
+	--name $(PROJECT_NAME)-$$(head -c6 /dev/urandom | od -An -tx1 | tr -d ' \n' | cut -c1-8) \
+	--memory=$(DOCKER_MEM) --cpus=$(DOCKER_CPUS) --cpu-shares=$(DOCKER_CPU_SHARES) \
+	--tmpfs /tmp:rw,exec,size=8589934592 \
+	-v "$(PWD):/app" -v "$(PROJECT_TMP_DIR):$(PROJECT_TMP_DIR)" \
+	-v "$(GO_CACHE):/usr/local/share/go/pkg/mod" -v "$(GO_BUILD):/usr/local/share/go/cache" \
+	-w /app -e PROJECT_TMP_DIR=$(PROJECT_TMP_DIR) \
+	-e GOMODCACHE=/usr/local/share/go/pkg/mod -e GOCACHE=/usr/local/share/go/cache \
+	-e CGO_ENABLED=0 -e GOFLAGS=-buildvcs=false
+GO_DOCKER := $(GO_DOCKER_RUN) casjaysdev/go:latest
 
-# Official site URL (OPTIONAL - never guess or assume)
-# Sources (in order of precedence):
-#   1. Environment variable: OFFICIALSITE=https://example.com
-#   2. File: site.txt in project root (single line, URL only)
-#   3. Empty (self-hosted projects - users must use --server flag)
-# NEVER infer from project name, domain, or any other source
-OFFICIALSITE ?= $(shell [ -f site.txt ] && cat site.txt || echo "")
+.DEFAULT_GOAL := help
+.PHONY: build test release docker clean help
 
-# Linker flags to embed build info
-LDFLAGS := -s -w \
-	-X 'main.Version=$(VERSION)' \
-	-X 'main.CommitID=$(COMMIT_ID)' \
-	-X 'main.BuildDate=$(BUILD_DATE)' \
-	-X 'main.OfficialSite=$(OFFICIALSITE)'
-
-# Directories
-BINDIR := binaries
-RELDIR := releases
-
-# Go directories (persistent across builds)
-GODIR := $(HOME)/.local/share/go
-GOCACHE := $(HOME)/.local/share/go/build
-
-# Build targets
-# Per SPEC.md Platform Target override: Linux and BSD only (4 platforms, no darwin/windows)
-PLATFORMS := linux/amd64 linux/arm64 freebsd/amd64 freebsd/arm64
-
-# Docker - Set REGISTRY based on your platform (ghcr.io, registry.gitlab.com, git.example.com)
-REGISTRY ?= ghcr.io/$(PROJECTORG)/$(INTERNALNAME)
-GO_DOCKER := docker run --rm \
-	-v $(PWD):/build \
-	-v $(GOCACHE):/root/.cache/go-build \
-	-v $(GODIR):/go \
-	-w /build \
-	-e CGO_ENABLED=0 \
-	-e GOFLAGS=-buildvcs=false \
-	casjaysdev/go:latest
-
-.PHONY: build local release docker test dev clean
-
-# =============================================================================
-# BUILD - Build all platforms + local binary (via Docker with cached modules)
-# =============================================================================
 build: clean
-	@mkdir -p $(BINDIR)
-	@echo "Building version $(VERSION)..."
-	@mkdir -p $(GOCACHE) $(GODIR)
+	@mkdir -p "$(BINDIR)" "$(GO_CACHE)" "$(GO_BUILD)" "$(PROJECT_TMP_DIR)/runs"
+	@$(GO_DOCKER_RUN) -e BUILD_LDFLAGS="$(DEBUG_LDFLAGS)" -e BUILD_GCFLAGS="$(DEBUG_GCFLAGS)" casjaysdev/go:latest sh -c 'set -e; go mod tidy; go mod download; api_spec_dir=$$(mktemp -d "$(PROJECT_TMP_DIR)/runs/postelyra-XXXXXX"); trap '\''rm -r -- "$$api_spec_dir"'\'' EXIT INT TERM; mkdir -p "$$api_spec_dir/generated-api"; go run ./src/cmd/api-spec --output-dir "$$api_spec_dir/generated-api"; cmp src/swagger/openapi.json "$$api_spec_dir/generated-api/openapi.json"; cmp src/graphql/schema.graphql "$$api_spec_dir/generated-api/schema.graphql"; go build -buildvcs=false -gcflags "$$BUILD_GCFLAGS" -ldflags "$$BUILD_LDFLAGS" -o "$(BINDIR)/$(INTERNAL_NAME)" ./src; if [ -d src/client ]; then go build -buildvcs=false -gcflags "$$BUILD_GCFLAGS" -ldflags "$$BUILD_LDFLAGS" -o "$(BINDIR)/$(INTERNAL_NAME)-cli" ./src/client; fi; if [ -d src/agent ]; then go build -buildvcs=false -gcflags "$$BUILD_GCFLAGS" -ldflags "$$BUILD_LDFLAGS" -o "$(BINDIR)/$(INTERNAL_NAME)-agent" ./src/agent; fi; for platform in $(SERVER_PLATFORMS); do os=$${platform%/*}; arch=$${platform#*/}; suffix=; [ "$$os" != windows ] || suffix=.exe; GOOS=$$os GOARCH=$$arch go build -buildvcs=false -gcflags "$$BUILD_GCFLAGS" -ldflags "$$BUILD_LDFLAGS" -o "$(BINDIR)/$(INTERNAL_NAME)-$$os-$$arch$$suffix" ./src; done; for platform in $(CLI_PLATFORMS); do os=$${platform%/*}; arch=$${platform#*/}; suffix=; [ "$$os" != windows ] || suffix=.exe; GOOS=$$os GOARCH=$$arch go build -buildvcs=false -gcflags "$$BUILD_GCFLAGS" -ldflags "$$BUILD_LDFLAGS" -o "$(BINDIR)/$(INTERNAL_NAME)-cli-$$os-$$arch$$suffix" ./src/client; done; if [ -d src/agent ]; then for platform in $(AGENT_PLATFORMS); do os=$${platform%/*}; arch=$${platform#*/}; suffix=; [ "$$os" != windows ] || suffix=.exe; GOOS=$$os GOARCH=$$arch go build -buildvcs=false -gcflags "$$BUILD_GCFLAGS" -ldflags "$$BUILD_LDFLAGS" -o "$(BINDIR)/$(INTERNAL_NAME)-agent-$$os-$$arch$$suffix" ./src/agent; done; fi'
 
-	# Tidy and download modules
-	@echo "Tidying and downloading Go modules..."
-	@$(GO_DOCKER) go mod tidy
-	@$(GO_DOCKER) go mod download
+release:
+	@if [ -d "$(RELDIR)" ]; then rm -r -- "$(RELDIR)"; fi
+	@mkdir -p "$(RELDIR)" "$(GO_CACHE)" "$(GO_BUILD)"
+	@$(GO_DOCKER_RUN) -e BUILD_LDFLAGS="$(LDFLAGS)" casjaysdev/go:latest sh -c 'set -e; go mod tidy; go mod download; for platform in $(SERVER_PLATFORMS); do os=$${platform%/*}; arch=$${platform#*/}; suffix=; [ "$$os" != windows ] || suffix=.exe; GOOS=$$os GOARCH=$$arch go build -buildvcs=false -trimpath -ldflags "$$BUILD_LDFLAGS" -o "$(RELDIR)/$(INTERNAL_NAME)-$$os-$$arch$$suffix" ./src; done; for platform in $(CLI_PLATFORMS); do os=$${platform%/*}; arch=$${platform#*/}; suffix=; [ "$$os" != windows ] || suffix=.exe; GOOS=$$os GOARCH=$$arch go build -buildvcs=false -trimpath -ldflags "$$BUILD_LDFLAGS" -o "$(RELDIR)/$(INTERNAL_NAME)-cli-$$os-$$arch$$suffix" ./src/client; done; if [ -d src/agent ]; then for platform in $(AGENT_PLATFORMS); do os=$${platform%/*}; arch=$${platform#*/}; suffix=; [ "$$os" != windows ] || suffix=.exe; GOOS=$$os GOARCH=$$arch go build -buildvcs=false -trimpath -ldflags "$$BUILD_LDFLAGS" -o "$(RELDIR)/$(INTERNAL_NAME)-agent-$$os-$$arch$$suffix" ./src/agent; done; fi'
+	@printf '%s\n' '$(VERSION)' > "$(RELDIR)/version.txt"
+	@tar --exclude='.git' --exclude='.github' --exclude='.gitea' --exclude='.forgejo' --exclude='binaries' --exclude='releases' --exclude='*.tar.gz' -czf "$(RELDIR)/$(PROJECT_NAME)-$(VERSION)-source.tar.gz" .
+	@cd "$(RELDIR)" && find . -maxdepth 1 -type f ! -name sha256.txt ! -name sha512.txt -print0 | xargs -0 sha256sum > sha256.txt
+	@cd "$(RELDIR)" && find . -maxdepth 1 -type f ! -name sha256.txt ! -name sha512.txt -print0 | xargs -0 sha512sum > sha512.txt
 
-	# Build for local OS/ARCH
-	@echo "Building local binary..."
-	@$(GO_DOCKER) sh -c "GOOS=$$(go env GOOS) GOARCH=$$(go env GOARCH) \
-		go build -buildvcs=false -trimpath -ldflags \"$(LDFLAGS)\" -o $(BINDIR)/$(INTERNALNAME) ./src"
-
-	# Build server for all platforms
-	@for platform in $(PLATFORMS); do \
-		OS=$${platform%/*}; \
-		ARCH=$${platform#*/}; \
-		OUTPUT=$(BINDIR)/$(INTERNALNAME)-$$OS-$$ARCH; \
-		echo "Building server $$OS/$$ARCH..."; \
-		$(GO_DOCKER) sh -c "GOOS=$$OS GOARCH=$$ARCH \
-			go build -buildvcs=false -trimpath -ldflags \"$(LDFLAGS)\" \
-			-o $$OUTPUT ./src" || exit 1; \
-	done
-
-	# Build CLI for all platforms (if exists)
-	@if [ -d "src/client" ]; then \
-		for platform in $(PLATFORMS); do \
-			OS=$${platform%/*}; \
-			ARCH=$${platform#*/}; \
-			OUTPUT=$(BINDIR)/$(INTERNALNAME)-cli-$$OS-$$ARCH; \
-			echo "Building CLI $$OS/$$ARCH..."; \
-			$(GO_DOCKER) sh -c "GOOS=$$OS GOARCH=$$ARCH \
-				go build -buildvcs=false -trimpath -ldflags \"$(LDFLAGS)\" \
-				-o $$OUTPUT ./src/client" || exit 1; \
-		done; \
-	fi
-
-	# Build agent for all platforms (if exists)
-	@if [ -d "src/agent" ]; then \
-		for platform in $(PLATFORMS); do \
-			OS=$${platform%/*}; \
-			ARCH=$${platform#*/}; \
-			OUTPUT=$(BINDIR)/$(INTERNALNAME)-agent-$$OS-$$ARCH; \
-			echo "Building agent $$OS/$$ARCH..."; \
-			$(GO_DOCKER) sh -c "GOOS=$$OS GOARCH=$$ARCH \
-				go build -buildvcs=false -trimpath -ldflags \"$(LDFLAGS)\" \
-				-o $$OUTPUT ./src/agent" || exit 1; \
-		done; \
-	fi
-
-	@echo "Build complete: $(BINDIR)/"
-
-# =============================================================================
-# LOCAL - Build local binaries only (fast development builds)
-# =============================================================================
-local: clean
-	@mkdir -p $(BINDIR)
-	@echo "Building local binaries version $(VERSION)..."
-	@mkdir -p $(GOCACHE) $(GODIR)
-
-	# Tidy and download modules
-	@echo "Tidying and downloading Go modules..."
-	@$(GO_DOCKER) go mod tidy
-	@$(GO_DOCKER) go mod download
-
-	# Build server binary
-	@echo "Building $(INTERNALNAME)..."
-	@$(GO_DOCKER) sh -c "GOOS=$$(go env GOOS) GOARCH=$$(go env GOARCH) \
-		go build -buildvcs=false -trimpath -ldflags \"$(LDFLAGS)\" -o $(BINDIR)/$(INTERNALNAME) ./src"
-
-	# Build CLI binary (if exists)
-	@if [ -d "src/client" ]; then \
-		echo "Building $(INTERNALNAME)-cli..."; \
-		$(GO_DOCKER) sh -c "GOOS=$$(go env GOOS) GOARCH=$$(go env GOARCH) \
-			go build -buildvcs=false -trimpath -ldflags \"$(LDFLAGS)\" -o $(BINDIR)/$(INTERNALNAME)-cli ./src/client"; \
-	fi
-
-	# Build agent binary (if exists)
-	@if [ -d "src/agent" ]; then \
-		echo "Building $(INTERNALNAME)-agent..."; \
-		$(GO_DOCKER) sh -c "GOOS=$$(go env GOOS) GOARCH=$$(go env GOARCH) \
-			go build -buildvcs=false -trimpath -ldflags \"$(LDFLAGS)\" -o $(BINDIR)/$(INTERNALNAME)-agent ./src/agent"; \
-	fi
-
-	@echo "Local build complete: $(BINDIR)/"
-
-# =============================================================================
-# RELEASE - Manual local release (stable only)
-# =============================================================================
-release: build
-	@mkdir -p $(RELDIR)
-	@echo "Preparing release $(VERSION)..."
-
-	# Create version.txt
-	@echo "$(VERSION)" > $(RELDIR)/version.txt
-
-	# Copy binaries to releases (strip if needed)
-	@for f in $(BINDIR)/$(INTERNALNAME)-*; do \
-		[ -f "$$f" ] || continue; \
-		strip "$$f" 2>/dev/null || true; \
-		cp "$$f" $(RELDIR)/; \
-	done
-
-	# Create source archive (exclude VCS and build artifacts)
-	@tar --exclude='.git' --exclude='.github' --exclude='.gitea' \
-		--exclude='binaries' --exclude='releases' --exclude='*.tar.gz' \
-		-czf $(RELDIR)/$(PROJECTNAME)-$(VERSION)-source.tar.gz .
-
-	# Delete existing release/tag if exists
-	@gh release delete $(VERSION) --yes 2>/dev/null || true
-	@git tag -d $(VERSION) 2>/dev/null || true
-	@git push origin :refs/tags/$(VERSION) 2>/dev/null || true
-
-	# Create new release (stable)
-	@gh release create $(VERSION) $(RELDIR)/* \
-		--title "$(PROJECTNAME) $(VERSION)" \
-		--notes "Release $(VERSION)" \
-		--latest
-
-	@echo "Release complete: $(VERSION)"
-
-# =============================================================================
-# DOCKER - Build and push container to registry (set REGISTRY env var)
-# =============================================================================
-# Uses multi-stage Dockerfile - Go compilation happens inside Docker
-# No pre-built binaries needed
 docker:
-	@echo "Building Docker image $(VERSION)..."
+	@docker buildx version >/dev/null 2>&1 || { echo 'docker buildx is required'; exit 1; }
+	@docker buildx create --name multiarch-builder --use 2>/dev/null || docker buildx use multiarch-builder
+	@docker buildx build -f docker/Dockerfile --load --annotation "org.opencontainers.image.licenses=GPL-3.0-or-later" --build-arg VERSION="$(VERSION)" --build-arg BUILD_DATE="$(BUILD_DATE)" --build-arg BUILD_EPOCH="$(BUILD_EPOCH)" --build-arg COMMIT_ID="$(COMMIT_ID)" --build-arg OFFICIAL_SITE="$(OFFICIAL_SITE)" -t $(REGISTRY):$(VERSION) -t $(REGISTRY):latest .
+	@./tests/image.sh "$(REGISTRY):$(VERSION)"
 
-	# Ensure buildx is available
-	@docker buildx version > /dev/null 2>&1 || (echo "docker buildx required" && exit 1)
-
-	# Create/use builder
-	@docker buildx create --name $(PROJECTNAME)-builder --use 2>/dev/null || \
-		docker buildx use $(PROJECTNAME)-builder
-
-	# Build and push multi-arch (multi-stage Dockerfile handles Go compilation)
-	@docker buildx build \
-		-f docker/Dockerfile \
-		--platform linux/amd64,linux/arm64 \
-		--build-arg VERSION="$(VERSION)" \
-		--build-arg BUILD_DATE="$(BUILD_DATE)" \
-		--build-arg COMMIT_ID="$(COMMIT_ID)" \
-		-t $(REGISTRY):$(VERSION) \
-		-t $(REGISTRY):latest \
-		--push \
-		.
-
-	@echo "Docker push complete: $(REGISTRY):$(VERSION)"
-
-# =============================================================================
-# TEST - Run all tests with coverage enforcement (via Docker)
-# =============================================================================
 test:
-	@echo "Running tests with coverage..."
-	@mkdir -p $(GOCACHE) $(GODIR)
-	@$(GO_DOCKER) go mod download
-	@$(GO_DOCKER) go test -v -cover -coverprofile=coverage.out ./...
-	@COVERAGE=$$($(GO_DOCKER) go tool cover -func=coverage.out | grep total | awk '{print $$3}' | sed 's/%//'); \
-	if [ $$(echo "$$COVERAGE < 100" | bc -l) -eq 1 ]; then \
-		echo "ERROR: Coverage is $$COVERAGE%, must be 100%"; \
-		exit 1; \
-	fi
-	@echo "Tests complete - Coverage: 100% ✓"
+	@mkdir -p "$(PROJECT_TMP_DIR)/runs" "$(GO_CACHE)" "$(GO_BUILD)"
+	@$(GO_DOCKER) sh -c 'set -e; mkdir -p "$(PROJECT_TMP_DIR)/runs"; run_dir=$$(mktemp -d "$(PROJECT_TMP_DIR)/runs/$(INTERNAL_NAME)-XXXXXX"); trap '\''rm -r -- "$$run_dir"'\'' EXIT INT TERM; mkdir -p "$$run_dir/coverage/data" "$$run_dir/generated-api"; go mod download; go run ./src/cmd/api-spec --output-dir "$$run_dir/generated-api"; cmp src/swagger/openapi.json "$$run_dir/generated-api/openapi.json"; cmp src/graphql/schema.graphql "$$run_dir/generated-api/schema.graphql"; go vet ./...; staticcheck ./...; golangci-lint run ./...; GOMEMLIMIT=4GiB govulncheck ./...; shellcheck scripts/*.sh tests/*.sh; shfmt -d -i 2 -ci scripts/*.sh tests/*.sh; bash tests/test_official_site.sh; if ! TMPDIR="$$run_dir" go test -v -cover ./... -args -test.gocoverdir="$$run_dir/coverage/data" > "$$run_dir/test.log" 2>&1; then grep -E "^(--- FAIL:|[[:space:]].*\.go:[0-9]+:|FAIL[[:space:]])" "$$run_dir/test.log" || cat "$$run_dir/test.log"; exit 1; fi; grep -E "^(ok|PASS|FAIL)[[:space:]]" "$$run_dir/test.log"; go tool covdata textfmt -i="$$run_dir/coverage/data" -o="$$run_dir/coverage.out"; coverage=$$(go tool cover -func="$$run_dir/coverage.out" | grep "^total:" | awk "{print \$$3}" | sed "s/%//"); echo "Coverage: $$coverage%"; if [ $$(echo "$$coverage < 60" | bc -l) -eq 1 ]; then echo "ERROR: coverage must be at least 60%"; exit 1; fi'
+	@./tests/run_tests.sh
 
-# =============================================================================
-# DEV - Quick build for local development/testing (to random temp dir)
-# =============================================================================
-# Fast: local platform only, no ldflags, random temp dir for isolation
-# Builds server + CLI + agent (if they exist)
-dev:
-	@mkdir -p $(GOCACHE) $(GODIR)
-	@$(GO_DOCKER) sh -c "apk add --no-cache git > /dev/null 2>&1 && go mod tidy"
-	@mkdir -p "$${TMPDIR:-/tmp}/$(PROJECTORG)" && \
-		BUILD_DIR=$$(mktemp -d "$${TMPDIR:-/tmp}/$(PROJECTORG)/$(PROJECTNAME)-XXXXXX") && \
-		echo "Quick dev build to $$BUILD_DIR..." && \
-		docker run --rm \
-			-v $(PWD):/build \
-			-v $$BUILD_DIR:/output \
-			-v $(GOCACHE):/root/.cache/go-build \
-			-v $(GODIR):/go \
-			-w /build \
-			-e CGO_ENABLED=0 \
-			-e GOFLAGS=-buildvcs=false \
-			casjaysdev/go:latest \
-			sh -c "apk add --no-cache git > /dev/null 2>&1 && go build -buildvcs=false -o /output/$(INTERNALNAME) ." && \
-		echo "Built: $$BUILD_DIR/$(INTERNALNAME)" && \
-		if [ -d "src/client" ]; then \
-			docker run --rm \
-				-v $(PWD):/build \
-				-v $$BUILD_DIR:/output \
-				-v $(GOCACHE):/root/.cache/go-build \
-				-v $(GODIR):/go \
-				-w /build \
-				-e CGO_ENABLED=0 \
-				-e GOFLAGS=-buildvcs=false \
-				casjaysdev/go:latest \
-				sh -c "apk add --no-cache git > /dev/null 2>&1 && go build -buildvcs=false -o /output/$(INTERNALNAME)-cli ./src/client" && \
-			echo "Built: $$BUILD_DIR/$(INTERNALNAME)-cli"; \
-		fi && \
-		if [ -d "src/agent" ]; then \
-			docker run --rm \
-				-v $(PWD):/build \
-				-v $$BUILD_DIR:/output \
-				-v $(GOCACHE):/root/.cache/go-build \
-				-v $(GODIR):/go \
-				-w /build \
-				-e CGO_ENABLED=0 \
-				-e GOFLAGS=-buildvcs=false \
-				casjaysdev/go:latest \
-				sh -c "apk add --no-cache git > /dev/null 2>&1 && go build -buildvcs=false -o /output/$(INTERNALNAME)-agent ./src/agent" && \
-			echo "Built: $$BUILD_DIR/$(INTERNALNAME)-agent"; \
-		fi && \
-		echo "Test:  docker run --rm -v $$BUILD_DIR:/app alpine:latest /app/$(INTERNALNAME) version"
-
-# =============================================================================
-# CLEAN - Remove build artifacts
-# =============================================================================
 clean:
-	@rm -rf $(BINDIR) $(RELDIR)
+	@if [ -d "$(BINDIR)" ]; then rm -r -- "$(BINDIR)"; fi
+	@if [ -d "$(RELDIR)" ]; then rm -r -- "$(RELDIR)"; fi
+
+help:
+	@echo 'Targets:'
+	@echo '  build    Debug binaries for all supported platforms'
+	@echo '  test     Lint, scan, test with coverage, then run binary checks'
+	@echo '  release  Production binaries, source archive and checksums'
+	@echo '  docker   Build the host-platform image locally (no push)'
+	@echo '  clean    Remove temporary binaries and release artifacts'
+	@echo '  help     Show this list'

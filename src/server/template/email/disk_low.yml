@@ -1,0 +1,3 @@
+name: "disk_low"
+subject: "Disk Space Low - {app_name}"
+body: "Disk space is low on {path}. Used: {used_percent}%. Free: {free}. Threshold: {threshold_percent}%.\n"

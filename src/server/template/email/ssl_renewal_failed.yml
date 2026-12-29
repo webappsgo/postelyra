@@ -1,0 +1,3 @@
+name: "ssl_renewal_failed"
+subject: "SSL Renewal Failed - {app_name}"
+body: "TLS certificate renewal for {domain} failed at {timestamp}.\nError: {error}\nDays until expiry: {days_until_expiry}\nNext retry: {next_retry}\n"

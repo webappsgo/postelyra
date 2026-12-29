@@ -1,0 +1,72 @@
+{{ define "contact-report" }}<!doctype html>
+<html lang="{{ .Lang }}" dir="{{ .Direction }}" class="theme-{{ .Theme }}"{{ if ne .Theme "auto" }} data-theme="{{ .Theme }}"{{ end }}>
+<head><link rel="manifest" href="{{ asset "/manifest.json" }}">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="description" content="Private reporting form">
+  <title>{{ .Title }} · {{ .BrandTitle }}</title>
+  <link rel="stylesheet" href="{{ asset "css/common.css" }}">{{ if .RuntimeCSSURL }}<link rel="stylesheet" href="{{ .RuntimeCSSURL }}">{{ end }}<link rel="stylesheet" href="{{ asset "css/components.css" }}"><link rel="stylesheet" href="{{ asset "css/public.css" }}">{{ if .AccentCSSURL }}<link rel="stylesheet" href="{{ .AccentCSSURL }}">{{ end }}
+  {{ .TrackingMarkup }}
+</head>
+<body>
+  {{ $lang := .Lang }}
+  <a class="skip-link" href="#main-content">{{ tr .Lang "a11y.skip_to_content" }}</a>
+  <a class="skip-link" href="#navigation">{{ tr .Lang "a11y.skip_navigation" }}</a>
+  {{ range .Announcements }}<div class="site-banner site-banner-{{ .Type }}" role="{{ if or (eq .Type "warning") (eq .Type "error") }}alert{{ else }}status{{ end }}" data-announcement-id="{{ .ID }}"><span class="site-banner-text"><strong>{{ .Title }}</strong> {{ .Message }}</span>{{ if .Dismissible }}<form method="post" action="/server/announcements/dismiss" class="site-banner-dismiss"><input type="hidden" name="csrf_token" value="{{ $.CSRF }}"><input type="hidden" name="id" value="{{ .ID }}"><button class="site-banner-close" type="submit" aria-label="{{ tr $.Lang "common.close" }}">&times;</button></form>{{ end }}</div>{{ end }}
+  <div class="banner-dock" data-update-available="{{ tr .Lang "update.available" }}" data-update-now="{{ tr .Lang "update.now" }}" data-update-later="{{ tr .Lang "update.later" }}">{{ if and .ConsentBannerEnabled (not .Consent) }}<section id="cookie-consent" class="cookie-banner" aria-label="{{ tr .Lang "site.consent.aria_label" }}"><div class="cookie-banner-content"><span class="cookie-message">{{ if .ConsentMessage }}{{ .ConsentMessage }}{{ else }}{{ tr .Lang "site.consent.message" }}{{ end }} <a class="policy-link" href="{{ if .ConsentPolicyURL }}{{ .ConsentPolicyURL }}{{ else }}/server/privacy{{ end }}">{{ if .ConsentPolicyText }}{{ .ConsentPolicyText }}{{ else }}{{ tr .Lang "site.consent.privacy" }}{{ end }}</a> · <a class="policy-link" href="/server/privacy#cookie-preferences" data-js-cookie-preferences>{{ if .ConsentPreferencesText }}{{ .ConsentPreferencesText }}{{ else }}{{ tr .Lang "site.consent.preferences" }}{{ end }}</a></span><div class="cookie-buttons"><form method="post" action="/server/consent"><input type="hidden" name="csrf_token" value="{{ .CSRF }}"><input type="hidden" name="return_to" value="{{ .Path }}"><button class="btn btn-secondary btn-sm" name="choice" value="decline" type="submit">{{ if .ConsentDeclineText }}{{ .ConsentDeclineText }}{{ else }}{{ tr .Lang "site.consent.decline" }}{{ end }}</button></form><form method="post" action="/server/consent"><input type="hidden" name="csrf_token" value="{{ .CSRF }}"><input type="hidden" name="return_to" value="{{ .Path }}"><button class="btn btn-primary btn-sm" name="choice" value="accept" type="submit">{{ if .ConsentAcceptText }}{{ .ConsentAcceptText }}{{ else }}{{ tr .Lang "site.consent.accept" }}{{ end }}</button></form></div></div></section>{{ end }}{{ if .UpdateNoticeVersion }}<section class="update-banner" role="status">{{ tr .Lang "server_admin.updates.available_banner" }} <strong>{{ .UpdateNoticeVersion }}</strong></section>{{ end }}</div>
+  {{ if and (eq .Principal.Kind "guest") .UsersEnabled }}<input class="nav-checkbox" id="nav-toggle" type="checkbox" aria-label="{{ tr .Lang "a11y.open_navigation" }}">{{ end }}
+  {{ template "site-shell-header" . }}
+  <main class="page-public site-main container container-md" id="main-content">
+    <header class="page-header"><h1 class="page-title">{{ .Title }}</h1><p class="page-lead">{{ .Purpose }}</p></header>
+    {{ if .Message }}<div class="alert {{ if .Error }}alert-error{{ else }}alert-info{{ end }}" role="{{ if .Error }}alert{{ else }}status{{ end }}">{{ .Message }}</div>{{ end }}
+    {{ if .Chooser }}
+      <section class="section-card" aria-labelledby="report-types"><h2 id="report-types">{{ tr .Lang "contact.choose_report_type" }}</h2>
+        <ul>{{ range .Types }}<li><a href="/server/contact?type={{ .Value }}">{{ .Label }}</a></li>{{ end }}</ul>
+      </section>
+      <section class="section-card" aria-labelledby="security-issues"><h2 id="security-issues">{{ tr .Lang "contact.security_issues" }}</h2><p>{{ tr .Lang "contact.security_policy_intro" }} <a href="/server/security">{{ tr .Lang "contact.security_policy" }}</a>.</p></section>
+      <section class="section-card" aria-labelledby="abuse-reports"><h2 id="abuse-reports">{{ tr .Lang "contact.abuse_reports" }}</h2><p>{{ tr .Lang "contact.abuse_report_copy" }}{{ if .AbuseEmail }} {{ tr .Lang "contact.abuse_email_intro" }} <a href="mailto:{{ .AbuseEmail }}">{{ .AbuseEmail }}</a>.{{ end }}</p></section>
+    {{ else }}
+      <section class="section-card stack" aria-labelledby="contact-report-heading">
+      <h2 id="contact-report-heading">{{ .Type }}</h2>
+      {{ if .Review }}
+        <p>{{ tr .Lang "contact.review_copy" }}</p>
+        <dl class="info-list">{{ range .Fields }}{{ if ne .Name "confirmed" }}<div><dt>{{ .Label }}</dt><dd>{{ .Value }}</dd></div>{{ end }}{{ end }}</dl>
+      {{ end }}
+      <form method="post" action="{{ .Action }}" class="stack">
+        {{ if .Review }}{{ range .Hidden }}<input type="hidden" name="{{ .Name }}" value="{{ .Value }}">{{ end }}{{ else }}
+          {{ if .SecurityMode }}<input type="hidden" name="security_id" value="{{ .SecurityID }}">{{ else }}<input type="hidden" name="type" value="{{ .Type }}">{{ end }}
+          <input type="hidden" name="form_token" value="{{ .FormToken }}">
+          <input type="hidden" name="step" value="submit">
+          <div class="page-contact-honeypot" aria-hidden="true"><label for="contact-website">{{ tr .Lang "contact.honeypot_label" }}</label><input id="contact-website" name="website" type="text" tabindex="-1" autocomplete="off" maxlength="200"></div>
+          {{ range .Fields }}<div class="form-group"><label for="{{ .Name }}">{{ .Label }}{{ if .Required }} <span>({{ tr $lang "contact.required" }})</span>{{ else }} <span>({{ tr $lang "contact.optional" }})</span>{{ end }}</label>
+            {{ if eq .Type "textarea" }}<textarea class="input" id="{{ .Name }}" name="{{ .Name }}"{{ if ne .Name "researcher_gpg" }} maxlength="{{ .Max }}"{{ end }}{{ if .Required }} required{{ end }}>{{ .Value }}</textarea>
+            {{ else if eq .Type "select" }}<select class="input" id="{{ .Name }}" name="{{ .Name }}"{{ if .Required }} required{{ end }}><option value="">{{ tr $lang "contact.select_one" }}</option>{{ range .Options }}<option value="{{ .Value }}">{{ .Label }}</option>{{ end }}</select>
+            {{ else if eq .Type "checkbox" }}<input id="{{ .Name }}" name="{{ .Name }}" class="check-box" type="checkbox" value="true"{{ if .Required }} required{{ end }}>
+            {{ else }}<input class="input" id="{{ .Name }}" name="{{ .Name }}" type="{{ .Type }}" value="{{ .Value }}" maxlength="{{ .Max }}"{{ if .Required }} required{{ end }}>{{ end }}
+          </div>{{ end }}
+          {{ if eq .CaptchaProvider "simple" }}
+            <input type="hidden" name="captcha_id" value="{{ .CaptchaID }}">
+            <div class="form-group"><label for="captcha_answer">{{ tr .Lang "contact.spam_prevention" }}: {{ .CaptchaText }}</label><input class="input" id="captcha_answer" name="captcha_answer" inputmode="numeric" required></div>
+          {{ else if eq .CaptchaProvider "recaptcha" }}
+            <div class="g-recaptcha" data-sitekey="{{ .CaptchaSiteKey }}"></div>
+            <noscript><input type="hidden" name="captcha_id" value="{{ .CaptchaID }}"><div class="form-group"><label for="captcha_answer">{{ tr .Lang "contact.spam_prevention" }}: {{ .CaptchaText }}</label><input class="input" id="captcha_answer" name="captcha_answer" inputmode="numeric" required></div></noscript>
+          {{ else }}
+            <div class="h-captcha" data-sitekey="{{ .CaptchaSiteKey }}"></div>
+            <noscript><input type="hidden" name="captcha_id" value="{{ .CaptchaID }}"><div class="form-group"><label for="captcha_answer">{{ tr .Lang "contact.spam_prevention" }}: {{ .CaptchaText }}</label><input class="input" id="captcha_answer" name="captcha_answer" inputmode="numeric" required></div></noscript>
+          {{ end }}
+        {{ end }}
+        {{ if .Review }}<div class="form-group"><label for="confirmed"><input id="confirmed" name="confirmed" class="check-box" type="checkbox" value="true" required> {{ tr .Lang "contact.confirm_genuine" }}</label></div>{{ end }}
+        <button class="btn btn-primary" type="submit">{{ if .Review }}{{ tr .Lang "contact.confirm_send" }}{{ else }}{{ tr .Lang "contact.continue_review" }}{{ end }}</button>
+      </form>
+      <p>{{ tr .Lang "contact.security_policy_intro" }} <a href="/server/security">{{ tr .Lang "contact.security_policy" }}</a>.</p>
+      </section>
+    {{ end }}
+  </main>
+  {{ template "site-shell-footer" . }}
+  {{ if and (eq .Principal.Kind "guest") .UsersEnabled }}{{ template "site-shell-mobile-navigation" . }}{{ end }}
+  {{ template "site-shell-toast" . }}
+  {{ .TrackingNoscript }}
+  {{ template "site-shell-scripts" (dict "Data" . "Admin" false "Page" "contact") }}
+</body>
+</html>{{ end }}

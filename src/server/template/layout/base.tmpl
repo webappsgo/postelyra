@@ -1,0 +1,33 @@
+{{ define "base-public-open" }}<!doctype html>
+<html lang="{{ .Lang }}" dir="{{ .Direction }}" class="theme-{{ .Theme }}">
+<head>{{ template "site-shell-head" (dict "Data" . "Admin" false) }}</head>
+<body>
+  {{ template "site-shell-skip-links" . }}
+  {{ template "site-shell-announcements" (dict "Data" . "Admin" false) }}
+  {{ template "site-shell-banner-dock" (dict "Data" . "Admin" false) }}
+{{ end }}
+
+{{ define "base-admin-open" }}<!doctype html>
+<html lang="{{ .Lang }}" dir="{{ .Direction }}" class="theme-{{ .Theme }}" data-theme="{{ .Theme }}" data-build-stamp="{{ .BuildStamp }}">
+<head>{{ template "site-shell-head" (dict "Data" . "Admin" true) }}</head>
+<body class="page-admin-shell">
+  {{ template "site-shell-skip-links" . }}
+  {{ template "site-shell-announcements" (dict "Data" . "Admin" true) }}
+  {{ template "site-shell-banner-dock" (dict "Data" . "Admin" true) }}
+{{ end }}
+
+{{ define "base-public-close" }}
+  {{ template "site-shell-toast" (dict "Data" . "Admin" false) }}
+  {{ template "site-shell-confirm-dialog" . }}
+  {{ template "site-shell-scripts" (dict "Data" . "Admin" false) }}
+</body>
+</html>
+{{ end }}
+
+{{ define "base-admin-close" }}
+  {{ template "site-shell-toast" (dict "Data" . "Admin" true) }}
+  {{ template "site-shell-confirm-dialog" . }}
+  {{ template "site-shell-scripts" (dict "Data" . "Admin" true) }}
+</body>
+</html>
+{{ end }}

@@ -1,0 +1,151 @@
+name: Stable Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  PROJECT_NAME: postelyra
+  INTERNAL_NAME: postelyra
+  PROJECT_TMP_DIR: /root/.local/tmp/webappsgo/postelyra
+  GOMODCACHE: /root/.local/tmp/webappsgo/postelyra/go/mod
+  GOCACHE: /root/.local/tmp/webappsgo/postelyra/go/build
+
+jobs:
+  build:
+    runs-on: ubuntu-26.04
+    container:
+      image: casjaysdev/go:latest
+      options: "--user 0:0"
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - goos: linux
+            goarch: amd64
+          - goos: linux
+            goarch: arm64
+          - goos: darwin
+            goarch: amd64
+          - goos: darwin
+            goarch: arm64
+          - goos: windows
+            goarch: amd64
+          - goos: windows
+            goarch: arm64
+          - goos: freebsd
+            goarch: amd64
+          - goos: freebsd
+            goarch: arm64
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Resolve and validate official site URL
+        env:
+          OFFICIAL_SITE: ${{ secrets.OFFICIAL_SITE }}
+        run: |
+          resolved_site="$(bash scripts/official_site.sh)"
+          printf 'OFFICIAL_SITE=%s\n' "$resolved_site" >> "$GITHUB_ENV"
+      - name: Check generated API snapshots
+        run: mkdir -p "$GOMODCACHE" "$GOCACHE" "$PROJECT_TMP_DIR/runs" && bash tests/check_api_specs.sh
+      - name: Set build information
+        run: |
+          echo "VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
+          echo "COMMIT_ID=$(git rev-parse --short=7 HEAD)" >> "$GITHUB_ENV"
+          BUILD_EPOCH=$(date -u +%s)
+          echo "BUILD_EPOCH=$BUILD_EPOCH" >> "$GITHUB_ENV"
+      - name: Build server and CLI
+        env:
+          GOOS: ${{ matrix.goos }}
+          GOARCH: ${{ matrix.goarch }}
+          CGO_ENABLED: "0"
+        run: |
+          LDFLAGS="-s -w -X 'main.Version=${{ env.VERSION }}' -X 'main.CommitID=${{ env.COMMIT_ID }}' -X 'main.BuildEpoch=${{ env.BUILD_EPOCH }}' -X 'main.OfficialSite=${{ env.OFFICIAL_SITE }}'"
+          suffix=
+          if [ "$GOOS" = windows ]; then suffix=.exe; fi
+          go build -buildvcs=false -trimpath -ldflags "$LDFLAGS" -o "${INTERNAL_NAME}-${GOOS}-${GOARCH}${suffix}" ./src
+          go build -buildvcs=false -trimpath -ldflags "$LDFLAGS" -o "${INTERNAL_NAME}-cli-${GOOS}-${GOARCH}${suffix}" ./src/client
+          go build -buildvcs=false -trimpath -ldflags "$LDFLAGS" -o "${INTERNAL_NAME}-agent-${GOOS}-${GOARCH}${suffix}" ./src/agent
+      - name: Upload binary
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: ${{ env.INTERNAL_NAME }}-${{ matrix.goos }}-${{ matrix.goarch }}
+          path: |
+            ${{ env.INTERNAL_NAME }}-*
+      - name: Generate SBOM
+        if: matrix.goos == 'linux' && matrix.goarch == 'amd64'
+        run: cyclonedx-gomod mod -json -output "${PROJECT_NAME}-sbom.cdx.json"
+      - name: Upload SBOM
+        if: matrix.goos == 'linux' && matrix.goarch == 'amd64'
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: ${{ env.INTERNAL_NAME }}-sbom
+          path: ${{ env.PROJECT_NAME }}-sbom.cdx.json
+
+  release:
+    needs: build
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Ensure tag points at this commit
+        run: |
+          [[ "$GITHUB_REF" == refs/tags/* ]] || { echo "release workflow requires a tag ref" >&2; exit 1; }
+          tag="${GITHUB_REF_NAME}"
+          if [[ ! "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Stable releases require a semantic version tag without a beta suffix."
+            exit 1
+          fi
+          if ! git show-ref --verify --quiet "refs/tags/$tag"; then
+            echo "::error::Release tag '$tag' is missing from the checked-out history."
+            exit 1
+          fi
+          tag_commit=$(git rev-parse "$tag^{commit}")
+          head_commit=$(git rev-parse HEAD)
+          if [ "$tag_commit" != "$head_commit" ]; then
+            echo "::error::Release tag '$tag' does not point at the checked-out commit."
+            exit 1
+          fi
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          path: binaries
+          merge-multiple: true
+      - name: Assemble release files
+        run: |
+          mkdir -p binaries
+          version="${GITHUB_REF_NAME#v}"
+          printf '%s\n' "$version" > binaries/version.txt
+          tar --exclude='.git' --exclude='.github' --exclude='.gitea' --exclude='.forgejo' --exclude='binaries' --exclude='releases' --exclude='*.tar.gz' -czf "binaries/${PROJECT_NAME}-${version}-source.tar.gz" .
+          cd binaries
+          assets_tmp="$(mktemp "$RUNNER_TEMP/release-assets.XXXXXX")"
+          find . -maxdepth 1 -type f ! -name sha256.txt ! -name sha512.txt -print0 > "$assets_tmp"
+          sha256_tmp="$(mktemp "$RUNNER_TEMP/sha256.XXXXXX")"
+          xargs -0 sha256sum < "$assets_tmp" > "$sha256_tmp"
+          mv "$sha256_tmp" sha256.txt
+          sha512_tmp="$(mktemp "$RUNNER_TEMP/sha512.XXXXXX")"
+          xargs -0 sha512sum < "$assets_tmp" > "$sha512_tmp"
+          mv "$sha512_tmp" sha512.txt
+          rm -- "$assets_tmp"
+      - name: Attest release artifacts
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: binaries/postelyra-*
+      - name: Publish release
+        uses: softprops/action-gh-release@efb35369e0ad2afab669f228072c1b0d510eae64 # v3.0.3
+        with:
+          tag_name: ${{ github.ref_name }}
+          files: binaries/*
+          generate_release_notes: true
+          make_latest: true

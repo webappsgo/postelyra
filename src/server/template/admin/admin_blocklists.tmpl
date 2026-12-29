@@ -1,0 +1,57 @@
+{{ define "base" }}{{ template "admin-route-layout" . }}{{ end }}
+
+{{ define "admin-page-cards" }}{{ range .Cards }}<section class="section-card" aria-labelledby="admin-card-{{ .ID }}"><h2 id="admin-card-{{ .ID }}">{{ if .URL }}<a class="page-admin-card-link" href="{{ internalURL .URL }}">{{ .Title }}</a>{{ else }}{{ .Title }}{{ end }}</h2>{{ range .Body }}<p>{{ . }}</p>{{ end }}{{ if .Fields }}<dl class="info-list">{{ range .Fields }}<div><dt>{{ .Label }}</dt><dd>{{ .Value }}</dd></div>{{ end }}</dl>{{ end }}{{ if .PostAction }}<form method="post" action="{{ .PostAction }}" class="stack"><input type="hidden" name="csrf_token" value="{{ $.CSRF }}"><input type="hidden" name="operation" value="{{ .PostOp }}"><input type="hidden" name="invite_id" value="{{ .PostValue }}"><button class="btn btn-danger" type="submit">{{ .PostLabel }}</button></form>{{ end }}</section>{{ end }}{{ end }}
+
+{{ define "content" }}
+<div class="stack">
+{{ template "admin-page-fields" . }}
+<section class="section-card section-card--flush" aria-labelledby="blocklist-sources-heading">
+  <h2 id="blocklist-sources-heading">{{ .SectionTitle }}</h2>
+  <form method="post" action="{{ .Path }}/update">
+    <input type="hidden" name="csrf_token" value="{{ .CSRF }}">
+    <button class="btn btn-secondary" type="submit">{{ tr .Lang "server_admin.blocklists.update" }} all sources</button>
+  </form>
+  <form method="get" action="{{ .Path }}" class="stack">
+    <label>{{ tr .Lang "server_admin.blocklists.ip" }} <input class="input" name="ip" type="text" required></label>
+    <button class="btn btn-secondary" type="submit">{{ tr .Lang "server_admin.blocklists.check_ip" }}</button>
+  </form>
+  {{ if .BlocklistRows }}
+  <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="blocklist-sources-heading">
+    <table class="data-table">
+      <thead><tr><th scope="col">{{ tr .Lang "server_admin.blocklists.name" }}</th><th scope="col">{{ tr .Lang "server_admin.blocklists.type" }}</th><th scope="col">{{ tr .Lang "server_admin.blocklists.status" }}</th><th scope="col">{{ tr .Lang "server_admin.blocklists.rules" }}</th><th scope="col">{{ tr .Lang "server_admin.blocklists.last_updated" }}</th><th scope="col">Actions</th></tr></thead>
+      <tbody>
+      {{ range .BlocklistRows }}
+      <tr>
+        <th scope="row">{{ .ID }}{{ if .Builtin }} <span>always active</span>{{ end }}</th>
+        <td>{{ .Type }}</td><td>{{ .StatusIcon }} {{ .Status }}</td><td>{{ .RuleCount }}</td><td>{{ .LastUpdated }}</td>
+        <td>
+          {{ if not .Builtin }}
+          <form method="post" action="{{ .SourcePath }}" class="stack">
+            <input type="hidden" name="csrf_token" value="{{ $.CSRF }}">
+            <label>{{ tr $.Lang "server_admin.blocklists.url" }} <input class="input" name="url" type="url" value="{{ .URL }}" required></label>
+            <label>{{ tr $.Lang "server_admin.blocklists.type" }} <select class="input" name="type"><option value="ip"{{ if eq .Type "ip" }} selected{{ end }}>{{ tr $.Lang "server_admin.blocklists.ip_type" }}</option><option value="domain"{{ if eq .Type "domain" }} selected{{ end }}>{{ tr $.Lang "server_admin.blocklists.domain" }}</option></select></label>
+            <label>{{ tr $.Lang "server_admin.blocklists.format" }} <select class="input" name="format"><option value="auto"{{ if eq .Format "auto" }} selected{{ end }}>{{ tr $.Lang "server_admin.blocklists.auto" }}</option><option value="plain"{{ if eq .Format "plain" }} selected{{ end }}>{{ tr $.Lang "server_admin.blocklists.plain" }}</option><option value="cidr"{{ if eq .Format "cidr" }} selected{{ end }}>{{ tr $.Lang "server_admin.blocklists.cidr" }}</option><option value="hosts"{{ if eq .Format "hosts" }} selected{{ end }}>{{ tr $.Lang "server_admin.blocklists.hosts" }}</option></select></label>
+            <input type="hidden" name="enabled" value="0"><label><input name="enabled" type="checkbox" value="true"{{ if .EnabledValue }} checked{{ end }}> {{ tr $.Lang "server_admin.blocklists.enabled" }}</label>
+            <button class="btn btn-primary" type="submit">{{ tr $.Lang "server_admin.blocklists.save" }}</button>
+          </form>
+          <form method="post" action="{{ .UpdatePath }}"><input type="hidden" name="csrf_token" value="{{ $.CSRF }}"><button class="btn btn-secondary" type="submit">{{ .UpdateLabel }}</button></form>
+          <form method="post" action="{{ .RemovePath }}" class="stack">
+            <input type="hidden" name="csrf_token" value="{{ $.CSRF }}">
+            <label>{{ tr $.Lang "server_admin.blocklists.confirm_remove" }}: {{ .ID }} <input class="input" name="confirm" required></label>
+            <button class="btn btn-danger" type="submit">{{ .RemoveLabel }}</button>
+          </form>
+          {{ end }}
+        </td>
+      </tr>
+      {{ end }}
+      </tbody>
+    </table>
+  </div>
+  {{ else }}<p class="empty-state">{{ .BlocklistEmpty }}</p>{{ end }}
+</section>
+{{ if .Form }}{{ template "admin-route-form" dict "Data" . "Form" .Form "Heading" (tr .Lang "server_admin.shell.settings") "Suffix" "primary" }}{{ end }}
+{{ if .SecondaryForm }}{{ template "admin-route-form" dict "Data" . "Form" .SecondaryForm "Heading" (tr .Lang "server_admin.shell.settings") "Suffix" "secondary" }}{{ end }}
+{{ if .TertiaryForm }}{{ template "admin-route-form" dict "Data" . "Form" .TertiaryForm "Heading" (tr .Lang "server_admin.shell.settings") "Suffix" "tertiary" }}{{ end }}
+{{ if .QuaternaryForm }}{{ template "admin-route-form" dict "Data" . "Form" .QuaternaryForm "Heading" (tr .Lang "server_admin.shell.settings") "Suffix" "quaternary" }}{{ end }}
+</div>
+{{ end }}

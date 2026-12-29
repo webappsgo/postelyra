@@ -1,0 +1,3 @@
+name: "ssl_expiring"
+subject: "SSL Certificate Expiring - {app_name}"
+body: "A TLS certificate for {fqdn} expires in {days_until_expiry} days. Renew or replace it before it expires.\n"

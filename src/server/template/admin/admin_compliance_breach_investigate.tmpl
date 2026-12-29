@@ -1,0 +1,11 @@
+{{ define "base" }}{{ template "admin-route-layout" . }}{{ end }}
+
+{{ define "content" }}
+<div class="stack">
+  <section class="section-card" aria-labelledby="compliance-breach-investigation-details">
+    <h2 id="compliance-breach-investigation-details">{{ .SectionTitle }}</h2>
+    <dl class="info-list">{{ range .Fields }}<div><dt>{{ .Label }}</dt><dd>{{ .Value }}</dd></div>{{ end }}</dl>
+  </section>
+  {{ if .Form }}{{ template "admin-route-form" dict "Data" . "Form" .Form "Heading" (tr .Lang "server_admin.shell.settings") "Suffix" "breach-investigation" }}{{ end }}
+</div>
+{{ end }}

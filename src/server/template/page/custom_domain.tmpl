@@ -1,0 +1,57 @@
+{{ define "custom-domain-list-content" }}
+  {{ if .ListEmpty }}<section class="section-card" aria-labelledby="custom-domains-heading"><h2 id="custom-domains-heading">{{ .SectionTitle }}</h2><p>{{ .ListEmpty }}</p></section>{{ else }}
+    <section class="section-card" aria-labelledby="custom-domains-heading"><h2 id="custom-domains-heading">{{ .SectionTitle }}</h2><div class="table-wrapper"><table class="data-table"><thead><tr>{{ range .Headers }}<th scope="col">{{ . }}</th>{{ end }}</tr></thead><tbody>{{ range $index, $row := .Rows }}<tr>{{ range $row }}<td>{{ . }}</td>{{ end }}</tr>{{ end }}</tbody></table></div></section>
+  {{ end }}
+  {{ range .Cards }}<section class="section-card" aria-labelledby="custom-domain-card-{{ .ID }}"><h2 id="custom-domain-card-{{ .ID }}">{{ .Title }}</h2>{{ range .Body }}<p>{{ . }}</p>{{ end }}<p><a class="btn btn-secondary" href="{{ internalURL .URL }}">{{ .Title }}</a></p></section>{{ end }}
+  {{ if .Form }}{{ template "admin-form" dict "Data" . "Form" .Form "Heading" .SectionTitle "Suffix" "primary" }}{{ end }}
+{{ end }}
+
+{{ define "custom-domain-add-content" }}
+  {{ if .Form }}{{ template "admin-form" dict "Data" . "Form" .Form "Heading" .SectionTitle "Suffix" "primary" }}{{ end }}
+{{ end }}
+
+{{ define "custom-domain-delete-content" }}
+  <section class="section-card" aria-labelledby="custom-domain-removal-heading"><h2 id="custom-domain-removal-heading">{{ .SectionTitle }}</h2>{{ range .Paragraphs }}<p class="long-string">{{ . }}</p>{{ end }}</section>
+  {{ if .Form }}{{ template "admin-form" dict "Data" . "Form" .Form "Heading" .SectionTitle "Suffix" "primary" }}{{ end }}
+{{ end }}
+
+{{ define "custom-domain-detail-content" }}
+  <section class="section-card" aria-labelledby="custom-domain-status-heading"><h2 id="custom-domain-status-heading">{{ .SectionTitle }}</h2><dl class="info-list">{{ range .Fields }}<div><dt>{{ .Label }}</dt><dd>{{ if .CopyTarget }}<code id="{{ .CopyTarget }}" class="long-string">{{ .Value }}</code> <button class="btn btn-secondary copy-btn" type="button" data-js-copy data-copy="{{ .Value }}" data-copied-label="{{ .CopiedLabel }}" data-copy-failure="{{ .CopyFailure }}">{{ .CopyLabel }}</button><span data-copy-status aria-live="polite"></span>{{ else }}{{ .Value }}{{ end }}</dd></div>{{ end }}</dl></section>
+  {{ if .Form }}{{ template "admin-form" dict "Data" . "Form" .Form "Heading" .SectionTitle "Suffix" "primary" }}{{ end }}
+  {{ range .Cards }}<section class="section-card" aria-labelledby="custom-domain-card-{{ .ID }}"><h2 id="custom-domain-card-{{ .ID }}">{{ .Title }}</h2>{{ range .Body }}<p>{{ . }}</p>{{ end }}<p><a class="btn btn-secondary" href="{{ internalURL .URL }}">{{ .Title }}</a></p></section>{{ end }}
+{{ end }}
+
+{{ define "custom-domain-ssl-content" }}
+  {{ if .Paragraphs }}<section class="section-card" aria-labelledby="custom-domain-ssl-help-heading"><h2 id="custom-domain-ssl-help-heading">{{ .SectionTitle }}</h2>{{ range .Paragraphs }}<p>{{ . }}</p>{{ end }}</section>{{ end }}
+  {{ if .Fields }}<section class="section-card" aria-labelledby="custom-domain-ssl-status-heading"><h2 id="custom-domain-ssl-status-heading">{{ .SectionTitle }}</h2><dl class="info-list">{{ range .Fields }}<div><dt>{{ .Label }}</dt><dd>{{ .Value }}</dd></div>{{ end }}</dl></section>{{ end }}
+  {{ if .Form }}{{ template "admin-form" dict "Data" . "Form" .Form "Heading" .SectionTitle "Suffix" "primary" }}{{ end }}
+  {{ if .SecondaryForm }}{{ template "admin-form" dict "Data" . "Form" .SecondaryForm "Heading" (tr .Lang "custom_domain_admin.force_ssl_renewal") "Suffix" "secondary" }}{{ end }}
+{{ end }}
+
+{{ define "custom-domain-dns-content" }}
+  <section class="section-card" aria-labelledby="custom-domain-dns-heading"><h2 id="custom-domain-dns-heading">{{ .SectionTitle }}</h2><dl class="info-list">{{ range .Fields }}<div><dt>{{ .Label }}</dt><dd>{{ if .CopyTarget }}<code id="{{ .CopyTarget }}" class="long-string">{{ .Value }}</code> <button class="btn btn-secondary copy-btn" type="button" data-js-copy data-copy="{{ .Value }}" data-copied-label="{{ .CopiedLabel }}" data-copy-failure="{{ .CopyFailure }}">{{ .CopyLabel }}</button><span data-copy-status aria-live="polite"></span>{{ else }}{{ .Value }}{{ end }}</dd></div>{{ end }}</dl></section>
+  {{ if .Form }}{{ template "admin-form" dict "Data" . "Form" .Form "Heading" .SectionTitle "Suffix" "primary" }}{{ end }}
+{{ end }}
+
+{{ define "admin-custom-domain-content" }}
+  {{ if eq .Path (printf "%s/domains" .AdminRoot) }}{{ template "admin-custom-domain-list-content" . }}{{ else if hasPrefix .Path (printf "%s/domains/audit" .AdminRoot) }}{{ template "admin-custom-domain-audit-content" . }}{{ else }}{{ template "admin-custom-domain-detail-content" . }}{{ end }}
+{{ end }}
+
+{{ define "admin-custom-domain-list-content" }}
+  <section class="section-card section-card--flush" aria-labelledby="custom-domain-list-heading"><h2 id="custom-domain-list-heading">{{ .SectionTitle }}</h2>{{ if .Rows }}<div class="table-wrapper" tabindex="0" role="region" aria-labelledby="custom-domain-list-heading"><table class="data-table"><thead><tr>{{ range .Headers }}<th scope="col">{{ . }}</th>{{ end }}</tr></thead><tbody>{{ range .Rows }}<tr>{{ range $index, $cell := . }}<td{{ if eq $index 0 }} class="long-string"{{ end }}>{{ $cell }}</td>{{ end }}</tr>{{ end }}</tbody></table></div>{{ else }}<p class="empty-state">{{ .ListEmpty }}</p>{{ end }}</section>
+  <section class="section-card" aria-labelledby="custom-domain-audit-link-heading"><h2 id="custom-domain-audit-link-heading">{{ tr .Lang "custom_domain_admin.audit_log" }}</h2><p>{{ tr .Lang "custom_domain_admin.audit_description" }}</p><p><a class="btn btn-secondary" href="{{ .AdminRoot }}/domains/audit">{{ tr .Lang "custom_domain_admin.audit_log" }}</a></p></section>
+  {{ range .Cards }}<section class="section-card" aria-labelledby="admin-card-{{ .ID }}"><h2 id="admin-card-{{ .ID }}"><a class="page-admin-card-link long-string" href="{{ internalURL .URL }}">{{ .Title }}</a></h2>{{ range .Body }}<p>{{ . }}</p>{{ end }}</section>{{ end }}
+  {{ if .Form }}{{ template "admin-form" dict "Data" . "Form" .Form "Heading" (tr .Lang "custom_domain_admin.apply_action") "Suffix" "primary" }}{{ end }}
+{{ end }}
+
+{{ define "admin-custom-domain-detail-content" }}
+  {{ if .Fields }}<section class="section-card" aria-labelledby="custom-domain-admin-details-heading"><h2 id="custom-domain-admin-details-heading">{{ .SectionTitle }}</h2><dl class="info-list">{{ range .Fields }}<div><dt>{{ .Label }}</dt><dd class="long-string">{{ .Value }}</dd></div>{{ end }}</dl></section>{{ end }}
+  {{ if .Headers }}<section class="section-card section-card--flush" aria-labelledby="custom-domain-admin-audit-heading"><h2 id="custom-domain-admin-audit-heading">{{ tr .Lang "custom_domain_admin.recent_events" }}</h2>{{ if .Rows }}<div class="table-wrapper" tabindex="0" role="region" aria-labelledby="custom-domain-admin-audit-heading"><table class="data-table"><thead><tr>{{ range .Headers }}<th scope="col">{{ . }}</th>{{ end }}</tr></thead><tbody>{{ range .Rows }}<tr>{{ range $index, $cell := . }}<td{{ if or (eq $index 2) (eq $index 3) }} class="long-string"{{ end }}>{{ $cell }}</td>{{ end }}</tr>{{ end }}</tbody></table></div>{{ else }}<p class="empty-state">{{ .ListEmpty }}</p>{{ end }}</section>{{ end }}
+  {{ if .Form }}{{ template "admin-form" dict "Data" . "Form" .Form "Heading" (tr .Lang "custom_domain_admin.suspend") "Suffix" "primary" }}{{ end }}
+  {{ if .SecondaryForm }}{{ template "admin-form" dict "Data" . "Form" .SecondaryForm "Heading" (tr .Lang "custom_domain_admin.unsuspend") "Suffix" "secondary" }}{{ end }}
+  {{ if .TertiaryForm }}{{ template "admin-form" dict "Data" . "Form" .TertiaryForm "Heading" (tr .Lang "custom_domain_admin.force_delete") "Suffix" "tertiary" }}{{ end }}
+{{ end }}
+
+{{ define "admin-custom-domain-audit-content" }}
+  <section class="section-card section-card--flush" aria-labelledby="custom-domain-audit-heading"><h2 id="custom-domain-audit-heading">{{ .SectionTitle }}</h2>{{ if .Rows }}<div class="table-wrapper" tabindex="0" role="region" aria-labelledby="custom-domain-audit-heading"><table class="data-table"><thead><tr>{{ range .Headers }}<th scope="col">{{ . }}</th>{{ end }}</tr></thead><tbody>{{ range .Rows }}<tr>{{ range $index, $cell := . }}<td{{ if or (eq $index 1) (eq $index 4) }} class="long-string"{{ end }}>{{ $cell }}</td>{{ end }}</tr>{{ end }}</tbody></table></div>{{ else }}<p class="empty-state">{{ .ListEmpty }}</p>{{ end }}</section>
+{{ end }}

@@ -1,0 +1,3 @@
+name: "database_error"
+subject: "Database Connection Problem - {app_name}"
+body: "The application database connection is failing at {timestamp}.\nError: {error}\nReview server health and database availability. Never include credentials in this message.\n"

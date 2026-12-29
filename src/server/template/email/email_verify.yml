@@ -1,0 +1,3 @@
+name: "email_verify"
+subject: "Verify Your Email - {app_name}"
+body: "EMAIL VERIFICATION\n\nThis email was sent to: {recipient_email}\nFrom: {app_name} ({fqdn})\nSent at: {timestamp}\n\nVerify this email address for your {app_name} account at:\n{verify_link}\n\nThis link expires in {expires}. If you did not request this, ignore this message. No account will be created or linked.\n\n{app_name}\n{app_url}\n"

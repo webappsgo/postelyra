@@ -1,0 +1,9 @@
+* @webappsgo
+.github/ @webappsgo
+.github/workflows/ @webappsgo
+docker/ @webappsgo
+src/auth/ @webappsgo
+src/customdomain/ @webappsgo
+src/server/auth_*.go @webappsgo
+src/server/security_*.go @webappsgo
+src/server/update_*.go @webappsgo

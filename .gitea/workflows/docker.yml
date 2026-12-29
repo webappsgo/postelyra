@@ -1,0 +1,213 @@
+name: Docker Build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*', '*-beta']
+    paths-ignore: ['**.md', 'docs/**', '.claude/**']
+  schedule:
+    - cron: '0 4 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: docker-${{ gitea.ref }}-${{ gitea.event_name }}
+  cancel-in-progress: ${{ gitea.ref == 'refs/heads/main' || gitea.ref == 'refs/heads/beta' }}
+
+env:
+  PROJECT_NAME: postelyra
+  INTERNAL_NAME: postelyra
+
+jobs:
+  build-standard:
+    if: gitea.event_name != 'schedule'
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Resolve and validate official site URL
+        env:
+          OFFICIAL_SITE: ${{ secrets.OFFICIAL_SITE }}
+        run: |
+          resolved_site="$(bash scripts/official_site.sh)"
+          printf 'OFFICIAL_SITE=%s\n' "$resolved_site" >> "$GITEA_ENV"
+      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Set registry from server URL
+        run: |
+          SERVER_URL="${{ gitea.server_url }}"
+          REGISTRY="${SERVER_URL#https://}"
+          REGISTRY="${REGISTRY#http://}"
+          IMAGE_NAME="$(echo "${{ gitea.repository_owner }}/${{ env.INTERNAL_NAME }}" | tr '[:upper:]' '[:lower:]')"
+          echo "REGISTRY=$REGISTRY" >> "$GITEA_ENV"
+          echo "IMAGE_NAME=$IMAGE_NAME" >> "$GITEA_ENV"
+      - uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ gitea.actor }}
+          password: ${{ secrets.GITEA_TOKEN }}
+      - name: Set build information and tags
+        id: tags
+        env:
+          BUILD_REF: ${{ gitea.ref }}
+        run: |
+          echo "IMAGE_NAME=$(echo "${{ gitea.repository_owner }}/${{ env.INTERNAL_NAME }}" | tr '[:upper:]' '[:lower:]')" >> "$GITEA_ENV"
+          echo "COMMIT_ID=$(git rev-parse --short=7 HEAD)" >> "$GITEA_ENV"
+          BUILD_EPOCH=$(date -u +%s)
+          echo "BUILD_EPOCH=$BUILD_EPOCH" >> "$GITEA_ENV"
+          echo "BUILD_DATE=$(date -u -d "@$BUILD_EPOCH" +"%Y-%m-%dT%H:%M:%SZ")" >> "$GITEA_ENV"
+          IMAGE="$REGISTRY/$(echo "${{ gitea.repository_owner }}/${{ env.INTERNAL_NAME }}" | tr '[:upper:]' '[:lower:]')"
+          TAGS="$IMAGE:$(git rev-parse --short=7 HEAD)"
+          if [[ "$BUILD_REF" == refs/tags/*-beta ]]; then
+            VERSION="${GITEA_REF#refs/tags/}"
+            VERSION="${VERSION#v}"
+            echo "VERSION=$VERSION" >> "${GITEA_ENV}"
+            TAGS="$TAGS,$IMAGE:beta"
+          elif [[ "$BUILD_REF" == refs/tags/* ]]; then
+            VERSION="${GITEA_REF#refs/tags/}"
+            VERSION="${VERSION#v}"
+            echo "VERSION=$VERSION" >> "${GITEA_ENV}"
+            TAGS="$TAGS,$IMAGE:$VERSION,$IMAGE:latest,$IMAGE:$(date +%y%m)"
+          else
+            echo "VERSION=$(git rev-parse --short=7 HEAD)" >> "${GITEA_ENV}"
+          fi
+          echo "tags=$TAGS" >> "$GITEA_OUTPUT"
+      - name: Build and push standard image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: docker/Dockerfile
+          platforms: linux/amd64,linux/arm64
+          push: true
+          provenance: false
+          tags: ${{ steps.tags.outputs.tags }}
+          build-args: |
+            VERSION=${{ env.VERSION }}
+            BUILD_DATE=${{ env.BUILD_DATE }}
+            BUILD_EPOCH=${{ env.BUILD_EPOCH }}
+            COMMIT_ID=${{ env.COMMIT_ID }}
+            OFFICIAL_SITE=${{ env.OFFICIAL_SITE }}
+          labels: |
+            maintainer=webappsgo
+            org.opencontainers.image.schema-version=${{ env.VERSION }}
+            org.opencontainers.image.vcs-type=Git
+            com.github.containers.toolbox=false
+            org.opencontainers.image.vendor=webappsgo
+            org.opencontainers.image.authors=webappsgo
+            org.opencontainers.image.title=${{ env.PROJECT_NAME }}
+            org.opencontainers.image.base.name=${{ env.PROJECT_NAME }}
+            org.opencontainers.image.description=${{ env.PROJECT_NAME }} - standard image (alpine)
+            org.opencontainers.image.licenses=GPL-3.0-or-later
+            org.opencontainers.image.version=${{ env.VERSION }}
+            org.opencontainers.image.created=${{ env.BUILD_DATE }}
+            org.opencontainers.image.revision=${{ env.COMMIT_ID }}
+            org.opencontainers.image.url=${{ gitea.server_url }}/${{ gitea.repository }}
+            org.opencontainers.image.source=${{ gitea.server_url }}/${{ gitea.repository }}
+            org.opencontainers.image.documentation=${{ vars.DOCS_URL || format('{0}/{1}/src/branch/main/docs', gitea.server_url, gitea.repository) }}
+          annotations: |
+            manifest:maintainer=webappsgo
+            manifest:org.opencontainers.image.schema-version=${{ env.VERSION }}
+            manifest:org.opencontainers.image.vcs-type=Git
+            manifest:com.github.containers.toolbox=false
+            manifest:org.opencontainers.image.vendor=webappsgo
+            manifest:org.opencontainers.image.authors=webappsgo
+            manifest:org.opencontainers.image.title=${{ env.PROJECT_NAME }}
+            manifest:org.opencontainers.image.base.name=${{ env.PROJECT_NAME }}
+            manifest:org.opencontainers.image.description=${{ env.PROJECT_NAME }} - standard image (alpine)
+            manifest:org.opencontainers.image.licenses=GPL-3.0-or-later
+            manifest:org.opencontainers.image.version=${{ env.VERSION }}
+            manifest:org.opencontainers.image.created=${{ env.BUILD_DATE }}
+            manifest:org.opencontainers.image.revision=${{ env.COMMIT_ID }}
+            manifest:org.opencontainers.image.url=${{ gitea.server_url }}/${{ gitea.repository }}
+            manifest:org.opencontainers.image.source=${{ gitea.server_url }}/${{ gitea.repository }}
+            manifest:org.opencontainers.image.documentation=${{ vars.DOCS_URL || format('{0}/{1}/src/branch/main/docs', gitea.server_url, gitea.repository) }}
+
+  build-devel:
+    if: (gitea.event_name == 'schedule' || gitea.event_name == 'workflow_dispatch' || gitea.event_name == 'push') && (gitea.ref == 'refs/heads/main')
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Resolve and validate official site URL
+        env:
+          OFFICIAL_SITE: ${{ secrets.OFFICIAL_SITE }}
+        run: |
+          resolved_site="$(bash scripts/official_site.sh)"
+          printf 'OFFICIAL_SITE=%s\n' "$resolved_site" >> "$GITEA_ENV"
+      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Set registry from server URL
+        run: |
+          SERVER_URL="${{ gitea.server_url }}"
+          REGISTRY="${SERVER_URL#https://}"
+          REGISTRY="${REGISTRY#http://}"
+          IMAGE_NAME="$(echo "${{ gitea.repository_owner }}/${{ env.INTERNAL_NAME }}" | tr '[:upper:]' '[:lower:]')"
+          echo "REGISTRY=$REGISTRY" >> "$GITEA_ENV"
+          echo "IMAGE_NAME=$IMAGE_NAME" >> "$GITEA_ENV"
+      - uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ gitea.actor }}
+          password: ${{ secrets.GITEA_TOKEN }}
+      - name: Set devel build information
+        run: |
+          {
+            echo "IMAGE_NAME=$(echo "${{ gitea.repository_owner }}/${{ env.INTERNAL_NAME }}" | tr '[:upper:]' '[:lower:]')"
+            echo "COMMIT_ID=$(git rev-parse --short=7 HEAD)"
+            echo "VERSION=$(git rev-parse --short=7 HEAD)"
+            BUILD_EPOCH=$(date -u +%s)
+            echo "BUILD_EPOCH=$BUILD_EPOCH"
+            echo "BUILD_DATE=$(date -u -d "@$BUILD_EPOCH" +"%Y-%m-%dT%H:%M:%SZ")"
+          } >> "$GITEA_ENV"
+      - name: Build and push devel image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: docker/Dockerfile.dev
+          platforms: linux/amd64,linux/arm64
+          push: true
+          provenance: false
+          tags: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:devel
+          build-args: |
+            VERSION=${{ env.VERSION }}
+            BUILD_DATE=${{ env.BUILD_DATE }}
+            BUILD_EPOCH=${{ env.BUILD_EPOCH }}
+            COMMIT_ID=${{ env.COMMIT_ID }}
+            OFFICIAL_SITE=${{ env.OFFICIAL_SITE }}
+          labels: |
+            maintainer=webappsgo
+            org.opencontainers.image.schema-version=${{ env.VERSION }}
+            org.opencontainers.image.vcs-type=Git
+            com.github.containers.toolbox=false
+            org.opencontainers.image.vendor=webappsgo
+            org.opencontainers.image.authors=webappsgo
+            org.opencontainers.image.title=${{ env.PROJECT_NAME }}
+            org.opencontainers.image.base.name=${{ env.PROJECT_NAME }}
+            org.opencontainers.image.description=${{ env.PROJECT_NAME }} - development image (alpine, debug mode)
+            org.opencontainers.image.licenses=GPL-3.0-or-later
+            org.opencontainers.image.version=${{ env.VERSION }}
+            org.opencontainers.image.created=${{ env.BUILD_DATE }}
+            org.opencontainers.image.revision=${{ env.COMMIT_ID }}
+            org.opencontainers.image.url=${{ gitea.server_url }}/${{ gitea.repository }}
+            org.opencontainers.image.source=${{ gitea.server_url }}/${{ gitea.repository }}
+            org.opencontainers.image.documentation=${{ vars.DOCS_URL || format('{0}/{1}/src/branch/main/docs', gitea.server_url, gitea.repository) }}
+          annotations: |
+            manifest:maintainer=webappsgo
+            manifest:org.opencontainers.image.schema-version=${{ env.VERSION }}
+            manifest:org.opencontainers.image.vcs-type=Git
+            manifest:com.github.containers.toolbox=false
+            manifest:org.opencontainers.image.vendor=webappsgo
+            manifest:org.opencontainers.image.authors=webappsgo
+            manifest:org.opencontainers.image.title=${{ env.PROJECT_NAME }}
+            manifest:org.opencontainers.image.base.name=${{ env.PROJECT_NAME }}
+            manifest:org.opencontainers.image.description=${{ env.PROJECT_NAME }} - development image (alpine, debug mode)
+            manifest:org.opencontainers.image.licenses=GPL-3.0-or-later
+            manifest:org.opencontainers.image.version=${{ env.VERSION }}
+            manifest:org.opencontainers.image.created=${{ env.BUILD_DATE }}
+            manifest:org.opencontainers.image.revision=${{ env.COMMIT_ID }}
+            manifest:org.opencontainers.image.url=${{ gitea.server_url }}/${{ gitea.repository }}
+            manifest:org.opencontainers.image.source=${{ gitea.server_url }}/${{ gitea.repository }}
+            manifest:org.opencontainers.image.documentation=${{ vars.DOCS_URL || format('{0}/{1}/src/branch/main/docs', gitea.server_url, gitea.repository) }}

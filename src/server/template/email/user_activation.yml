@@ -1,0 +1,3 @@
+name: "user_activation"
+subject: "Activate your {app_name} account"
+body: "ACCOUNT ACTIVATION\n\nThis email was sent to: {recipient_email}\nFrom: {app_name} ({fqdn})\n\nHello {recipient_username},\n\nA Server Admin created an account for you on {app_name}. Choose a password and activate your account at:\n\n{activation_url}\n\nThis link expires in 24 hours and works once.\n\nIf you did not expect an account on {app_name}, you can safely ignore this email. No account will be activated.\n\n--\n{app_name}\n{app_url}\n"

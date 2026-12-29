@@ -1,6 +1,6 @@
 # postelyra documentation
 
-postelyra is a self-hosted mail platform. Its current runtime administers an existing mail stack while the first-party native replacement and migration support are developed. Durable transactional intake and several native administration features are implemented, but the full delivery and mailbox platform is incomplete. It separates Server Admin credentials from mailbox accounts and scopes organization data to each tenant. The server-rendered browser panel, versioned API, companion CLI, and integrations support mail operators, Organizations, mailbox owners, and application developers.
+Postelyra is a self-hosted mail platform with native SMTP ingress, authenticated submission, durable encrypted queues, and outbound MX delivery. It also manages compatible external mail services during migration. Server Admin credentials are separate from mailbox accounts, and organization data is scoped to each tenant. The server-rendered browser panel, versioned API, companion CLI, and integrations support mail operators, Organizations, mailbox owners, and application developers.
 
 ## Quick Start
 
@@ -22,8 +22,8 @@ For the first sign-in, token handling, and network binding details, follow the [
 - Use the server-rendered administration panel, CLI, TUI, and documented APIs.
 - Manage privacy aliases, privacy requests, and delivery webhooks with tenant-scoped message metadata.
 - Configure outbound SMTP relay using verified trusted source IPs or SMTP authentication.
-- The headless Agent has `backup` and `satellite` ingress modes (Satellite by default), accepts mail for assigned verified domains, encrypts its durable spool, and forwards to the active server/cluster. It has no WebUI and builds for all eight platforms. Its current scoped HTTPS handoff is transitional; IDEA.md requires SMTP forwarding with verified trusted-IP or per-Agent SMTP authentication. Mode is configurable in `agent.yml` or the server WebUI; after enrollment, signed server policy wins.
-- The native replacement remains incomplete. Admin pages for system aliases, graphs, reports, and basic DNS diagnostics are implemented. Transactional intake and queue controls persist native queue state, and transactional events populate sent, delivered, rejected, bounced, and deferred rollups plus accepted message bytes. Inbound and outbound mail delivery, mailbox protocols/storage, filtering, malware scanning, queue-depth and service-health metrics, groupware, full-stack migration, and `sendmail`/`mailx` compatibility remain unfinished.
+- The headless Agent has `backup` and `satellite` ingress modes (Satellite by default), accepts mail for assigned verified domains, encrypts its durable spool, and forwards to the active server/cluster over SMTP using verified trusted-IP or per-Agent SMTP authentication. It has no WebUI and builds for all eight platforms. Mode is configurable in `agent.yml` or the server WebUI; after enrollment, signed server policy wins.
+- Native SMTP ingress and outbound MX delivery use durable per-recipient queue state, retry handling, delivery events, and operator queue controls. Native IMAP and POP3, webmail, Sieve, groupware, malware scanning, full-stack migration, and `sendmail`/`mailx` compatibility are not yet shipped.
 - [Native mail platform standards and full migration research](native-mail-standards.md).
 
 ## Start here
@@ -39,9 +39,9 @@ For the first sign-in, token handling, and network binding details, follow the [
 - [Contribute](development.md)
 
 The server, companion CLI, and headless Agent target Linux, macOS, Windows,
-and FreeBSD on amd64 and arm64. The current runtime does not yet provide
-webmail or replace Postfix, Dovecot, or other mail services; the native
-platform plan and migration scope are tracked in the research document above.
+and FreeBSD on amd64 and arm64. The native SMTP service is available alongside
+the compatibility integrations; mailbox protocols and migration coverage are
+tracked in the standards and migration plan above.
 
 ## Links
 

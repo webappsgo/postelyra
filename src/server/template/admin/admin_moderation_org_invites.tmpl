@@ -1,0 +1,7 @@
+{{ define "base" }}{{ template "admin-route-layout" . }}{{ end }}
+{{ define "content" }}<div class="stack">
+  {{ template "admin-page-table" . }}
+  {{ template "admin-page-cards" . }}
+  {{ if .Form }}{{ template "admin-route-form" dict "Data" . "Form" .Form "Heading" .SectionTitle "Suffix" "invite" }}{{ end }}
+  {{ if .OneTimeToken }}<section class="section-card"><h2>One-time invite code</h2><p>{{ .Message }}</p><code class="selectable-monospace">{{ .OneTimeToken }}</code></section>{{ end }}
+</div>{{ end }}

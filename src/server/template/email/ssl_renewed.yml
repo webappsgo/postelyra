@@ -1,0 +1,3 @@
+name: "ssl_renewed"
+subject: "SSL Certificate Renewed - {app_name}"
+body: "The TLS certificate for {fqdn} was renewed successfully at {timestamp}.\n"

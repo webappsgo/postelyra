@@ -1,0 +1,91 @@
+{{ define "setup-totp" }}<!doctype html>
+<html lang="{{ .Lang }}" dir="{{ .Direction }}" class="theme-{{ .Theme }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="{{ .Accent }}">
+  <title>{{ tr .Lang "setup.step_security" }} · {{ .BrandTitle }}</title>
+  {{ if .Favicon }}<link rel="icon" href="{{ .Favicon }}">{{ end }}
+  <link rel="stylesheet" href="{{ asset "css/common.css" }}">
+  {{ if .RuntimeCSSURL }}<link rel="stylesheet" href="{{ .RuntimeCSSURL }}">{{ end }}
+  <link rel="stylesheet" href="{{ asset "css/components.css" }}">
+  <link rel="stylesheet" href="{{ asset "css/public.css" }}">
+  {{ if .AccentCSSURL }}<link rel="stylesheet" href="{{ .AccentCSSURL }}">{{ end }}
+  {{ .TrackingMarkup }}
+</head>
+<body class="page-setup-totp">
+  <a class="skip-link" href="#main-content">{{ tr .Lang "a11y.skip_to_content" }}</a>
+  <a class="skip-link" href="#navigation">{{ tr .Lang "a11y.skip_navigation" }}</a>
+  {{ template "site-shell-announcements" . }}
+  {{ template "site-shell-banner-dock" . }}
+  {{ if and (eq .Principal.Kind "guest") .UsersEnabled }}<input class="nav-checkbox" id="nav-toggle" type="checkbox" aria-label="{{ tr .Lang "a11y.open_navigation" }}">{{ end }}
+  {{ template "site-shell-header" . }}
+  <main id="main-content" class="page-login site-main">
+    <section class="section-card container-sm" aria-labelledby="setup-totp-title">
+      <h1 class="page-title" id="setup-totp-title">{{ tr .Lang "setup.step_security" }}</h1>
+      <p>{{ tr .Lang "setup.totp_enroll_required" }}</p>
+      {{ if .Message }}
+        {{ if eq .Message (tr .Lang "common.success") }}
+          <div class="alert alert-success" role="status">{{ .Message }}</div>
+        {{ else }}
+          <div class="alert alert-error" role="alert">{{ .Message }}</div>
+        {{ end }}
+      {{ end }}
+      {{ if .Secret }}
+        <img class="totp-qr-code" src="{{ .QRCode }}" width="256" height="256" alt="{{ tr .Lang "user_security.authenticator_qr_code" }}">
+        <p>{{ tr .Lang "user_security.authenticator_secret" }}</p>
+        <p class="api-token"><code>{{ .Secret }}</code></p>
+        <details>
+          <summary>{{ tr .Lang "user_security.provisioning_uri" }}</summary>
+          <p class="api-token"><code>{{ .OTPAuthURL }}</code></p>
+        </details>
+        <form method="post" action="{{ .VerifyURL }}" class="stack">
+          <input type="hidden" name="csrf_token" value="{{ .CSRF }}">
+          <input type="hidden" name="setup_token" value="{{ .SetupToken }}">
+          <div class="form-group">
+            <label for="totp_code">{{ tr .Lang "auth.authenticator_code" }}</label>
+            <input class="input" id="totp_code" name="totp_code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" minlength="6" maxlength="6" required>
+          </div>
+          <button class="btn btn-primary" type="submit">{{ tr .Lang "user_security.verify_authenticator" }}</button>
+        </form>
+      {{ else if .RecoveryCodes }}
+        <h2>{{ tr .Lang "user_security.recovery_status" }}</h2>
+        <p>{{ tr .Lang "user_security.recovery_lead" }}</p>
+        <ol>
+          {{ range .RecoveryCodes }}<li><code class="hash">{{ . }}</code></li>{{ end }}
+        </ol>
+        <form method="post" action="{{ .AckURL }}" class="stack">
+          <input type="hidden" name="csrf_token" value="{{ .CSRF }}">
+          <input type="hidden" name="setup_token" value="{{ .SetupToken }}">
+          <input type="hidden" name="acknowledgement_id" value="{{ .AcknowledgmentID }}">
+          <div class="form-group">
+            <label for="recovery-keys-saved"><input class="check-box" id="recovery-keys-saved" type="checkbox" name="acknowledged" value="true" required> {{ tr .Lang "user_security.saved_recovery_keys" }}</label>
+          </div>
+          <button class="btn btn-primary" type="submit">{{ tr .Lang "user_security.ack_recovery_keys" }}</button>
+        </form>
+      {{ else }}
+        <form method="post" action="{{ .SetupURL }}" class="stack">
+          <input type="hidden" name="csrf_token" value="{{ .CSRF }}">
+          <input type="hidden" name="setup_token" value="{{ .SetupToken }}">
+          <button class="btn btn-primary" type="submit">{{ tr .Lang "setup.totp_enroll_link" }}</button>
+        </form>
+      {{ end }}
+      {{ if eq .Message (tr .Lang "common.success") }}
+        <form method="post" action="{{ .ContinueURL }}" class="stack">
+          <input type="hidden" name="csrf_token" value="{{ .CSRF }}">
+          <input type="hidden" name="setup_token" value="{{ .SetupToken }}">
+          <input type="hidden" name="step" value="services">
+          <input type="hidden" name="enable_totp" value="on">
+          <button class="btn btn-secondary" type="submit">{{ tr .Lang "setup.step_services" }}</button>
+        </form>
+      {{ end }}
+    </section>
+  </main>
+  {{ template "site-shell-footer" . }}
+  {{ if and (eq .Principal.Kind "guest") .UsersEnabled }}{{ template "site-shell-mobile-navigation" . }}{{ end }}
+  {{ template "site-shell-toast" . }}
+  {{ .TrackingNoscript }}
+  <script defer src="{{ asset "js/app.js" }}"></script>
+</body>
+</html>{{ end }}

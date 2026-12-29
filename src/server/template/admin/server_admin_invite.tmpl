@@ -1,0 +1,33 @@
+{{ define "server-admin-invite" }}<!doctype html>
+<html lang="{{ .Lang }}" dir="{{ .Direction }}" class="theme-{{ .Theme }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="{{ .Accent }}">
+  <title>{{ .Title }} · {{ .BrandTitle }}</title>
+  <link rel="manifest" href="{{ asset "/manifest.json" }}">
+  {{ if .Favicon }}<link rel="icon" href="{{ .Favicon }}">{{ end }}
+  <link rel="stylesheet" href="{{ asset "css/common.css" }}">
+  {{ if .RuntimeCSSURL }}<link rel="stylesheet" href="{{ .RuntimeCSSURL }}">{{ end }}
+  <link rel="stylesheet" href="{{ asset "css/components.css" }}">
+  <link rel="stylesheet" href="{{ asset "css/public.css" }}">
+  {{ if .AccentCSSURL }}<link rel="stylesheet" href="{{ .AccentCSSURL }}">{{ end }}
+  {{ .TrackingMarkup }}
+</head>
+<body>
+  <a class="skip-link" href="#main-content">{{ tr .Lang "auth.invite.skip_to_content" }}</a>
+  <a class="skip-link" href="#navigation">{{ tr .Lang "a11y.skip_navigation" }}</a>
+  {{ range .Announcements }}<div class="site-banner site-banner-{{ .Type }}" role="{{ if or (eq .Type "warning") (eq .Type "error") }}alert{{ else }}status{{ end }}"><span class="site-banner-text"><strong>{{ .Title }}</strong> {{ .Message }}</span></div>{{ end }}
+  <div class="banner-dock" data-update-available="{{ tr .Lang "update.available" }}" data-update-now="{{ tr .Lang "update.now" }}" data-update-later="{{ tr .Lang "update.later" }}">{{ if and .ConsentBannerEnabled (not .Consent) }}<section id="cookie-consent" class="cookie-banner" aria-label="{{ tr .Lang "site.consent.aria_label" }}"><div class="cookie-banner-content"><span class="cookie-message">{{ if .ConsentMessage }}{{ .ConsentMessage }}{{ else }}{{ tr .Lang "site.consent.message" }}{{ end }} <a class="policy-link" href="{{ if .ConsentPolicyURL }}{{ .ConsentPolicyURL }}{{ else }}/server/privacy{{ end }}">{{ if .ConsentPolicyText }}{{ .ConsentPolicyText }}{{ else }}{{ tr .Lang "site.consent.privacy" }}{{ end }}</a> · <a class="policy-link" href="/server/privacy#cookie-preferences" data-js-cookie-preferences>{{ if .ConsentPreferencesText }}{{ .ConsentPreferencesText }}{{ else }}{{ tr .Lang "site.consent.preferences" }}{{ end }}</a></span><div class="cookie-buttons"><form method="post" action="/server/consent"><input type="hidden" name="csrf_token" value="{{ .CSRF }}"><input type="hidden" name="return_to" value="{{ .Path }}"><button class="btn btn-secondary btn-sm" name="choice" value="decline" type="submit">{{ if .ConsentDeclineText }}{{ .ConsentDeclineText }}{{ else }}{{ tr .Lang "site.consent.decline" }}{{ end }}</button></form><form method="post" action="/server/consent"><input type="hidden" name="csrf_token" value="{{ .CSRF }}"><input type="hidden" name="return_to" value="{{ .Path }}"><button class="btn btn-primary btn-sm" name="choice" value="accept" type="submit">{{ if .ConsentAcceptText }}{{ .ConsentAcceptText }}{{ else }}{{ tr .Lang "site.consent.accept" }}{{ end }}</button></form></div></div></section>{{ end }}</div>
+  {{ if and (eq .Principal.Kind "guest") .UsersEnabled }}<input class="nav-checkbox" id="nav-toggle" type="checkbox" aria-label="{{ tr .Lang "a11y.open_navigation" }}">{{ end }}
+  {{ template "site-shell-header" . }}
+  <main id="main-content" class="page-public site-main"><div class="section-card container-sm"><h1 class="page-title">{{ .Title }}</h1><p>{{ .Lead }}</p>{{ if .Message }}<div class="alert alert-info" role="status">{{ .Message }}</div>{{ end }}{{ if .Token }}<form method="post" action="{{ .Action }}" class="stack"><input type="hidden" name="csrf_token" value="{{ .CSRF }}"><div class="form-group"><label for="username">{{ tr .Lang "auth.invite.username" }}</label><input class="input" id="username" name="username" type="text" autocomplete="username" minlength="2" maxlength="39" required></div><div class="form-group"><label for="email">{{ tr .Lang "auth.invite.email" }}</label><input class="input" id="email" name="email" type="email" autocomplete="email" maxlength="254" required></div><div class="form-group"><label for="password">{{ tr .Lang "auth.invite.password" }}</label><input class="input" id="password" name="password" type="password" autocomplete="new-password" minlength="8" required></div><button class="btn btn-primary" type="submit">{{ tr .Lang "auth.invite.accept" }}</button></form>{{ else }}<p class="alert alert-warning" role="status">{{ tr .Lang "auth.invite.unavailable" }}</p>{{ end }}<p><a href="/server/auth/login">{{ tr .Lang "auth.invite.return_to_sign_in" }}</a></p></div></main>
+  {{ template "site-shell-footer" . }}
+  {{ if and (eq .Principal.Kind "guest") .UsersEnabled }}{{ template "site-shell-mobile-navigation" . }}{{ end }}
+  {{ template "site-shell-toast" . }}
+  {{ .TrackingNoscript }}
+  <script defer src="{{ asset "js/app.js" }}"></script>
+</body>
+</html>{{ end }}

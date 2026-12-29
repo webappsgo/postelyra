@@ -1,0 +1,6 @@
+{{ define "base" }}{{ template "admin-route-layout" . }}{{ end }}
+{{ define "content" }}<div class="stack">
+  {{ template "admin-page-fields" . }}
+  {{ if .Rows }}<div class="table-wrapper" tabindex="0" role="region" aria-label="{{ .SectionTitle }}"><table class="data-table"><thead><tr>{{ range .Headers }}<th scope="col">{{ . }}</th>{{ end }}</tr></thead><tbody>{{ range .Rows }}<tr>{{ range . }}<td>{{ . }}</td>{{ end }}</tr>{{ end }}</tbody></table></div>{{ else }}<p class="empty-state">{{ .ListEmpty }}</p>{{ end }}
+  {{ if .Form }}{{ template "admin-route-form" dict "Data" . "Form" .Form "Heading" .SectionTitle "Suffix" "proxy-routes" }}{{ end }}
+</div>{{ end }}

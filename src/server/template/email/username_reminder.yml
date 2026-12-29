@@ -1,0 +1,3 @@
+name: "username_reminder"
+subject: "Your {app_name} username"
+body: "This email was sent to: {recipient_email}\nFrom: {app_name} ({fqdn})\n\nThe username associated with this email address is: {recipient_username}\n\nSign in at:\n{login_url}\n\nIf you did not request this reminder, you can ignore this message.\n\n{app_name}\n{app_url}\n"

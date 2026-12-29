@@ -1,0 +1,3 @@
+name: "update_available"
+subject: "Update Available - {app_name}"
+body: "A new eligible release of {app_name} is available.\nCurrent version: {current_version}\nNew version: {new_version}\nChannel: {channel}\nManual command: {manual_command}\n"

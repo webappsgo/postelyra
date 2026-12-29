@@ -1,0 +1,3 @@
+name: "database_recovered"
+subject: "Database Recovered - {app_name}"
+body: "The remote database connection recovered at {timestamp}. The outage began at {since} and lasted {duration}. Replayed writes: {replayed}. Conflicts kept on the remote: {conflicts}.\n"

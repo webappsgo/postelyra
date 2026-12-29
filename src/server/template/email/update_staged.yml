@@ -1,0 +1,3 @@
+name: "update_staged"
+subject: "Update Staged - {app_name}"
+body: "Version {new_version} is staged. Restart the application to apply it.\n"

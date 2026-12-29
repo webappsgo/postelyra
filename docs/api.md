@@ -147,7 +147,7 @@ mutations also require a valid CSRF token.
 | POST | `/api/{api_version}/server/{admin_path}/{admin_username}/profile/security/recovery-keys/ack` | Admin Bearer token, matching username; body `{ "acknowledgement_id": "…", "acknowledged": true }` | Consume the one-time acknowledgment and activate only its bound credential |
 | GET | `/api/{api_version}/server/{admin_path}/settings` | Admin Bearer token | Read general server settings and pending-restart status |
 | GET | `/api/{api_version}/server/{admin_path}/updates` | Admin Bearer token | Read update policy, running version, staged version, and pending-update state |
-| PATCH | `/api/{api_version}/server/{admin_path}/updates` | Admin Bearer token | Update the channel, automatic installation, defer days, and minimum CLI/agent versions; the current autodiscover response publishes CLI fields only, and agent discovery is not implemented yet |
+| PATCH | `/api/{api_version}/server/{admin_path}/updates` | Admin Bearer token | Update the channel, automatic installation, defer days, and minimum CLI/Agent versions; autodiscover publishes the available CLI and checksum-verified Agent release versions |
 | POST | `/api/{api_version}/server/{admin_path}/updates/check` | Admin Bearer token | Check the configured release channel, persist the successful result, and return `current`, `latest`, `channel`, and `update_available` |
 | POST | `/api/{api_version}/server/{admin_path}/updates/apply` | Admin Bearer token | Stage the verified update after receiving `{"confirm":"UPDATE"}`; returns `409 NOT_ELEVATED` with a manual command when startup privileges are insufficient |
 | POST | `/api/{api_version}/server/{admin_path}/updates/dismiss` | Admin Bearer token | Dismiss the currently available version for this admin using `{"version":"x.y.z"}` |
@@ -300,9 +300,12 @@ the same key for different content returns a conflict. Postelyra encrypts and
 stores the complete message in `mail_native_queue`; queue insertion, the
 message's `queued` state, and its `accepted` event commit in one transaction.
 Success returns an opaque message ID only after that commit. A queue or
-encryption failure records `rejected`. The native delivery worker, retry,
-terminal delivery events, and DSN handling are not yet implemented, so accepted
-messages are durable but are not yet delivered to recipient mail servers.
+encryption failure records `rejected`. The native delivery worker claims
+recipients independently, sends over SMTP to recipient MX hosts, and records
+delivered, deferred, or bounced outcomes. Transient failures use bounded retry
+delays; permanent recipient failures are recorded as bounces. Agent ingress
+uses a server-owned DSN handoff for permanent recipient failures, with loop
+and null-sender suppression.
 
 Message status, event history, and complaint reports are restricted to the
 submitting token's scope. A complaint request uses an empty JSON object; the
@@ -577,9 +580,8 @@ immediately after acceptance and on new-primary discovery; after transient
 failure, the normal retry interval is no shorter than RFC 5321's 30-minute
 guidance. Configurable bounded exponential backoff and jitter apply, and
 accepted mail does not expire. Spool exhaustion rejects new SMTP mail before
-`250`. Its current Agent-to-server transport is a scoped HTTPS handoff; IDEA.md
-requires SMTP forwarding with trusted-IP or per-Agent SMTP authentication, so
-this transport remains transitional. Cluster durability, fencing, promotion,
+`250`. Agent-to-server transport uses SMTP with verified trusted-IP or
+per-Agent SMTP authentication. Cluster durability, fencing, promotion,
 and failback remain implementation requirements. Deduplication
 prevents another ingress record, processing job, or DSN job; it does not claim
 exactly-once final SMTP delivery beyond the server queue. The currently mounted Postfix health and

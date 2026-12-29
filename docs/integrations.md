@@ -1,19 +1,21 @@
 # Integrations
 
-Postelyra administers mail software installed on its host, including Postfix,
-Dovecot, spam filtering, virus scanning, and supporting services. The Server
-Admin panel can inspect and control detected services through the host's
-available service manager, subject to operating-system privileges.
+Postelyra provides native SMTP ingress, authenticated submission, durable
+encrypted message queues, and outbound MX delivery. During migration, the
+Server Admin panel can also inspect and control compatible mail software,
+including Postfix, Dovecot, filtering, scanning, and supporting services,
+through the host's available service manager and operating-system privileges.
 
 Applications can submit one transactional message at a time using a
 `mail:send` token and an Organization-verified sender domain. The API stores
 the complete message encrypted in the native database queue and commits its
-acceptance event in the same transaction before returning success. The queue
-currently has no native delivery worker, so accepted messages are durable but
-are not yet sent to recipient mail servers. The legacy Postfix log reader
-remains for compatible service operations; it does not deliver or update
-messages in the native queue. Native retry, delivery, bounce, and DSN handling
-remain unfinished. Organization webhook endpoints use HTTPS and receive JSON
+acceptance event in the same transaction before returning success. A native
+worker delivers queued recipients to their MX hosts and records delivered,
+deferred, or bounced outcomes. Temporary failures retry with bounded delays.
+Required delivery status notifications are queued with loop and null-sender
+suppression. The legacy Postfix log reader remains for compatible service
+operations; it does not deliver or update messages in the native queue.
+Organization webhook endpoints use HTTPS and receive JSON
 delivery metadata only. The body contains `event_id`, `message_id`, `type`,
 `recipient`, optional `response`, and `occurred_at` in RFC 3339 UTC.
 `X-Postelyra-Event` contains the event type, `X-Postelyra-Delivery` the stable
@@ -57,11 +59,10 @@ also use only that Organization's verified mail domains.
 
 The Agent now starts a native SMTP ingress listener, durably encrypts accepted
 messages in its local spool, and retries forwarding after transient failures.
-The current forwarding path uses a scoped HTTPS API handoff. IDEA.md requires
-Agent-to-server SMTP forwarding with verified trusted-IP or per-Agent SMTP
-authentication, so the HTTPS handoff is transitional and the Agent is not yet
-contract-complete. Postfix remains available only through the explicit legacy
-compatibility path.
+The Agent forwards to the active server or cluster over SMTP. The server
+authenticates the enrolled Agent either by a verified trusted source IP or by
+per-Agent SMTP credentials over STARTTLS. Postfix remains available only
+through the explicit legacy compatibility path.
 
 The native Agent is a small, headless SMTP ingress and store-and-forward service,
 controlled by the Postelyra server or cluster. It has no WebUI and targets
@@ -74,10 +75,11 @@ operators may add explicit trusted IP addresses or CIDR ranges. Configure the
 mode in `agent.yml` or through the server WebUI. After enrollment, signed
 server/cluster desired state takes precedence over the local file.
 
-The server/cluster performs recipient and policy validation, spam and virus
-scanning, application header handling, signing, outbound relay, and final
-delivery. The Agent does not perform those operations; it adds only the
-RFC-required `Received` trace field and otherwise preserves message content.
+The server/cluster validates Agent scope and recipients, durably accepts the
+handoff, and processes downstream SMTP delivery. The Agent does not perform
+content scanning; it adds only the RFC-required `Received` trace field and
+otherwise preserves message content. Native spam and malware scanning are not
+yet shipped.
 It commits message and envelope data to its durable queue before returning
 SMTP `250`. During a processing-plane outage it queues accepted mail and
 forwards it after recovery, retaining it until the server/cluster accepts the

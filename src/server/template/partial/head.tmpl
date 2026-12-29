@@ -1,0 +1,38 @@
+{{ define "site-shell-head" }}{{ $data := .Data }}
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="{{ $data.Accent }}">
+  {{ if .Admin }}
+  <meta name="robots" content="{{ $data.Robots }}">
+  {{ if $data.MetaRefresh }}
+  {{ if $data.MetaRefreshURL }}<meta http-equiv="refresh" content="5;url={{ $data.MetaRefreshURL }}">
+  {{ else if $data.MetaRefreshSeconds }}<meta http-equiv="refresh" content="{{ $data.MetaRefreshSeconds }}">
+  {{ else }}<meta http-equiv="refresh" content="5">{{ end }}
+  {{ end }}
+  <title>{{ $data.Title }} · {{ $data.BrandTitle }}</title>
+  {{ if $data.Favicon }}<link rel="icon" href="{{ $data.Favicon }}">{{ end }}
+  <link rel="stylesheet" href="{{ asset "css/common.css" }}">
+  {{ if $data.RuntimeCSSURL }}<link rel="stylesheet" href="{{ $data.RuntimeCSSURL }}">{{ end }}
+  <link rel="stylesheet" href="{{ asset "css/components.css" }}">
+  <link rel="stylesheet" href="{{ asset "css/admin.css" }}">
+  {{ if $data.AccentCSSURL }}<link rel="stylesheet" href="{{ $data.AccentCSSURL }}">{{ end }}
+  {{ else }}
+  {{ if $data.OfflineVariant }}<meta name="offline-variant" content="{{ $data.OfflineVariant }}">{{ end }}
+  <meta name="description" content="{{ $data.Description }}">
+  {{ if $data.MetaKeywords }}<meta name="keywords" content="{{ $data.MetaKeywords }}">{{ end }}
+  {{ if $data.MetaAuthor }}<meta name="author" content="{{ $data.MetaAuthor }}">{{ end }}
+  <meta name="robots" content="{{ $data.Robots }}">
+  <link rel="canonical" href="{{ $data.Canonical }}">
+  {{ if $data.Favicon }}<link rel="icon" href="{{ $data.Favicon }}">{{ end }}
+  {{ range $data.ExtraMeta }}<meta {{ if .Property }}property="{{ .Property }}"{{ else }}name="{{ .Name }}"{{ end }} content="{{ .Content }}">{{ end }}
+  {{ range $data.VerificationMeta }}<meta {{ if .Property }}property="{{ .Property }}"{{ else }}name="{{ .Name }}"{{ end }} content="{{ .Content }}">{{ end }}
+  {{ if $data.OpenGraphEnabled }}<meta property="og:title" content="{{ $data.OGTitle }}"><meta property="og:description" content="{{ $data.OGDescription }}">{{ if $data.OGImage }}<meta property="og:image" content="{{ $data.OGImage }}">{{ end }}<meta property="og:type" content="{{ $data.OGType }}"><meta property="og:url" content="{{ $data.Canonical }}"><meta property="og:site_name" content="{{ $data.OGSiteName }}">{{ end }}
+  {{ if $data.TwitterEnabled }}<meta name="twitter:card" content="{{ $data.TwitterCard }}"><meta name="twitter:title" content="{{ $data.OGTitle }}"><meta name="twitter:description" content="{{ $data.OGDescription }}">{{ if $data.OGImage }}<meta name="twitter:image" content="{{ $data.OGImage }}">{{ end }}{{ if $data.TwitterSite }}<meta name="twitter:site" content="{{ $data.TwitterSite }}">{{ end }}{{ if $data.TwitterCreator }}<meta name="twitter:creator" content="{{ $data.TwitterCreator }}">{{ end }}{{ end }}
+  <title>{{ $data.BrandTitle }}{{ if $data.Title }}{{ $data.TitleSeparator }}{{ $data.Title }}{{ end }}</title>
+  <script type="application/ld+json">{{ $data.JSONLD }}</script>
+  <link rel="manifest" href="{{ asset "/manifest.json" }}">
+  <link rel="stylesheet" href="{{ asset "css/common.css" }}"><link rel="stylesheet" href="{{ $data.RuntimeCSSURL }}"><link rel="stylesheet" href="{{ asset "css/components.css" }}"><link rel="stylesheet" href="{{ asset "css/public.css" }}">{{ if $data.AccentCSSURL }}<link rel="stylesheet" href="{{ $data.AccentCSSURL }}">{{ end }}
+  {{ range $data.ExtraStyles }}<link rel="stylesheet" href="{{ . }}">{{ end }}
+  {{ $data.TrackingMarkup }}
+  {{ end }}
+{{ end }}

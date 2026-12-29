@@ -1,0 +1,40 @@
+{{ define "organization-audit" }}
+<section class="section-card" aria-labelledby="org-audit-heading">
+  <h2 id="org-audit-heading">{{ tr .Lang "organization_management.audit.events_title" }}</h2>
+  <form method="get" action="{{ .Path }}" class="grid">
+    <div class="form-group"><label for="org-audit-from">{{ tr .Lang "organization_management.audit.filter_from" }}</label><input class="input" id="org-audit-from" name="from" type="date" value="{{ .OrgAudit.Query.From }}"></div>
+    <div class="form-group"><label for="org-audit-to">{{ tr .Lang "organization_management.audit.filter_to" }}</label><input class="input" id="org-audit-to" name="to" type="date" value="{{ .OrgAudit.Query.To }}"></div>
+    <div class="form-group"><label for="org-audit-event-type">{{ tr .Lang "organization_management.audit.event_type" }}</label><input class="input" id="org-audit-event-type" name="event_type" value="{{ .OrgAudit.Query.EventType }}"></div>
+    <div class="form-group"><label for="org-audit-actor">{{ tr .Lang "organization_management.audit.actor" }}</label><input class="input" id="org-audit-actor" name="actor" value="{{ .OrgAudit.Query.Actor }}"></div>
+    <div class="form-group"><label for="org-audit-target">{{ tr .Lang "organization_management.audit.target" }}</label><input class="input" id="org-audit-target" name="target" value="{{ .OrgAudit.Query.Target }}"></div>
+    <div class="form-group"><label for="org-audit-search">{{ tr .Lang "organization_management.audit.search" }}</label><input class="input" id="org-audit-search" name="q" value="{{ .OrgAudit.Query.Query }}"></div>
+    <button class="btn btn-secondary" type="submit">{{ tr .Lang "organization_management.audit.filter" }}</button>
+  </form>
+  {{ if .OrgAudit.Events }}
+    <div class="table-wrapper">
+      <table class="data-table">
+        <thead><tr><th scope="col">{{ tr .Lang "organization_management.audit.time_utc" }}</th><th scope="col">{{ tr .Lang "organization_management.audit.event" }}</th><th scope="col">{{ tr .Lang "organization_management.audit.actor" }}</th><th scope="col">{{ tr .Lang "organization_management.audit.target" }}</th><th scope="col">{{ tr .Lang "organization_management.audit.details" }}</th></tr></thead>
+        <tbody>{{ range .OrgAudit.Events }}<tr><td>{{ .CreatedAt }}</td><td>{{ .EventType }}</td><td>{{ .Actor }}</td><td>{{ .Target }}</td><td><code class="long-string">{{ .Details }}</code></td></tr>{{ end }}</tbody>
+      </table>
+    </div>
+  {{ else }}
+    <p class="empty-state">{{ tr .Lang "organization_management.audit.empty" }}</p>
+  {{ end }}
+  {{ if .OrgAudit.Next }}<p><a class="btn btn-secondary" href="{{ .Path }}?{{ .OrgAudit.Next }}">{{ tr .Lang "organization_management.audit.next_page" }}</a></p>{{ end }}
+</section>
+<section class="section-card" aria-labelledby="org-audit-export-heading">
+  <h2 id="org-audit-export-heading">{{ tr .Lang "organization_management.audit.export_title" }}</h2>
+  <p>{{ tr .Lang "organization_management.audit.export_description" }}</p>
+  <form method="post" action="{{ .OrgAuditExportAction }}" class="grid">
+    <input type="hidden" name="csrf_token" value="{{ .CSRF }}">
+    <div class="form-group"><label for="org-audit-export-format">{{ tr .Lang "organization_management.audit.format" }}</label><select class="input" id="org-audit-export-format" name="format"><option value="json">JSON</option><option value="csv">CSV</option><option value="pdf">PDF</option></select></div>
+    <input type="hidden" name="from" value="{{ .OrgAudit.Query.From }}">
+    <input type="hidden" name="to" value="{{ .OrgAudit.Query.To }}">
+    <input type="hidden" name="event_type" value="{{ .OrgAudit.Query.EventType }}">
+    <input type="hidden" name="actor" value="{{ .OrgAudit.Query.Actor }}">
+    <input type="hidden" name="target" value="{{ .OrgAudit.Query.Target }}">
+    <input type="hidden" name="q" value="{{ .OrgAudit.Query.Query }}">
+    <button class="btn btn-primary" type="submit">{{ tr .Lang "organization_management.audit.create_export" }}</button>
+  </form>
+</section>
+{{ end }}

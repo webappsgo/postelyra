@@ -1,0 +1,7 @@
+{{ define "base" }}{{ template "admin-route-layout" . }}{{ end }}
+{{ define "content" }}<div class="stack">
+  {{ range .Paragraphs }}<p>{{ . }}</p>{{ end }}
+  {{ template "admin-page-fields" . }}
+  {{ if .Form }}{{ template "admin-route-form" dict "Data" . "Form" .Form "Heading" .SectionTitle "Suffix" "setup" }}{{ end }}
+  {{ if .SecondaryForm }}{{ template "admin-route-form" dict "Data" . "Form" .SecondaryForm "Suffix" "setup-secondary" }}{{ end }}
+</div>{{ end }}

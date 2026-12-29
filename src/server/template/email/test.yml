@@ -1,0 +1,3 @@
+name: "test"
+subject: "[TEST] Email delivery - {app_name}"
+body: "This is a sample test message for {recipient_email}.\n"

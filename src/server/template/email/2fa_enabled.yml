@@ -1,0 +1,3 @@
+name: "2fa_enabled"
+subject: "Two-Factor Authentication Enabled - {app_name}"
+body: "TWO-FACTOR AUTHENTICATION ENABLED\n\nThis email was sent to: {recipient_email}\nAccount: {recipient_username}\nFrom: {app_name} ({fqdn})\n\nTwo-factor authentication was enabled for your account at {timestamp}.\nMethod: {method}\nIP address: {ip}\n\nIf you did not make this change, secure your account at {profile_url} and contact {admin_email}.\n\n{app_name}\n{app_url}\n"

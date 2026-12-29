@@ -1,0 +1,24 @@
+{{ define "base" }}{{ template "admin-route-layout" . }}{{ end }}
+
+{{ define "content" }}
+<div class="stack">
+{{ template "admin-page-fields" . }}
+{{ if .Rows }}
+<section class="section-card" aria-labelledby="fail2ban-filter-title">
+<h2 id="fail2ban-filter-title">{{ tr .Lang "admin_fail2ban.filter_heading" }}</h2>
+<p>{{ tr .Lang "admin_fail2ban.filter_description" }}</p>
+<label for="fail2ban-filter">postelyra.conf</label>
+<textarea class="input copy-value" id="fail2ban-filter" readonly rows="5">{{ index (index .Rows 0) 1 }}</textarea>
+<button class="btn btn-secondary" type="button" data-js-copy data-copied-label="{{ tr .Lang "admin_fail2ban.copied" }}"><span class="copy-text">{{ tr .Lang "admin_fail2ban.copy" }}</span></button>
+<a class="btn btn-secondary" href="{{ internalURL (index .Fields 0).Value }}">{{ tr .Lang "admin_fail2ban.download_filter" }}</a>
+</section>
+<section class="section-card" aria-labelledby="fail2ban-jail-title">
+<h2 id="fail2ban-jail-title">{{ tr .Lang "admin_fail2ban.jail_heading" }}</h2>
+<label for="fail2ban-jail">postelyra.local</label>
+<textarea class="input copy-value" id="fail2ban-jail" readonly rows="5">{{ index (index .Rows 1) 1 }}</textarea>
+<button class="btn btn-secondary" type="button" data-js-copy data-copied-label="{{ tr .Lang "admin_fail2ban.copied" }}"><span class="copy-text">{{ tr .Lang "admin_fail2ban.copy" }}</span></button>
+<a class="btn btn-secondary" href="{{ internalURL (index .Fields 1).Value }}">{{ tr .Lang "admin_fail2ban.download_jail" }}</a>
+</section>
+{{ end }}
+</div>
+{{ end }}

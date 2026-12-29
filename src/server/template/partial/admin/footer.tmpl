@@ -1,0 +1,13 @@
+{{ define "admin-footer" }}
+<footer class="admin-footer">
+  <div class="admin-footer-content">
+    <span class="admin-footer-version"><a class="admin-footer-link" href="{{ .AdminRoot }}/info">{{ if .BrandTitle }}{{ .BrandTitle }}{{ else }}Postelyra{{ end }}{{ if .Version }} {{ .Version }}{{ end }}</a></span>
+    <span class="admin-footer-separator" aria-hidden="true">•</span>
+    <span class="admin-footer-docs"><a class="admin-footer-link" href="https://github.com/webappsgo/postelyra/tree/main/docs" target="_blank" rel="noopener noreferrer">Docs</a></span>
+    <span class="admin-footer-separator" aria-hidden="true">•</span>
+    <span class="admin-footer-status" data-health-status data-status-healthy="{{ tr .Lang "health.status_values.healthy" }}" data-status-degraded="{{ tr .Lang "health.status_values.degraded" }}" data-status-unhealthy="{{ tr .Lang "health.status_values.unhealthy" }}" data-status-maintenance="{{ tr .Lang "health.status_values.maintenance" }}" data-status-shutting-down="{{ tr .Lang "health.status_values.shutting_down" }}">
+      <a href="/server/healthz"><span class="visually-hidden">{{ tr .Lang "health.title" }}: </span><span class="status-indicator {{ if eq .ServerStatusClass "healthy" }}status-ok{{ else if eq .ServerStatusClass "degraded" }}status-warning{{ else }}status-error{{ end }}" aria-hidden="true">●</span><span data-health-status-text>{{ .ServerStatus }}</span></a>
+    </span>
+  </div>
+</footer>
+{{ end }}

@@ -1,0 +1,13 @@
+{{ define "account-subnav" }}
+  <nav class="account-subnav cluster" aria-label="{{ tr .Lang "a11y.primary_navigation" }}">
+    {{ if hasPrefix .Path "/users" }}
+      <a class="account-subnav-link" href="/users/settings"{{ if hasPrefix .Path "/users/settings" }} aria-current="page"{{ end }}>{{ tr .Lang "user_privacy.account_settings" }}</a>
+      <a class="account-subnav-link" href="/users/settings/email"{{ if eq .Path "/users/settings/email" }} aria-current="page"{{ end }}>{{ tr .Lang "site.nav.email_settings" }}</a>
+      <a class="account-subnav-link" href="/users/settings/notifications"{{ if eq .Path "/users/settings/notifications" }} aria-current="page"{{ end }}>{{ tr .Lang "site.nav.notification_settings" }}</a>
+      <a class="account-subnav-link" href="/users/tokens"{{ if eq .Path "/users/tokens" }} aria-current="page"{{ end }}>{{ tr .Lang "user_tokens.title" }}</a>
+    {{ else }}
+      <a class="account-subnav-link" href="/orgs"{{ if eq .Path "/orgs" }} aria-current="page"{{ end }}>{{ tr .Lang "site.nav.organizations" }}</a>
+      {{ if .Parent }}<a class="account-subnav-link" href="{{ .Parent }}"{{ if eq .Path .Parent }} aria-current="page"{{ end }}>{{ .ParentLabel }}</a>{{ end }}
+    {{ end }}
+  </nav>
+{{ end }}

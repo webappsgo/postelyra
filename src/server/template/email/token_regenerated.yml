@@ -1,0 +1,3 @@
+name: "token_regenerated"
+subject: "API Token Regenerated - {app_name}"
+body: "API TOKEN REGENERATED\n\nThis email was sent to: {recipient_email}\nFrom: {app_name} ({fqdn})\n\nAn API token for your account was regenerated at {timestamp}.\n\nIf you did not make this change, review account security at {profile_url} and contact {admin_email}.\n\n{app_name}\n{app_url}\n"

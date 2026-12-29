@@ -1,0 +1,4 @@
+{{ define "site-shell-nav-links" }}
+  {{ if or (ne .Path "/") (and .UsersEnabled (eq .Principal.Kind "guest")) }}<a class="nav-link" href="/"{{ if eq .Path "/" }} aria-current="page"{{ end }}>{{ tr .Lang "site.nav.home" }}</a>{{ end }}
+  {{ if and (eq .Principal.Kind "guest") .UsersEnabled }}<a class="nav-link" href="/server/auth/login"{{ if eq .Path "/server/auth/login" }} aria-current="page"{{ end }}>{{ tr .Lang "auth.login" }}</a>{{ if .RegistrationEnabled }}<a class="nav-link" href="/server/auth/register"{{ if eq .Path "/server/auth/register" }} aria-current="page"{{ end }}>{{ tr .Lang "auth.create_account" }}</a>{{ end }}{{ end }}
+{{ end }}

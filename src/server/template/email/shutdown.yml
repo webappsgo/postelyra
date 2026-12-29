@@ -1,0 +1,3 @@
+name: "shutdown"
+subject: "Server stopped - {app_name}"
+body: "{app_name} stopped at {timestamp}.\nReason: {shutdown_reason}\nUptime: {uptime}\n"

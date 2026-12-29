@@ -1,0 +1,3 @@
+name: "mfa_reminder"
+subject: "Secure Your Account - {app_name}"
+body: "SECURE YOUR ACCOUNT\n\nThis email was sent to: {recipient_email}\nFrom: {app_name} ({fqdn})\n\nAdd multi-factor authentication to your account for improved security.\n\nSet it up at: {mfa_setup_url}\n\nYou can dismiss future reminders in your account preferences: {profile_url}\n\n{app_name}\n{app_url}\n"

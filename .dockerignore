@@ -10,19 +10,20 @@
 .gitlab-ci.yml
 Jenkinsfile
 
-# Runtime volume data (NEVER include in image)
-rootfs/
-
 # Build output (container builds from source)
 binaries/
 releases/
 
 # Tests (not needed in production image)
 tests/
+!tests/
+tests/*
+!tests/check_api_specs.sh
 
 # Documentation (not needed in container)
 docs/
 *.md
+!IDEA.md
 
 # Build files (not needed - build happens inside Docker)
 Makefile
@@ -39,3 +40,10 @@ Makefile
 .aider/
 .ai/
 .windsurf/
+
+# Runtime data (never include the build-time docker/rootfs overlay)
+volumes/
+coverage.out
+*.db
+*.db-shm
+*.db-wal

@@ -34,8 +34,10 @@ uses the logical `app_secrets` table through the measured SQL connection, then
 checks the physical `srv_app_secrets` name on each remote provider. It also
 exercises the server's encrypted `delivery_views` store and consume path through
 two Server instances, checks owner isolation and replay rejection, and verifies
-the physical `srv_delivery_views` name on cluster-capable providers. It does not
-use hosted database credentials. The CI
+the physical `srv_delivery_views` name on cluster-capable providers. It also
+persists avatar metadata through each remote users store and serves a generated
+public avatar variant through the application route. It does not use hosted
+database credentials. The CI
 providers with scheduled workflows run this matrix on their scheduled
 pipeline; run the script manually when changing database drivers, schema, or
 date/time mappings. This suite is intentionally outside `make test` and

@@ -1,0 +1,42 @@
+{{ define "user-tokens-content" }}
+<section class="section-card section-card--flush" aria-labelledby="user-token-list-heading">
+  <h2 class="admin-card-heading" id="user-token-list-heading">{{ .SectionTitle }}</h2>
+  {{ if .UserTokenRows }}
+  <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="user-token-list-heading">
+    <table class="data-table">
+      <thead><tr><th scope="col">{{ tr .Lang "user_tokens.id" }}</th><th scope="col">{{ tr .Lang "user_tokens.name" }}</th><th scope="col">{{ tr .Lang "user_tokens.token" }}</th><th scope="col">{{ tr .Lang "user_tokens.scope" }}</th><th scope="col">{{ tr .Lang "user_tokens.created_at" }}</th><th scope="col">{{ tr .Lang "user_tokens.last_used" }}</th><th scope="col">{{ tr .Lang "user_tokens.expires" }}</th><th scope="col">{{ tr .Lang "user_tokens.actions" }}</th></tr></thead>
+      <tbody>
+      {{ range .UserTokenRows }}
+        <tr>
+          <td>{{ .ID }}</td><td>{{ .Name }}</td><td><code>{{ .Token }}</code></td><td>{{ .Scope }}</td><td>{{ .Created }}</td><td>{{ .Last }}</td><td>{{ .Expiry }}</td>
+          <td class="stack">
+            <button class="btn btn-secondary" type="button" popovertarget="user-token-rotate-{{ .ID }}">{{ tr $.Lang "user_tokens.rotate" }}</button>
+            <div id="user-token-rotate-{{ .ID }}" class="preference-reset-popover" popover>
+              <p>{{ tr $.Lang "user_tokens.rotate_confirm" }}</p>
+              <form method="post" action="/users/tokens/{{ .ID }}/rotate">
+                <input type="hidden" name="csrf_token" value="{{ $.CSRF }}">
+                <button class="btn btn-primary" type="submit">{{ tr $.Lang "user_tokens.rotate" }}</button>
+              </form>
+            </div>
+            <form method="post" action="/users/tokens/{{ .ID }}/delete">
+              <input type="hidden" name="csrf_token" value="{{ $.CSRF }}">
+              <button class="btn btn-danger" type="submit">{{ tr $.Lang "user_tokens.revoke" }}</button>
+            </form>
+          </td>
+        </tr>
+      {{ end }}
+      </tbody>
+    </table>
+  </div>
+  {{ else }}<p class="empty-state">{{ .ListEmpty }}</p>{{ end }}
+</section>
+{{ if .Form }}{{ template "admin-form" dict "Data" . "Form" .Form "Heading" .Form.Submit "Suffix" "primary" }}{{ end }}
+{{ if .OneTimeToken }}
+<section class="section-card" aria-labelledby="one-time-token-heading">
+  <h2 id="one-time-token-heading">{{ tr .Lang "user_tokens.new_token" }}</h2>
+  <p>{{ tr .Lang "user_tokens.copy_once" }}</p>
+  <label for="one-time-token">{{ tr .Lang "user_tokens.token" }}</label>
+  <textarea class="input long-string" id="one-time-token" readonly>{{ .OneTimeToken }}</textarea>
+</section>
+{{ end }}
+{{ end }}

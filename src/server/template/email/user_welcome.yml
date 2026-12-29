@@ -1,0 +1,3 @@
+name: "user_welcome"
+subject: "Welcome to {app_name}"
+body: "WELCOME TO {app_name}\n\nThis email was sent to: {recipient_email}\nFrom: {app_name} ({fqdn})\n\nHello {recipient_username},\n\nWelcome to {app_name}! Your account has been created successfully.\n\nTo get started, log in at:\n\n{login_url}\n\nYou can manage your profile and settings at:\n\n{profile_url}\n\n────────────────────────────────────────────────────────────────────────\nGETTING STARTED\n\n- Complete your profile\n- Enable two-factor authentication for added security\n- Explore the features available to you\n\nIf you have any questions, contact us at {admin_email}.\n────────────────────────────────────────────────────────────────────────\n\n--\n{app_name}\n{app_url}\n"

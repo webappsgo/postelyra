@@ -1,0 +1,3 @@
+name: "startup"
+subject: "Server started - {app_name}"
+body: "{app_name} started at {timestamp}.\nVersion: {version}\nMode: {mode}\n"

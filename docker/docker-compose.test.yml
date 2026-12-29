@@ -1,0 +1,59 @@
+name: postelyra
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "5m"
+    max-file: "1"
+
+services:
+  postelyra:
+    image: ${POSTELYRA_TEST_IMAGE:-ghcr.io/webappsgo/postelyra:devel}
+    container_name: postelyra-app
+    hostname: postelyra
+    restart: "no"
+    pull_policy: never
+    logging: *default-logging
+    environment:
+      DEBUG: true
+      MODE: development
+      PORT: 80
+      TZ: ${TZ:-America/New_York}
+      CACHE_URL: valkey://postelyra-cache:6379
+    volumes:
+      - ./volumes/config:/config:z
+      - ./volumes/data:/data:z
+    ports:
+      - "172.17.0.1:${TEST_HOST_PORT}:80"
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/postelyra", "--status"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 90s
+    depends_on:
+      postelyra-cache:
+        condition: service_healthy
+    networks:
+      - postelyra
+
+  postelyra-cache:
+    image: valkey/valkey:alpine
+    container_name: postelyra-cache
+    restart: "no"
+    logging: *default-logging
+    tmpfs:
+      - /data
+    healthcheck:
+      test: ["CMD-SHELL", "valkey-cli ping || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    networks:
+      - postelyra
+
+networks:
+  postelyra:
+    name: postelyra
+    driver: bridge

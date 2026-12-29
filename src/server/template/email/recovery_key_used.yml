@@ -1,0 +1,3 @@
+name: "recovery_key_used"
+subject: "Recovery Key Used - {app_name}"
+body: "RECOVERY KEY USED\n\nThis email was sent to: {recipient_email}\nAccount: {recipient_username}\nFrom: {app_name} ({fqdn})\n\nA recovery key was used to sign in at {timestamp}. {keys_remaining} recovery keys remain.\nIP address: {ip}\n\nIf you did not make this change, review your two-factor settings: {regeneration_link}\nContact {admin_email} if you need help.\n\n{app_name}\n{app_url}\n"

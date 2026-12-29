@@ -1,0 +1,234 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md', 'docs/**', '.claude/**']
+  pull_request:
+    branches: [main]
+    paths-ignore: ['**.md', 'docs/**', '.claude/**']
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+    inputs:
+      run_e2e:
+        description: Run the optional browser end-to-end suite
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+env:
+  CGO_ENABLED: "0"
+
+concurrency:
+  group: ${{ gitea.workflow }}-${{ gitea.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    if: gitea.event_name != 'schedule'
+    runs-on: ubuntu-26.04
+    container:
+      image: casjaysdev/go:latest
+      options: "--user 0:0"
+    env:
+      PROJECT_TMP_DIR: /root/.local/tmp/webappsgo/postelyra
+      GOMODCACHE: /root/.local/tmp/webappsgo/postelyra/go/mod
+      GOCACHE: /root/.local/tmp/webappsgo/postelyra/go/build
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: mkdir -p "$PROJECT_TMP_DIR/go/mod" "$PROJECT_TMP_DIR/go/build" "$PROJECT_TMP_DIR/runs"
+      - run: go vet ./...
+      - run: staticcheck ./...
+      - run: golangci-lint run ./...
+      - run: shellcheck scripts/*.sh tests/*.sh
+      - run: shfmt -d -i 2 -ci scripts/*.sh tests/*.sh
+
+  test:
+    if: gitea.event_name != 'schedule'
+    runs-on: ubuntu-26.04
+    container:
+      image: casjaysdev/go:latest
+      options: "--user 0:0"
+    env:
+      CGO_ENABLED: "0"
+      PROJECT_TMP_DIR: /root/.local/tmp/webappsgo/postelyra
+      GOMODCACHE: /root/.local/tmp/webappsgo/postelyra/go/mod
+      GOCACHE: /root/.local/tmp/webappsgo/postelyra/go/build
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: mkdir -p "$PROJECT_TMP_DIR/go/mod" "$PROJECT_TMP_DIR/go/build" "$PROJECT_TMP_DIR/runs"
+      - name: Run tests with coverage
+        run: |
+          COVDIR=$(mktemp -d "$PROJECT_TMP_DIR/runs/postelyra-XXXXXX")
+          mkdir -p "$COVDIR/data" "$COVDIR/generated-api"
+          echo "COVDIR=$COVDIR" >> "$GITEA_ENV"
+          bash tests/check_api_specs.sh
+          TMPDIR="$COVDIR" go test -p=1 -cover ./... -args -test.gocoverdir="$COVDIR/data"
+          go tool covdata textfmt -i="$COVDIR/data" -o="$COVDIR/coverage.out"
+      - name: Enforce coverage threshold
+        run: |
+          THRESHOLD=60
+          PCT=$(go tool cover -func="$COVDIR/coverage.out" | awk '/^total:/ {gsub("%","",$3); print int($3)}')
+          if [ "$PCT" -lt "$THRESHOLD" ]; then
+            echo "::error::coverage $PCT% < threshold $THRESHOLD%"
+            exit 1
+          fi
+
+  build:
+    if: gitea.event_name != 'schedule'
+    needs: [lint, test]
+    runs-on: ubuntu-26.04
+    container:
+      image: casjaysdev/go:latest
+      options: "--user 0:0"
+    env:
+      CGO_ENABLED: "0"
+      PROJECT_TMP_DIR: /root/.local/tmp/webappsgo/postelyra
+      GOMODCACHE: /root/.local/tmp/webappsgo/postelyra/go/mod
+      GOCACHE: /root/.local/tmp/webappsgo/postelyra/go/build
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: mkdir -p "$PROJECT_TMP_DIR/go/mod" "$PROJECT_TMP_DIR/go/build" "$PROJECT_TMP_DIR/runs"
+      - name: Compile Go packages
+        run: go build -buildvcs=false ./...
+
+  license-check:
+    if: gitea.event_name != 'schedule'
+    runs-on: ubuntu-26.04
+    container:
+      image: casjaysdev/go:latest
+      options: "--user 0:0"
+    env:
+      PROJECT_TMP_DIR: /root/.local/tmp/webappsgo/postelyra
+      GOMODCACHE: /root/.local/tmp/webappsgo/postelyra/go/mod
+      GOCACHE: /root/.local/tmp/webappsgo/postelyra/go/build
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: mkdir -p "$PROJECT_TMP_DIR/go/mod" "$PROJECT_TMP_DIR/go/build" "$PROJECT_TMP_DIR/runs"
+      - name: Reject copyleft dependencies
+        run: |
+          IGNORE=$(awk 'NF && $1 !~ /^#/ { printf " --ignore %s", $1 }' .github/license-overrides.txt 2>/dev/null || true)
+          read -r -a ignore_args <<< "$IGNORE"
+          licenses=$(go-licenses csv ./src/... "${ignore_args[@]}")
+          licenses="$licenses"$'\n'"$(awk 'NF && $1 !~ /^#/ { print $1 "," $2 }' .github/license-overrides.txt 2>/dev/null || true)"
+          if echo "$licenses" | grep -iE 'GPL|AGPL|LGPL'; then
+            echo "::error::Copyleft dependency license detected in shipped source packages."
+            exit 1
+          fi
+
+  vuln-scan:
+    runs-on: ubuntu-26.04
+    container:
+      image: casjaysdev/go:latest
+      options: "--user 0:0"
+    env:
+      PROJECT_TMP_DIR: /root/.local/tmp/webappsgo/postelyra
+      GOMODCACHE: /root/.local/tmp/webappsgo/postelyra/go/mod
+      GOCACHE: /root/.local/tmp/webappsgo/postelyra/go/build
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: mkdir -p "$PROJECT_TMP_DIR/go/mod" "$PROJECT_TMP_DIR/go/build" "$PROJECT_TMP_DIR/runs"
+      - run: govulncheck ./...
+
+  workflow-policy:
+    runs-on: ubuntu-26.04
+    container:
+      image: casjaysdev/go:latest
+      options: "--user 0:0"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Require immutable action references
+        run: |
+          if grep -RnE '^[[:space:]]*pull_request_target[[:space:]]*:|^[[:space:]]*on:[[:space:]]*\[[^]]*pull_request_target' .github/workflows/ .gitea/workflows/ .forgejo/workflows/; then
+            echo "::error::pull_request_target is forbidden for untrusted code paths"
+            exit 1
+          fi
+          bad=$(grep -RnE '^[[:space:]]*-[[:space:]]*uses:[[:space:]]*' .github/ .gitea/ .forgejo/ 2>/dev/null | grep -vE '@[0-9a-f]{40}([[:space:]]|$)' || true)
+          if [ -n "$bad" ]; then echo "unpinned actions found:"; echo "$bad"; exit 1; fi
+
+  secret-scan:
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Pick the scan scope
+        id: scope
+        env:
+          EVENT_NAME: ${{ gitea.event_name }}
+          PR_BASE: ${{ gitea.event.pull_request.base.sha }}
+          PR_HEAD: ${{ gitea.event.pull_request.head.sha }}
+          PUSH_BEFORE: ${{ gitea.event.before }}
+          PUSH_AFTER: ${{ gitea.event.after }}
+        run: |
+          ZERO=0000000000000000000000000000000000000000
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            {
+              echo "base=$PR_BASE"
+              echo "head=$PR_HEAD"
+              echo "results=verified,unknown"
+            } >> "$GITEA_OUTPUT"
+          elif [ "$EVENT_NAME" = "push" ] && [ "$PUSH_BEFORE" != "$ZERO" ]; then
+            {
+              echo "base=$PUSH_BEFORE"
+              echo "head=$PUSH_AFTER"
+              echo "results=verified,unknown"
+            } >> "$GITEA_OUTPUT"
+          else
+            echo "results=verified" >> "$GITEA_OUTPUT"
+          fi
+      - uses: trufflesecurity/trufflehog@b2b0a92070f206ab7b5a1105d82a7f2f48d92341 # v3.99.0
+        with:
+          base: ${{ steps.scope.outputs.base }}
+          head: ${{ steps.scope.outputs.head }}
+          extra_args: --results=${{ steps.scope.outputs.results }} --exclude-paths=.github/trufflehog-exclude.txt
+
+  image-scan:
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Build image for scanning
+        run: docker build -t postelyra:ci -f docker/Dockerfile .
+      - name: Build development and all-in-one images for validation
+        run: |
+          docker build -t postelyra:devel -f docker/Dockerfile.dev .
+          docker build -t postelyra:aio -f docker/Dockerfile.aio .
+      - name: Check image startup and Tor health
+        run: |
+          bash tests/image.sh postelyra:ci
+          bash tests/image.sh postelyra:devel
+          bash tests/image.sh postelyra:aio
+      - name: Run Docker integration and browser suites
+        run: |
+          bash tests/docker.sh
+      - name: Scan image
+        run: timeout -k 30 3600 docker run --rm --no-healthcheck --name "postelyra-$(tr -dc a-z0-9 </dev/urandom | head -c8)" --memory=4g --cpus=2 --cpu-shares=256 -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.70.0 image --exit-code 1 --severity CRITICAL,HIGH postelyra:ci
+
+  database-compatibility:
+    if: gitea.event_name == 'schedule'
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check disposable SQL database compatibility
+        run: bash tests/database_compatibility.sh
+
+  browser-e2e:
+    if: github.event_name == 'workflow_dispatch' && inputs.run_e2e
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Run optional browser suite
+        env:
+          PROJECT_TMP_DIR: ${{ runner.temp }}/webappsgo/postelyra
+        run: bash tests/e2e.sh
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: failure()
+        with:
+          name: postelyra-browser-e2e-failure
+          path: ${{ runner.temp }}/webappsgo/postelyra/runs/postelyra-e2e-*
+          if-no-files-found: warn
+          retention-days: 7

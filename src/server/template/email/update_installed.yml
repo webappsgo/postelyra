@@ -1,0 +1,3 @@
+name: "update_installed"
+subject: "Update Installed - {app_name}"
+body: "The update was installed successfully at {timestamp}.\nPrevious version: {previous_version}\nNew version: {new_version}\n"

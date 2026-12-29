@@ -1,0 +1,3 @@
+name: "recovery_keys_low"
+subject: "Recovery Keys Running Low - {app_name}"
+body: "RECOVERY KEYS RUNNING LOW\n\nThis email was sent to: {recipient_email}\nAccount: {recipient_username}\nFrom: {app_name} ({fqdn})\n\nOnly {keys_remaining} recovery keys remain after a key was used. Generate a replacement set: {regeneration_link}\n\n{app_name}\n{app_url}\n"

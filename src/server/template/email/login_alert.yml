@@ -1,0 +1,3 @@
+name: "login_alert"
+subject: "New Login Detected - {app_name}"
+body: "NEW LOGIN DETECTED\n\nThis email was sent to: {recipient_email}\nAccount: {recipient_username}\nFrom: {app_name} ({fqdn})\n\nA new sign-in to your account was detected at {time}.\nIP address: {ip}\nLocation: {location}\nDevice: {device}\n\nIf you did not sign in, secure your account at {profile_url} and contact {admin_email}.\n\n{app_name}\n{app_url}\n"

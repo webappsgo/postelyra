@@ -1,0 +1,10 @@
+# Unknown classifications reviewed against the upstream license sources listed
+# in LICENSE.md and module LICENSE files from the pinned Go module cache.
+github.com/alibabacloud-go/alibabacloud-gateway-pop Apache-2.0 @webappsgo reviewed upstream LICENSE 2026-12-01
+github.com/alibabacloud-go/darabonba-array Apache-2.0 @webappsgo reviewed upstream LICENSE 2026-12-01
+github.com/alibabacloud-go/darabonba-encode-util Apache-2.0 @webappsgo reviewed upstream LICENSE 2026-12-01
+github.com/alibabacloud-go/darabonba-map Apache-2.0 @webappsgo reviewed upstream LICENSE 2026-12-01
+github.com/alibabacloud-go/darabonba-signature-util Apache-2.0 @webappsgo reviewed upstream LICENSE 2026-12-01
+github.com/alibabacloud-go/darabonba-string Apache-2.0 @webappsgo reviewed upstream README license statement 2026-12-01
+github.com/alibabacloud-go/endpoint-util Apache-2.0 @webappsgo reviewed upstream LICENSE 2026-12-01
+modernc.org/mathutil BSD-3-Clause @webappsgo reviewed pinned module LICENSE 2026-12-01

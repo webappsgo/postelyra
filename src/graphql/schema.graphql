@@ -1,0 +1,394 @@
+schema {
+  query: Query
+}
+
+type About {
+  description: String!
+  features: [String]
+  name: String!
+  version: String!
+}
+
+type ApiRoot {
+  agentMinVersion: String!
+  agentVersions: [ApiRootAgentVersionsEntry]!
+  api: ApiRootApi!
+  cliMinVersion: String!
+  cliVersions: [ApiRootCliVersionsEntry]!
+  i2p: String
+  name: String!
+  onion: String
+  urls: [String]!
+  version: String!
+}
+
+type ApiRootAgentVersionsEntry {
+  key: String!
+  value: [ApiRootAgentVersionsValueEntry]
+}
+
+type ApiRootAgentVersionsValueEntry {
+  key: String!
+  value: String
+}
+
+type ApiRootApi {
+  currentVersion: String!
+}
+
+type ApiRootCliVersionsEntry {
+  key: String!
+  value: [ApiRootCliVersionsValueEntry]
+}
+
+type ApiRootCliVersionsValueEntry {
+  key: String!
+  value: String
+}
+
+type Autodiscover {
+  agentMinVersion: String!
+  agentVersions: [AutodiscoverAgentVersionsEntry]!
+  api: AutodiscoverApi!
+  cliMinVersion: String!
+  cliVersions: [AutodiscoverCliVersionsEntry]!
+  i2p: String
+  name: String!
+  onion: String
+  urls: [String]!
+  version: String!
+}
+
+type AutodiscoverAgentVersionsEntry {
+  key: String!
+  value: [AutodiscoverAgentVersionsValueEntry]
+}
+
+type AutodiscoverAgentVersionsValueEntry {
+  key: String!
+  value: String
+}
+
+type AutodiscoverApi {
+  currentVersion: String!
+}
+
+type AutodiscoverCliVersionsEntry {
+  key: String!
+  value: [AutodiscoverCliVersionsValueEntry]
+}
+
+type AutodiscoverCliVersionsValueEntry {
+  key: String!
+  value: String
+}
+
+type ContactForm {
+  abuseEmail: String!
+  captcha: ContactFormCaptcha!
+  fields: [ContactFormFieldsItem]!
+  formToken: String!
+  securityId: String
+  securityUrl: String!
+  types: [ContactFormTypesItem]!
+}
+
+type ContactFormCaptcha {
+  captchaId: String
+  fallback: ContactFormCaptchaFallback
+  provider: String!
+  question: String
+  siteKey: String
+}
+
+type ContactFormCaptchaFallback {
+  captchaId: String!
+  provider: String!
+  question: String!
+}
+
+type ContactFormFieldsItem {
+  label: String
+  maxLength: Int
+  maxLengthWhen: [ContactFormFieldsItemMaxLengthWhenItem]
+  name: String!
+  options: [String]
+  required: Boolean!
+  requiredWhen: ContactFormFieldsItemRequiredWhen
+  type: String!
+}
+
+type ContactFormFieldsItemMaxLengthWhenItem {
+  maxLength: Int!
+  prefix: String!
+}
+
+type ContactFormFieldsItemRequiredWhen {
+  equals: String
+  field: String!
+  in: [String]
+}
+
+type ContactFormTypesItem {
+  label: String!
+  value: String!
+}
+
+type Health {
+  build: HealthBuild
+  checks: [HealthCheck!]
+  cluster: HealthCluster
+  features: HealthFeatures
+  goVersion: String
+  maintenance: HealthMaintenance
+  mode: String
+  pendingRestart: Boolean
+  project: HealthProject
+  publicIps: HealthPublicIPs
+  restartReason: [String]
+  stats: [HealthStat!]
+  status: String
+  timestamp: String
+  uptime: String
+  version: String
+}
+
+type HealthBuild {
+  commit: String
+  date: String
+}
+
+type HealthCache {
+  fallback: Boolean
+}
+
+type HealthCheck {
+  message: String!
+  name: String!
+  status: String!
+}
+
+type HealthCluster {
+  enabled: Boolean
+  nodeCount: Int
+  nodes: [String]
+  primary: String
+  role: String
+  status: String
+}
+
+type HealthFeatures {
+  cache: HealthCache
+  customDomains: Boolean
+  geoip: String
+  i2p: HealthNetwork
+  multiUser: Boolean
+  organizations: Boolean
+  tor: HealthNetwork
+}
+
+type HealthMaintenance {
+  message: String
+  reason: String
+  selfHealing: HealthSelfHealing
+  since: String
+}
+
+type HealthNetwork {
+  enabled: Boolean
+  hostname: String
+  provider: String
+  running: Boolean
+  state: String
+  status: String
+}
+
+type HealthProject {
+  description: String
+  name: String
+  tagline: String
+}
+
+type HealthPublicIPs {
+  ipv4: String
+  ipv6: String
+  lastChecked: String
+}
+
+type HealthSelfHealing {
+  attempts: Int
+  enabled: Boolean
+  exhausted: Boolean
+  lastAttempt: String
+  nextAttempt: String
+}
+
+type HealthStat {
+  name: String!
+  value: Int
+}
+
+type McpHelpEntry {
+  key: String!
+  value: String
+}
+
+type OrgMembersItem {
+  avatar: [OrgMembersItemAvatarEntry]
+  displayName: String
+  joinedAt: String!
+  memberId: Int!
+  profileVisibility: String!
+  role: String!
+  username: String!
+}
+
+type OrgMembersItemAvatarEntry {
+  key: String!
+  value: String
+}
+
+type OrganizationProfile {
+  avatar: OrganizationProfileAvatar!
+  createdAt: String!
+  description: String!
+  id: Int!
+  location: String
+  memberCount: Int!
+  name: String!
+  slug: String!
+  visibility: String!
+  website: String
+  yourRole: String
+}
+
+type OrganizationProfileAvatar {
+  type: String!
+  urls: [OrganizationProfileAvatarUrlsEntry]!
+}
+
+type OrganizationProfileAvatarUrlsEntry {
+  key: String!
+  value: String
+}
+
+type Query {
+  "Get API discovery and public server origins"
+  apiRoot: ApiRoot
+  "Discover public API and client update information"
+  autodiscover: Autodiscover
+  "Get the report form definition and challenge"
+  contactForm(securityId: String, type: String): ContactForm
+  "Get server health and component status"
+  health: Health
+  "Get MCP connection guidance and available tools"
+  mcpHelp: [McpHelpEntry]
+  "List visible members of a public organization or all members for an organization member"
+  orgMembers(slug: String!): [OrgMembersItem]
+  "Get a public organization profile or a member-visible private profile"
+  organizationProfile(slug: String!): OrganizationProfile
+  "Get public security reporting channels"
+  securityOverview: SecurityOverview
+  "Get the coordinated disclosure policy"
+  securityPolicy: SecurityPolicy
+  "List public security acknowledgments"
+  securityThanks: SecurityThanks
+  "Get server application information"
+  serverAbout: About!
+  "Get the data protection officer contact and privacy URL"
+  serverDPO: ServerDPO
+  "Get server help and operating guidance"
+  serverHelp: ServerHelp
+  "Get the server privacy information"
+  serverPrivacy: ServerPrivacy
+  "Get the server terms of use"
+  serverTerms: ServerTerms
+  "Get server version and build information"
+  serverVersion: Version
+  "Validate a Server Admin invitation"
+  validateServerAdminInvite(token: String!): ValidateServerAdminInvite
+}
+
+type SecurityOverview {
+  contacts: [SecurityOverviewContactsItem]!
+  expires: String!
+  pgp: SecurityOverviewPgp!
+  policyUrl: String!
+  reportUrl: String!
+  thanksUrl: String!
+}
+
+type SecurityOverviewContactsItem {
+  type: String!
+  value: String!
+}
+
+type SecurityOverviewPgp {
+  available: Boolean!
+  fingerprint: String
+  url: String
+}
+
+type SecurityPolicy {
+  policy: String!
+}
+
+type SecurityThanks {
+  entries: [SecurityThanksEntriesItem]
+}
+
+type SecurityThanksEntriesItem {
+  credit: String!
+  handle: String
+  severity: String!
+  year: String!
+}
+
+type ServerDPO {
+  email: String!
+  name: String!
+  privacyUrl: String
+}
+
+type ServerHelp {
+  content: String!
+  format: String!
+  pages: [ServerHelpPagesItem]!
+  title: String!
+}
+
+type ServerHelpPagesItem {
+  path: String!
+  title: String!
+}
+
+type ServerPrivacy {
+  description: String!
+  items: [String]!
+  lead: String!
+  paragraphs: [String]!
+  section: String!
+  title: String!
+}
+
+type ServerTerms {
+  description: String!
+  items: [String]!
+  lead: String!
+  paragraphs: [String]!
+  section: String!
+  title: String!
+}
+
+type ValidateServerAdminInvite {
+  expiresAt: String
+  valid: Boolean
+}
+
+type Version {
+  buildDate: String!
+  commit: String!
+  goVersion: String!
+  platform: String!
+  version: String!
+}

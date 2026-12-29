@@ -1,0 +1,9 @@
+{{ define "base" }}{{ template "admin-route-layout" . }}{{ end }}
+
+{{ define "admin-page-cards" }}{{ range .Cards }}<section class="section-card" aria-labelledby="admin-card-{{ .ID }}"><h2 id="admin-card-{{ .ID }}">{{ if .URL }}<a class="page-admin-card-link" href="{{ internalURL .URL }}">{{ .Title }}</a>{{ else }}{{ .Title }}{{ end }}</h2>{{ range .Body }}<p>{{ . }}</p>{{ end }}{{ if .Fields }}<dl class="info-list">{{ range .Fields }}<div><dt>{{ .Label }}</dt><dd>{{ .Value }}</dd></div>{{ end }}</dl>{{ end }}{{ if .PostAction }}<form method="post" action="{{ .PostAction }}" class="stack"><input type="hidden" name="csrf_token" value="{{ $.CSRF }}"><input type="hidden" name="operation" value="{{ .PostOp }}"><input type="hidden" name="invite_id" value="{{ .PostValue }}"><button class="btn btn-danger" type="submit">{{ .PostLabel }}</button></form>{{ end }}</section>{{ end }}{{ end }}
+
+{{ define "content" }}
+<div class="stack">
+{{ if .AdminNotifications }}<ul class="page-admin-notification-list">{{ range .AdminNotifications }}<li class="page-admin-notification-item"><span class="page-admin-notification-type">{{ .Type }}</span><h2 class="page-admin-notification-title">{{ if .Link }}<a href="{{ .Link }}">{{ .Title }}</a>{{ else }}{{ .Title }}{{ end }}</h2><p>{{ .Message }}</p><time datetime="{{ .CreatedAtISO }}">{{ .RelativeTime }}</time>{{ if not .Read }}<form method="post" action="{{ $.Path }}/{{ .ID }}/read"><input type="hidden" name="csrf_token" value="{{ $.CSRF }}"><button class="btn btn-secondary" type="submit">{{ tr $.Lang "server_admin.notifications.mark_read" }}</button></form>{{ end }}</li>{{ end }}</ul>{{ else }}<p class="empty-state">{{ tr .Lang "server_admin.notifications.empty" }}</p>{{ end }}
+</div>
+{{ end }}

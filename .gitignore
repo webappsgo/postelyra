@@ -1,5 +1,4 @@
-# gitignore default template
-# Disable reminder in prompt
+# gitignore created on 11/24/26 at 15:49
 ignoredirmessage
 
 # ignore .build_failed files
@@ -108,7 +107,7 @@ binaries/
 releases/
 
 # Runtime volume data (NEVER commit)
-rootfs/
+/rootfs/
 
 # IDE
 .idea/
@@ -116,7 +115,6 @@ rootfs/
 *.swp
 *.swo
 
-# AI config directories (regenerated from AI.md rules, not committed)
 # Team AI config is committed; only personal overrides, cache and locks are ignored
 .claude/settings.local.json
 .claude/*.lock
@@ -125,8 +123,10 @@ rootfs/
 .claude/history.jsonl
 .cursor/settings.json
 .windsurf/settings.json
-.aider/
-.ai/
+# Personal Aider overrides only; team conventions are committed.
+.aider/*.local.md
+# Personal generic AI overrides only; shared rules are committed.
+.ai/*.local.md
 
 # Claude Code personal files (always gitignored)
 CLAUDE.local.md
@@ -134,6 +134,8 @@ CLAUDE.local.md
 # Go
 # go.sum is REQUIRED in the repo per AI.md "Allowed Root Files" - never ignore it
 vendor/
+!src/server/static/vendor/
+!src/server/static/vendor/**
 
 # Mail server binary (built output)
 /mail

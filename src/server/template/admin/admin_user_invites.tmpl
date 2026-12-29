@@ -1,0 +1,9 @@
+{{ define "base" }}{{ template "admin-route-layout" . }}{{ end }}
+{{ define "content" }}<div class="stack">
+  <section class="section-card section-card--flush" aria-labelledby="user-invites-heading">
+    <h2 id="user-invites-heading">Invitations</h2>
+    {{ if .InviteRows }}<div class="table-wrapper" tabindex="0" role="region" aria-labelledby="user-invites-heading"><table class="data-table"><thead><tr><th scope="col">Username</th><th scope="col">Expires</th><th scope="col">Uses</th><th scope="col">Status</th><th scope="col">Action</th></tr></thead><tbody>{{ range .InviteRows }}<tr><td>{{ .Username }}</td><td>{{ .ExpiresAt }}</td><td>{{ .Uses }}</td><td>{{ .Status }}</td><td>{{ if eq .Status "active" }}<form method="post" action="{{ internalURL .RevokePath }}"><input type="hidden" name="csrf_token" value="{{ $.CSRF }}"><button class="btn btn-danger" type="submit">Revoke</button></form>{{ end }}</td></tr>{{ end }}</tbody></table></div>{{ else }}<p class="empty-state">{{ .ListEmpty }}</p>{{ end }}
+  </section>
+  {{ if .Form }}{{ template "admin-route-form" dict "Data" . "Form" .Form "Heading" .SectionTitle "Suffix" "invite" }}{{ end }}
+  {{ if .OneTimeURL }}<section class="section-card"><h2>Invitation created</h2><p>{{ .OneTimeExpires }}</p><code class="copy-value long-string">{{ .OneTimeURL }}</code></section>{{ end }}
+</div>{{ end }}

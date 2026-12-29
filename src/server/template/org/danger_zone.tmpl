@@ -1,0 +1,47 @@
+{{ define "organization-danger-zone" }}
+<section class="org-danger-zone" id="danger" aria-labelledby="org-danger-heading">
+  <h2 id="org-danger-heading">{{ tr .Lang "organization_management.danger.title" }}</h2>
+  <p>{{ tr .Lang "organization_management.danger.warning" }}</p>
+  <section class="org-danger-action" aria-labelledby="org-transfer-heading">
+    <h3 id="org-transfer-heading">{{ tr .Lang "organization_management.danger.transfer_title" }}</h3>
+    <p>{{ tr .Lang "organization_management.danger.transfer_description" }}</p>
+    <form method="post" action="{{ .OrgDangerZone.Action }}" class="stack">
+      <input type="hidden" name="csrf_token" value="{{ .CSRF }}">
+      <input type="hidden" name="operation" value="transfer-ownership">
+      <div class="form-group">
+        <label for="org-transfer-member">{{ tr .Lang "organization_management.danger.transfer_member" }}</label>
+        <select class="input" id="org-transfer-member" name="member_id" required>
+          <option value="">{{ tr .Lang "organization_management.danger.choose_member" }}</option>
+          {{ range .OrgDangerZone.Members }}<option value="{{ .ID }}">{{ .Username }}</option>{{ end }}
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="org-transfer-password">{{ tr .Lang "organization_management.danger.password" }}</label>
+        <input class="input" id="org-transfer-password" name="password" type="password" autocomplete="current-password" required>
+      </div>
+      <label class="org-danger-confirm" for="org-confirm-transfer">
+        <input class="check-box org-danger-confirm-input" id="org-confirm-transfer" name="confirm_transfer" type="checkbox" value="yes" required>
+        {{ tr .Lang "organization_management.danger.transfer_confirm" }}
+      </label>
+      <button class="btn btn-danger" type="submit">{{ tr .Lang "organization_management.danger.transfer_submit" }}</button>
+    </form>
+  </section>
+  <section class="org-danger-action" aria-labelledby="org-delete-heading">
+    <h3 id="org-delete-heading">{{ tr .Lang "organization_management.danger.delete_title" }}</h3>
+    <p>{{ tr .Lang "organization_management.danger.delete_description" }}</p>
+    <form method="post" action="{{ .OrgDangerZone.Action }}" class="stack">
+      <input type="hidden" name="csrf_token" value="{{ .CSRF }}">
+      <input type="hidden" name="operation" value="delete-organization">
+      <div class="form-group">
+        <label for="org-delete-name">{{ tr .Lang "organization_management.danger.type_name" }}</label>
+        <input class="input" id="org-delete-name" name="confirm_name" type="text" autocomplete="off" required>
+      </div>
+      <div class="form-group">
+        <label for="org-delete-password">{{ tr .Lang "organization_management.danger.password" }}</label>
+        <input class="input" id="org-delete-password" name="password" type="password" autocomplete="current-password" required>
+      </div>
+      <button class="btn btn-danger" type="submit">{{ tr .Lang "organization_management.danger.delete_submit" }}</button>
+    </form>
+  </section>
+</section>
+{{ end }}

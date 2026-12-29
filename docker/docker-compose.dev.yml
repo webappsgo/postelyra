@@ -1,0 +1,39 @@
+name: postelyra
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "5m"
+    max-file: "1"
+
+services:
+  postelyra:
+    image: ghcr.io/webappsgo/postelyra:devel
+    container_name: postelyra-app
+    hostname: postelyra
+    restart: always
+    pull_policy: always
+    logging: *default-logging
+    environment:
+      DEBUG: true
+      MODE: development
+      PORT: 80
+      TZ: ${TZ:-America/New_York}
+    volumes:
+      - ./volumes/config:/config
+      - ./volumes/data:/data
+    ports:
+      - "172.17.0.1:${DEV_HOST_PORT:-64580}:80"
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/postelyra", "--status"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 90s
+    networks:
+      - postelyra
+
+networks:
+  postelyra:
+    name: postelyra
+    external: false

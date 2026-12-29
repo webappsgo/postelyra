@@ -1,0 +1,14 @@
+{{ define "base" }}{{ template "admin-route-layout" . }}{{ end }}
+{{ define "content" }}
+<div class="stack">
+  {{ range .Paragraphs }}<p>{{ . }}</p>{{ end }}
+  {{ template "admin-page-fields" . }}
+  {{ template "admin-page-table" . }}
+  {{ template "admin-page-cards" . }}
+  {{ if .Form }}{{ template "admin-route-form" dict "Data" . "Form" .Form "Heading" .SectionTitle "Suffix" "primary" }}{{ end }}
+  {{ if .SecondaryForm }}{{ template "admin-route-form" dict "Data" . "Form" .SecondaryForm "Suffix" "secondary" }}{{ end }}
+  {{ if .TertiaryForm }}{{ template "admin-route-form" dict "Data" . "Form" .TertiaryForm "Suffix" "tertiary" }}{{ end }}
+  {{ if .QuaternaryForm }}{{ template "admin-route-form" dict "Data" . "Form" .QuaternaryForm "Suffix" "quaternary" }}{{ end }}
+  {{ range $index, $form := .AdditionalForms }}{{ template "admin-route-form" dict "Data" $ "Form" $form "Suffix" (printf "additional-%d" $index) }}{{ end }}
+</div>
+{{ end }}

@@ -18,9 +18,22 @@ func isColumnExistsError(err error) bool {
 		return false
 	}
 	msg := err.Error()
-	return strings.Contains(msg, "duplicate column") || // SQLite
-		strings.Contains(msg, "already exists") || // PostgreSQL
-		strings.Contains(msg, "Duplicate column name") // MySQL
+	return strings.Contains(msg, "duplicate column") ||
+		strings.Contains(msg, "already exists") ||
+		strings.Contains(msg, "Duplicate column name") ||
+		strings.Contains(msg, "Column names in each table must be unique")
+}
+
+func isUniqueConstraintError(err error) bool {
+	if err == nil {
+		return false
+	}
+	message := strings.ToLower(err.Error())
+	return strings.Contains(message, "unique constraint failed") ||
+		strings.Contains(message, "duplicate key value violates unique constraint") ||
+		strings.Contains(message, "unique key constraint") ||
+		strings.Contains(message, "duplicate key") ||
+		strings.Contains(message, "duplicate entry")
 }
 
 // isSerializationError checks if error is serialization failure (for retry logic)

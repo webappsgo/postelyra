@@ -1,0 +1,20 @@
+{{ define "about-content" }}
+<article class="stack" data-page="about">
+  {{ if .Paragraphs }}<section class="section-card" aria-labelledby="about-description-heading">
+    <h2 id="about-description-heading">{{ if .SectionTitle }}{{ .SectionTitle }}{{ else }}{{ tr .Lang "public_pages.overview" }}{{ end }}</h2>
+    {{ range .Paragraphs }}<p>{{ . }}</p>{{ end }}
+  </section>{{ end }}
+  {{ if .Items }}<section class="section-card" aria-labelledby="about-features-heading">
+    <h2 id="about-features-heading">{{ tr .Lang "public_pages.about_features_title" }}</h2>
+    <ul class="stack">{{ range .Items }}<li>{{ . }}</li>{{ end }}</ul>
+  </section>{{ end }}
+  {{ range .Cards }}<section class="section-card" id="{{ .ID }}" aria-labelledby="about-card-{{ .ID }}">
+    <h2 id="about-card-{{ .ID }}"{{ if hasPrefix .ID "mail-message-" }} class="long-string"{{ end }}>{{ .Title }}</h2>
+    {{ range .Body }}<p>{{ . }}</p>{{ end }}
+    {{ if .Fields }}<dl class="info-list">{{ range .Fields }}<div><dt>{{ .Label }}</dt><dd>{{ if .StatusClass }}<span class="{{ .StatusClass }}">{{ .Value }}</span>{{ else }}{{ .Value }}{{ end }}</dd></div>{{ end }}</dl>{{ end }}
+    {{ if .URL }}<p><a class="btn btn-secondary" href="{{ internalURL .URL }}">{{ tr $.Lang "public_pages.open_details" }} <span class="visually-hidden">{{ .Title }}</span></a></p>{{ end }}
+    {{ if .PostAction }}<form class="stack" method="post" action="{{ internalURL .PostAction }}"><input type="hidden" name="csrf_token" value="{{ $.CSRF }}">{{ if .PostOp }}<input type="hidden" name="operation" value="{{ .PostOp }}">{{ end }}{{ if .PostValue }}<input type="hidden" name="invite_id" value="{{ .PostValue }}">{{ end }}<button class="btn btn-danger" type="submit">{{ .PostLabel }}</button></form>{{ end }}
+  </section>{{ end }}
+  {{ .SafeHTML }}
+</article>
+{{ end }}

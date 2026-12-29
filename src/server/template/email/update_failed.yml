@@ -1,0 +1,3 @@
+name: "update_failed"
+subject: "Update Failed - {app_name}"
+body: "The staged update did not complete recovery at {timestamp}.\nPrevious version: {previous_version}\nAttempted version: {new_version}\nFailure stage: {failure_stage}\nReason: {error}\nThe previous binary was restored or remains available for recovery.\n"

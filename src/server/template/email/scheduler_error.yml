@@ -1,0 +1,3 @@
+name: "scheduler_error"
+subject: "Scheduled Task Failed - {app_name}"
+body: "Scheduled task {task_name} failed at {timestamp}.\nError: {error}\nReview task status and server logs.\n"

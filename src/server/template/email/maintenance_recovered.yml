@@ -1,0 +1,3 @@
+name: "maintenance_recovered"
+subject: "Server Recovered - {app_name}"
+body: "The server recovered from maintenance mode at {timestamp}. Cause: {cause}. Duration: {duration}. Normal operations have resumed.\n"

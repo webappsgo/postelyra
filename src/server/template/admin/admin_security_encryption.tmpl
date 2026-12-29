@@ -1,0 +1,7 @@
+{{ define "base" }}{{ template "admin-route-layout" . }}{{ end }}
+{{ define "content" }}<div class="stack">
+  {{ template "admin-page-fields" . }}
+  {{ range .Paragraphs }}<p>{{ . }}</p>{{ end }}
+  {{ if .Form }}{{ template "admin-route-form" dict "Data" . "Form" .Form "Heading" .SectionTitle "Suffix" "encryption-key" }}{{ end }}
+  {{ range $index, $form := .AdditionalForms }}{{ template "admin-route-form" dict "Data" $ "Form" $form "Suffix" (printf "rotation-%d" $index) }}{{ end }}
+</div>{{ end }}
