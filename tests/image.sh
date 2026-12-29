@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # shellcheck shell=bash
 # - - - - - - - - - - - - - - - - - - - - - - - - -
-##@Version           :  202612051642-git
+##@Version           :  202612292041-git
 # @@License           :  WTFPL
 # @@File              :  image.sh
 # @@Description       :  Check the shipped image tools and Tor health contract.
-# @@Changelog         :  Stop and remove only the image container created by this run.
+# @@Changelog         :  Remove bind-mounted runtime files through a root-owned image container.
 # - - - - - - - - - - - - - - - - - - - - - - - - -
 APPNAME="${0##*/}"
-VERSION="202612051642-git"
+VERSION="202612292041-git"
 set -eo pipefail
 umask 077
 printf 'Starting %s version %s.\n' "$APPNAME" "$VERSION"
@@ -73,7 +73,9 @@ cleanup() {
     docker rm "$CONTAINER_NAME" >/dev/null 2>&1 || true
   fi
   if [[ -n "$RUN_DIR" && -d "$RUN_DIR" ]]; then
-    rm -r -- "$RUN_DIR"
+    # shellcheck disable=SC2016
+    __docker_run_named "$TOOLS_CONTAINER_NAME" --rm --user 0:0 --entrypoint sh "$IMAGE" \
+      -c 'rm -r -- "$1"' sh "$RUN_DIR"
   fi
 }
 trap cleanup EXIT INT TERM
