@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # shellcheck shell=bash
 # - - - - - - - - - - - - - - - - - - - - - - - - -
-##@Version           :  202612051642-git
+##@Version           :  202612292016-git
 # @@License           :  WTFPL
 # @@File              :  check_api_specs.sh
 # @@Description       :  Verify generated OpenAPI and GraphQL snapshots.
-# @@Changelog         :  Run snapshot generation in Docker with canonical cache and temp paths.
+# @@Changelog         :  Run directly in toolchain containers and in Docker from the host.
 # - - - - - - - - - - - - - - - - - - - - - - - - -
 APPNAME="${0##*/}"
-VERSION="202612051642-git"
+VERSION="202612292016-git"
 set -eo pipefail
 umask 077
 printf 'Starting %s version %s.\n' "$APPNAME" "$VERSION"
@@ -22,10 +22,6 @@ if [[ -z "$PROJECT_NAME" || -z "$PROJECT_ORG" || -z "$INTERNAL_NAME" ]]; then
   printf 'ERROR: project identifiers are required in IDEA.md.\n' >&2
   exit 78
 fi
-command -v docker >/dev/null 2>&1 || {
-  printf 'ERROR: Docker is required to generate API snapshots.\n' >&2
-  exit 69
-}
 TMP_ROOT="${TMPDIR:-$HOME/.local/tmp}"
 PROJECT_TMP_DIR=${PROJECT_TMP_DIR:-$TMP_ROOT/$PROJECT_ORG/$INTERNAL_NAME}
 GO_CACHE=${GO_CACHE:-$PROJECT_TMP_DIR/go/mod}
@@ -42,15 +38,24 @@ trap 'rm -r -- "$RUN_DIR"' EXIT INT TERM
 OUTPUT_DIR="$RUN_DIR/generated-api"
 mkdir -p "$OUTPUT_DIR"
 cd -- "$PROJECT_DIR"
-CONTAINER_NAME="${PROJECT_NAME}-$(od -An -N4 -tx1 /dev/urandom | tr -d ' \n')"
-timeout -k 30 "$DOCKER_TIMEOUT" docker run --rm --no-healthcheck \
-  --name "$CONTAINER_NAME" --memory="$DOCKER_MEM" --cpus="$DOCKER_CPUS" \
-  --cpu-shares="$DOCKER_CPU_SHARES" \
-  -v "$PROJECT_DIR:/app:ro" -v "$PROJECT_TMP_DIR:$PROJECT_TMP_DIR" \
-  -v "$GO_CACHE:/usr/local/share/go/pkg/mod" \
-  -v "$GO_BUILD:/usr/local/share/go/cache" -w /app \
-  -e CGO_ENABLED=0 -e GOFLAGS=-buildvcs=false \
-  casjaysdev/go:latest go run ./src/cmd/api-spec --output-dir "$OUTPUT_DIR"
+if [[ -f /.dockerenv || -f /run/.containerenv ]]; then
+  export CGO_ENABLED=0 GOFLAGS=-buildvcs=false GOMODCACHE="$GO_CACHE" GOCACHE="$GO_BUILD"
+  timeout -k 30 "$DOCKER_TIMEOUT" go run ./src/cmd/api-spec --output-dir "$OUTPUT_DIR"
+else
+  command -v docker >/dev/null 2>&1 || {
+    printf 'ERROR: Docker is required to generate API snapshots outside a toolchain container.\n' >&2
+    exit 69
+  }
+  CONTAINER_NAME="${PROJECT_NAME}-$(od -An -N4 -tx1 /dev/urandom | tr -d ' \n')"
+  timeout -k 30 "$DOCKER_TIMEOUT" docker run --rm --no-healthcheck \
+    --name "$CONTAINER_NAME" --memory="$DOCKER_MEM" --cpus="$DOCKER_CPUS" \
+    --cpu-shares="$DOCKER_CPU_SHARES" \
+    -v "$PROJECT_DIR:/app:ro" -v "$PROJECT_TMP_DIR:$PROJECT_TMP_DIR" \
+    -v "$GO_CACHE:/usr/local/share/go/pkg/mod" \
+    -v "$GO_BUILD:/usr/local/share/go/cache" -w /app \
+    -e CGO_ENABLED=0 -e GOFLAGS=-buildvcs=false \
+    casjaysdev/go:latest go run ./src/cmd/api-spec --output-dir "$OUTPUT_DIR"
+fi
 cmp -- src/swagger/openapi.json "$OUTPUT_DIR/openapi.json"
 cmp -- src/graphql/schema.graphql "$OUTPUT_DIR/schema.graphql"
 printf 'OpenAPI and GraphQL snapshots match the registered API routes.\n'
